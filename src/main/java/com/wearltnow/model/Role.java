@@ -1,19 +1,24 @@
 package com.wearltnow.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.experimental.FieldDefaults;
 
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "roles")
+@Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Role {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long roleId;
+    String name;
 
-    private String name;
+    String description;
 
-    @ManyToMany(mappedBy = "roles")
-    private List<User> users;
-
-    // Getters and setters
+    @ManyToMany
+    Set<Permission> permissions;
 }
