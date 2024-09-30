@@ -7,13 +7,12 @@ import java.util.List;
 
 @Entity
 @Table(name = "payments")
-public class Payment {
+public class Payment extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long paymentId;
 
     private String name;
-    private LocalDateTime createdAt;
     private BigDecimal amount;
     private String paymentStatus;
 

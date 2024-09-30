@@ -2,7 +2,7 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 @Entity
 @Table(name = "payment_types")
-public class PaymentTypes {
+public class PaymentTypes extends AbstractModel{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

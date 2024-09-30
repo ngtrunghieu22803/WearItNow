@@ -16,7 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class User {
+public class User extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long userId;
@@ -30,7 +30,6 @@ public class User {
     Boolean gender;
     String address;
     LocalDate dob;
-    LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "user")
     List<Order> orders;
