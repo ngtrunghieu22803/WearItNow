@@ -1,39 +1,41 @@
 package com.wearltnow.model;
 
 import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long userId;
+    Long userId;
 
-    private String username;
-    private String password;
-    private String lastname;
-    private String firstname;
-    private String phone;
-    private String email;
-    private Boolean gender;
-    private String address;
-    private LocalDate birthday;
-    private LocalDateTime createdAt;
+    String username;
+    String password;
+    String lastname;
+    String firstname;
+    String phone;
+    String email;
+    Boolean gender;
+    String address;
+    LocalDate dob;
+    LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "user")
-    private List<Order> orders;
+    List<Order> orders;
 
     @ManyToMany
-    @JoinTable(
-            name = "user_roles",  // Tên bảng pivot
-            joinColumns = @JoinColumn(name = "user_id"),  // Cột user_id trong bảng pivot
-            inverseJoinColumns = @JoinColumn(name = "role_id")  // Cột role_id trong bảng pivot
-    )
-    private List<Role> roles;
-    // Getters and setters
+    Set<Role> roles;
 }
 
