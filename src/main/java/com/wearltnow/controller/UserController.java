@@ -40,8 +40,10 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    UserResponse getUser(@PathVariable("id") Long id) {
-        return userService.getUserById(id);
+    ApiResponse<UserResponse> getUser(@PathVariable("id") Long id) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.getUserById(id))
+                .build();
     }
 
     @GetMapping("/myInfo")
@@ -52,13 +54,16 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    UserResponse updateUser(@RequestBody UserUpdateRequest request, @PathVariable("id") Long id) {
-        return userService.updateUser(id, request);
+    ApiResponse<UserResponse> updateUser(@RequestBody UserUpdateRequest request, @PathVariable("id") Long id) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateUser(id, request))
+                .build();
     }
 
     @DeleteMapping("/{id}")
-    String deleteUser(@PathVariable("id") Long id) {
+    ApiResponse<Void> deleteUser(@PathVariable("id") Long id) {
         userService.deleteUser(id);
-        return "User deleted";
+        return ApiResponse.<Void>builder()
+                .build();
     }
 }

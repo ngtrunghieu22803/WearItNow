@@ -13,7 +13,7 @@ import java.util.Set;
 @Table(name = "roles")
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Role {
+public class Role extends AbstractModel{
     @Id
     String name;
 

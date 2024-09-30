@@ -9,7 +9,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,16 +25,16 @@ public class ApplicationInitConfig {
 
     PasswordEncoder passwordEncoder;
     RoleRepository roleRepository;
-
+    static String username = "admin";
     @Bean
     ApplicationRunner applicationRunner(UserRepository userRepository) {
         return args -> {
-            if(userRepository.findByUsername("admin").isEmpty()){
+            if(userRepository.findByUsername(username).isEmpty()){
                 Role adminRole = new Role();
                 adminRole.setName(RoleName.DIRECTOR.name());
                 roleRepository.save(adminRole);
                 User user = User.builder()
-                        .username("admin")
+                        .username(username)
                         .password(passwordEncoder.encode("admin"))
                         .roles(Set.of(adminRole))
                         .build();

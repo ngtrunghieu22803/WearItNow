@@ -5,13 +5,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "shippings")
-public class Shipping {
+public class Shipping extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long shippingId;
 
     private String shippingStatus;
-    private LocalDateTime createdAt;
     private String trackingNumber;
 
     @ManyToOne

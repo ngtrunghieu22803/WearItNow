@@ -5,7 +5,6 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -16,11 +15,12 @@ import java.util.Set;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class User {
+public class User extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long userId;
 
+//    @Column(unique = true, nullable = false, columnDefinition = "VARCHAR(255) COLLATE utf8mb4_unicode_ci")
     String username;
     String password;
     String lastname;
@@ -30,12 +30,11 @@ public class User {
     Boolean gender;
     String address;
     LocalDate dob;
-    LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "user")
-    List<Order> orders;
+    private List<Order> orders;
 
     @ManyToMany
-    Set<Role> roles;
+    private Set<Role> roles;
 }
 

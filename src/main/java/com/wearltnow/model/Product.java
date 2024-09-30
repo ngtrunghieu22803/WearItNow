@@ -8,7 +8,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "products")
-public class Product {
+public class Product extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long productId;
@@ -22,7 +22,6 @@ public class Product {
     private String imageThumb4;
     private String description;
     private Boolean isActive;
-    private LocalDateTime createdAt;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
