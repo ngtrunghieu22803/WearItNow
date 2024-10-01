@@ -3,7 +3,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "suppliers")
-public class Supplier {
+public class Supplier extends AbstractModel{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,7 +16,6 @@ public class Supplier {
     private String website;
     private String phone;
     private String taxCode;
-    private String createdAt;
 
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)

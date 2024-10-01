@@ -2,7 +2,7 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 @Entity
 @Table(name = "product_inventories")
-public class ProductInventory {
+public class ProductInventory extends AbstractModel{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -11,7 +11,6 @@ public class ProductInventory {
     private String color;
     private String size;
     private Integer quantity;
-    private String createdAt;
 
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)

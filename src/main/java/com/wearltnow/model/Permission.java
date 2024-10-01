@@ -12,7 +12,7 @@ import java.util.Set;
 @Table(name = "permissions")
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class Permission {
+public class Permission extends AbstractModel{
     @Id
     String name;
     String description;

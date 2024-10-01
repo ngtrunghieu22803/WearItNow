@@ -4,6 +4,7 @@ import com.nimbusds.jose.JOSEException;
 import com.wearltnow.dto.request.AuthenticationRequest;
 import com.wearltnow.dto.request.IntrospectRequest;
 import com.wearltnow.dto.request.LogoutRequest;
+import com.wearltnow.dto.request.RefreshRequest;
 import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
@@ -37,6 +38,14 @@ public class AuthenticationController {
     ApiResponse<IntrospectResponse> introspect(@RequestBody IntrospectRequest request) throws ParseException, JOSEException {
         var result = authenticationService.introspect(request);
         return ApiResponse.<IntrospectResponse>builder()
+                .result(result)
+                .build();
+    }
+
+    @PostMapping("/refresh")
+    ApiResponse<AuthenticationResponse> login(@RequestBody RefreshRequest request) throws ParseException, JOSEException {
+        var result = authenticationService.refreshToken(request);
+        return ApiResponse.<AuthenticationResponse>builder()
                 .result(result)
                 .build();
     }

@@ -7,14 +7,13 @@ import java.time.LocalDateTime;
 
     @Entity
     @Table(name = "order_details")
-    public class OrderDetail {
+    public class OrderDetail extends AbstractModel{
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long orderDetailId;
 
         private BigDecimal price;
         private Integer quantity;
-        private LocalDateTime createdAt;
 
         @ManyToOne
         @JoinColumn(name = "order_id")

@@ -2,16 +2,13 @@ package com.wearltnow.exception;
 
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
 import lombok.Getter;
 import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
 
+import java.util.Locale;
 
 @AllArgsConstructor
 @Getter
@@ -25,13 +22,13 @@ public enum ErrorCode {
     UNAUTHORIZED(1006, "You do not have permission", HttpStatus.FORBIDDEN),
     ROLE_NOT_FOUND(1006, "Role Not Found", HttpStatus.BAD_REQUEST),
     INVALID_TOKEN(1007, "Invalid Token", HttpStatus.UNAUTHORIZED),
+    USERNAME_PASSWORD_INCORRECT(1008, "Username or Password Incorrect", HttpStatus.BAD_REQUEST),
 
     VALIDATION_ERROR(2000, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;
     private final String message;
     private final HttpStatusCode statusCode;
-
     public String getMessage(MessageSource messageSource, Locale locale) {
         return messageSource.getMessage(message, null, locale);
     }

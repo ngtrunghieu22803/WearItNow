@@ -2,14 +2,13 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 @Entity
 @Table(name = "invoices")
-public class Invoice {
+public class Invoice extends AbstractModel{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long invoiceId;
 
     private Double totalAmount;
-    private String createdAt;
     private String invoiceNumber;
 
     @ManyToOne
