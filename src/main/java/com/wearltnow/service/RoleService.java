@@ -1,13 +1,8 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.request.PermissionRequest;
 import com.wearltnow.dto.request.RoleRequest;
-import com.wearltnow.dto.response.PermissionResponse;
 import com.wearltnow.dto.response.RoleResponse;
-import com.wearltnow.mapper.PermissionMapper;
 import com.wearltnow.mapper.RoleMapper;
-import com.wearltnow.model.Permission;
-import com.wearltnow.model.Role;
 import com.wearltnow.repository.PermissionRepository;
 import com.wearltnow.repository.RoleRepository;
 import lombok.AccessLevel;
