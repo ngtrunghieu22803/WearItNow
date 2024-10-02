@@ -18,6 +18,7 @@ public class SpringSecurityAuditorAware implements AuditorAware<String> {
         if (authentication != null && authentication.isAuthenticated()) {
             return Optional.of(authentication.getName());
         }
+        assert authentication != null;
         log.info("Current user: {}", authentication.getName());
         return Optional.empty();
     }

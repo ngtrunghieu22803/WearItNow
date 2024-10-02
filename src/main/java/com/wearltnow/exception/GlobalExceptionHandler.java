@@ -32,11 +32,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     MessageSource messageSource;
-    static String MIN_ATTRIBUTE = "min";
+    static String minAtributte = "min";
 
     // Throw all Exception we're not define
     @ExceptionHandler(value = Exception.class)
-    ResponseEntity<ApiResponse> handlingRuntimeException(RuntimeException exception) {
+    public ResponseEntity<ApiResponse> handlingRuntimeException(Exception exception) {
         log.error("Exception: ", exception);
         ApiResponse apiResponse = new ApiResponse();
 
@@ -75,20 +75,17 @@ public class GlobalExceptionHandler {
         List<String> errorMessages = new ArrayList<>();
         Locale locale = LocaleContextHolder.getLocale(); // Lấy locale hiện tại
         BindingResult bindingResult = exception.getBindingResult(); // Lấy BindingResult
-        Map<String, Object> attributes = null; // Khởi tạo attributes
+        Map attributes = null; // Khởi tạo attributes
 
         for (ObjectError error : bindingResult.getAllErrors()) {
             String messageKey = error.getDefaultMessage(); // Lấy key từ DefaultMessage
-            if (error instanceof FieldError) {
-                FieldError fieldError = (FieldError) error;
+            if (error instanceof FieldError fieldError) {
                 var constraintViolation = fieldError.unwrap(ConstraintViolation.class);
-                if (constraintViolation != null) {
-                    attributes = constraintViolation.getConstraintDescriptor().getAttributes();
-                }
+                attributes = constraintViolation.getConstraintDescriptor().getAttributes();
             }
             String errorMessage = messageSource.getMessage(messageKey, null, locale);
             if (attributes.containsKey("min") && attributes.get("min") != null) {
-                errorMessage = errorMessage.replace("{" + MIN_ATTRIBUTE + "}", attributes.get("min").toString());
+                errorMessage = errorMessage.replace("{" + minAtributte + "}", attributes.get("min").toString());
             }
             errorMessages.add(errorMessage); // Thêm thông báo lỗi vào danh sách
         }
