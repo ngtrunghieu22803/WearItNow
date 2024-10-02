@@ -1,0 +1,1 @@
+docker run --name wearltnow --network devteria-network -p 8080:8080 -e DBMS_CONNECTION=jdbc:mysql://REMOVED_HOST:3306/wearItnow -e DBMS_USER=dev -e DBMS_PASSWORD=REMOVED_DB_PASSWORD wearltnow:0.0.1 
