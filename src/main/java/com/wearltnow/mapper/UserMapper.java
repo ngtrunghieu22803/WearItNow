@@ -1,5 +1,6 @@
 package com.wearltnow.mapper;
 
+import com.wearltnow.dto.request.RegisterRequest;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
 import com.wearltnow.dto.response.UserResponse;
@@ -15,4 +16,6 @@ public interface UserMapper {
 
     @Mapping(target = "roles", ignore = true)
     void updateUser(@MappingTarget User user, UserUpdateRequest request);
+
+    User toUserRegister(RegisterRequest request);
 }

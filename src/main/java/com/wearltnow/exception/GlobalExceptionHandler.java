@@ -66,36 +66,58 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
+
     // Validation
+//    @ExceptionHandler(value = MethodArgumentNotValidException.class)
+//    ResponseEntity<ApiResponse<List<String>>> handlingValidation(MethodArgumentNotValidException exception) {
+//        List<String> errorMessages = new ArrayList<>();
+//        Locale locale = LocaleContextHolder.getLocale(); // Lấy locale hiện tại
+//        BindingResult bindingResult = exception.getBindingResult(); // Lấy BindingResult
+//        Map attributes = null; // Khởi tạo attributes
+//
+//        for (ObjectError error : bindingResult.getAllErrors()) {
+//            String messageKey = error.getDefaultMessage(); // Lấy key từ DefaultMessage
+//            if (error instanceof FieldError fieldError) {
+//                var constraintViolation = fieldError.unwrap(ConstraintViolation.class);
+//                attributes = constraintViolation.getConstraintDescriptor().getAttributes();
+//            }
+//            String errorMessage = messageSource.getMessage(messageKey, null, locale);
+//            if (attributes.containsKey("min") && attributes.get("min") != null) {
+//                errorMessage = errorMessage.replace("{" + minAtributte + "}", attributes.get("min").toString());
+//            }
+//            errorMessages.add(errorMessage); // Thêm thông báo lỗi vào danh sách
+//        }
+//
+//        // Tạo đối tượng ApiResponse
+//        ApiResponse<List<String>> apiResponse = new ApiResponse<>();
+//        apiResponse.setCode(ErrorCode.VALIDATION_ERROR.getCode()); // Sử dụng mã lỗi chung
+//        apiResponse.setMessage(ErrorCode.VALIDATION_ERROR.getMessage(messageSource, locale));
+//        apiResponse.setErrors(errorMessages); // Đặt danh sách lỗi vào trường errors
+//
+//        return ResponseEntity.badRequest().body(apiResponse); // Trả về phản hồi với mã lỗi 400
+//    }
+
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    ResponseEntity<ApiResponse<List<String>>> handlingValidation(MethodArgumentNotValidException exception) {
-        List<String> errorMessages = new ArrayList<>();
+    ResponseEntity<ApiResponse<Map<String, String>>> handlingValidation(MethodArgumentNotValidException exception) {
+        Map<String, String> errorDetails = new HashMap<>(); // Lưu lỗi theo định dạng {field: message}
         Locale locale = LocaleContextHolder.getLocale(); // Lấy locale hiện tại
         BindingResult bindingResult = exception.getBindingResult(); // Lấy BindingResult
-        Map attributes = null; // Khởi tạo attributes
 
         for (ObjectError error : bindingResult.getAllErrors()) {
             String messageKey = error.getDefaultMessage(); // Lấy key từ DefaultMessage
+            String errorMessage = messageSource.getMessage(messageKey, null, locale); // Lấy thông báo lỗi
+
             if (error instanceof FieldError fieldError) {
-                var constraintViolation = fieldError.unwrap(ConstraintViolation.class);
-                attributes = constraintViolation.getConstraintDescriptor().getAttributes();
+                errorDetails.put(fieldError.getField(), errorMessage); // Đặt {field: message} vào errorDetails
             }
-            String errorMessage = messageSource.getMessage(messageKey, null, locale);
-            if (attributes.containsKey("min") && attributes.get("min") != null) {
-                errorMessage = errorMessage.replace("{" + minAtributte + "}", attributes.get("min").toString());
-            }
-            errorMessages.add(errorMessage); // Thêm thông báo lỗi vào danh sách
         }
 
         // Tạo đối tượng ApiResponse
-        ApiResponse<List<String>> apiResponse = new ApiResponse<>();
+        ApiResponse<Map<String, String>> apiResponse = new ApiResponse<>();
         apiResponse.setCode(ErrorCode.VALIDATION_ERROR.getCode()); // Sử dụng mã lỗi chung
-        apiResponse.setMessage(ErrorCode.VALIDATION_ERROR.getMessage(messageSource, locale)); // Thông điệp tổng quát
-        apiResponse.setErrors(errorMessages); // Đặt danh sách lỗi vào trường errors
+        apiResponse.setMessage(ErrorCode.VALIDATION_ERROR.getMessage(messageSource, locale)); // Thông điệp chung
+        apiResponse.setErrors(errorDetails); // Đặt lỗi dưới dạng Map {field: message}
 
         return ResponseEntity.badRequest().body(apiResponse); // Trả về phản hồi với mã lỗi 400
     }
-
-
-
 }

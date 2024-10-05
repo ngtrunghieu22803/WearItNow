@@ -1,9 +1,9 @@
 package com.wearltnow.service;
 
+import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
 import com.wearltnow.dto.response.UserResponse;
-import com.wearltnow.enums.RoleName;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.UserMapper;
@@ -39,7 +39,7 @@ public class UserService {
     // PreAuthorize sẽ check trước khi call method, PostAuthorize sẽ call method trước khi check quyền user
 
     //@PreAuthorize("hasRole('DIRECTOR')")
-    @PreAuthorize("hasAuthority('UPDATE_DATA')")
+    // @PreAuthorize("hasAuthority('UPDATE_DATA')")
     public List<UserResponse> getAllUsers(){
         return userRepository.findAll().stream().map(userMapper::toUserResponse).toList();
     }
@@ -66,7 +66,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         // Tìm role 'CUSTOMER' từ bảng roles
-        Role customerRole = roleRepository.findByName(RoleName.CUSTOMER.name())
+        Role customerRole = roleRepository.findByName(PredefinedRole.STAFF_ROLE)
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
 
         // Thêm vai trò 'CUSTOMER' vào người dùng

@@ -1,0 +1,41 @@
+package com.wearltnow.controller;
+
+import com.wearltnow.dto.request.ProductCreationRequest;
+import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.service.ProductService;
+import com.wearltnow.util.MessageUtils;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Slf4j
+@RestController
+@RequestMapping("api/products")
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ProductController {
+    ProductService productService;
+    MessageUtils messageUtils;
+
+    @GetMapping()
+    ApiResponse<List<ProductResponse>> getAllProducts() {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.getAllProducts())
+                .build();
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResponse<ProductResponse> createProduct(@ModelAttribute ProductCreationRequest request) {
+        return ApiResponse.<ProductResponse>builder()
+                .result(productService.createProduct(request))
+                .message(messageUtils.getAttributeMessage("create.success"))
+                .build();
+    }
+}

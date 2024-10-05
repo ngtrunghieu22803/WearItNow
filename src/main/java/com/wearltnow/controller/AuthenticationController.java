@@ -1,14 +1,12 @@
 package com.wearltnow.controller;
 
 import com.nimbusds.jose.JOSEException;
-import com.wearltnow.dto.request.AuthenticationRequest;
-import com.wearltnow.dto.request.IntrospectRequest;
-import com.wearltnow.dto.request.LogoutRequest;
-import com.wearltnow.dto.request.RefreshRequest;
+import com.wearltnow.dto.request.*;
 import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
 import com.wearltnow.service.AuthenticationService;
+import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,12 +23,23 @@ import java.text.ParseException;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AuthenticationController {
     AuthenticationService authenticationService;
+    MessageUtils messageUtils;
+
 
     @PostMapping("/log-in")
     ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
         var result = authenticationService.authenticated(request);
         return ApiResponse.<AuthenticationResponse>builder()
+                .message(messageUtils.getAttributeMessage("login.success"))
                 .result(result)
+                .build();
+    }
+
+    @PostMapping("/register")
+    ApiResponse<Void> register(@RequestBody RegisterRequest request){
+        authenticationService.register(request);
+        return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("register.success"))
                 .build();
     }
 
@@ -55,6 +64,7 @@ public class AuthenticationController {
     ApiResponse<Void> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {
         authenticationService.logout(request);
         return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("logout.success"))
                 .build();
     }
 }

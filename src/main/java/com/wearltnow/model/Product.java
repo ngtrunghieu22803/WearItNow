@@ -1,6 +1,9 @@
 package com.wearltnow.model;
 
 import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -8,28 +11,31 @@ import java.util.List;
 
 @Entity
 @Table(name = "products")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@EntityListeners(AuditingEntityListener.class)
 public class Product extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long productId;
+    Long productId;
 
-    private String name;
-    private BigDecimal price;
-    private String image;
-    private String imageThumb1;
-    private String imageThumb2;
-    private String imageThumb3;
-    private String imageThumb4;
-    private String description;
-    private Boolean isActive;
+    String name;
+    BigDecimal price;
+    String image;
+    String description;
+    Boolean isActive;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
-    private Category category;
+    Category category;
 
     @OneToMany(mappedBy = "product")
     private List<OrderDetail> orderDetails;
 
-    // Getters and setters
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<ProductImage> images;
 }
 

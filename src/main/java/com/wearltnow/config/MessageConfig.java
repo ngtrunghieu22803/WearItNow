@@ -24,5 +24,13 @@
             messageSource.setDefaultEncoding("UTF-8");
             return messageSource;
         }
+
+        @Bean
+        public ResourceBundleMessageSource attributeSource() {
+            ResourceBundleMessageSource attributeSource = new ResourceBundleMessageSource();
+            attributeSource.setBasename("messages/attributes");
+            attributeSource.setDefaultEncoding("UTF-8");
+            return attributeSource;
+        }
     }
 

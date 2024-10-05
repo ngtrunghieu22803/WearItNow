@@ -6,17 +6,28 @@ import com.wearltnow.exception.ErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
 import java.io.IOException;
-
+@Slf4j
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     // We cannot catch this exception in GlobalExceptionHandler, because it'll throw in Filter Service
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
-        ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
+        ErrorCode errorCode;
+        log.error("Authentication failed: {}", authException.getMessage());
+        if (authException.getCause() instanceof JwtException) {
+            errorCode = ErrorCode.INVALID_TOKEN;
+        } else if (authException.getCause() instanceof AuthenticationServiceException) {
+            errorCode = ErrorCode.INVALID_TOKEN;
+        } else {
+            errorCode = ErrorCode.UNAUTHENTICATED;
+        }
 
         response.setStatus(errorCode.getStatusCode().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

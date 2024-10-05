@@ -23,8 +23,14 @@ public enum ErrorCode {
     ROLE_NOT_FOUND(1006, "Role Not Found", HttpStatus.BAD_REQUEST),
     INVALID_TOKEN(1007, "Invalid Token", HttpStatus.UNAUTHORIZED),
     USERNAME_PASSWORD_INCORRECT(1008, "Username or Password Incorrect", HttpStatus.BAD_REQUEST),
+    EMAIL_EXISTED(1009, "Email already existed", HttpStatus.CONFLICT),
+    MAX_FILE_SIZE(1010, "Max file size is 2MB", HttpStatus.BAD_REQUEST),
+    INVALID_FILE_TYPE(1011, "Only jpg, png, gif, bmp files are allowed", HttpStatus.BAD_REQUEST),
+    IMAGE_UPLOAD_FAILED(1012, "Image Upload Failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    CATEGORY_NOTFOUND(1013, "Category Not Found", HttpStatus.NOT_FOUND),
 
-    VALIDATION_ERROR(2000, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
+
+    VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;
     private final String message;

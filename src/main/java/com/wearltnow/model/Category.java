@@ -1,17 +1,21 @@
 package com.wearltnow.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.util.List;
 
 @Entity
 @Table(name = "categories")
 @Data
-@SQLDelete(sql = "UPDATE categories SET deleted = true WHERE category_id = ?")
-@Where(clause = "deleted = false")
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@EntityListeners(AuditingEntityListener.class)
 public class Category extends AbstractModel {
 
     @Id

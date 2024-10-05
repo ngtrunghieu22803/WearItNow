@@ -5,19 +5,21 @@ import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.wearltnow.dto.request.AuthenticationRequest;
-import com.wearltnow.dto.request.IntrospectRequest;
-import com.wearltnow.dto.request.LogoutRequest;
-import com.wearltnow.dto.request.RefreshRequest;
+import com.wearltnow.constant.PredefinedRole;
+import com.wearltnow.dto.request.*;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
+import com.wearltnow.mapper.UserMapper;
 import com.wearltnow.model.InvalidatedToken;
+import com.wearltnow.model.Role;
 import com.wearltnow.model.User;
 import com.wearltnow.repository.InvalidatedRepository;
+import com.wearltnow.repository.RoleRepository;
 import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -41,6 +43,8 @@ import java.util.*;
 public class AuthenticationService {
     UserRepository userRepository;
     InvalidatedRepository invalidatedRepository;
+    UserMapper userMapper;
+    RoleRepository roleRepository;
 
     @NonFinal
     @Value("${signerKey}")
@@ -84,6 +88,24 @@ public class AuthenticationService {
         return IntrospectResponse.builder()
                 .valid(isValid)
                 .build();
+    }
+
+    public void register(RegisterRequest request){
+        User user = userMapper.toUserRegister(request);
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        Role customerRole = roleRepository.findByName(PredefinedRole.CUSTOMER_ROLE)
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+
+        // Thêm vai trò 'CUSTOMER' vào người dùng
+        if (user.getRoles() == null) {
+            user.setRoles(new HashSet<>());
+        }
+        user.getRoles().add(customerRole);
+        try {userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
     }
 
     public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
