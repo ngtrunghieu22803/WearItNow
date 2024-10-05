@@ -1,6 +1,5 @@
 package com.wearltnow.exception;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
@@ -10,5 +9,5 @@ public class AppException extends RuntimeException{
         this.errorCode = errorCode;
     }
 
-    private ErrorCode errorCode;
+    private final ErrorCode errorCode;
 }

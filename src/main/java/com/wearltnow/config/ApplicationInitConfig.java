@@ -1,6 +1,6 @@
 package com.wearltnow.config;
 
-import com.wearltnow.enums.RoleName;
+import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.model.Role;
 import com.wearltnow.model.User;
 import com.wearltnow.repository.RoleRepository;
@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.List;
 import java.util.Set;
 
 @Configuration
@@ -26,19 +25,19 @@ public class ApplicationInitConfig {
     PasswordEncoder passwordEncoder;
     RoleRepository roleRepository;
     static String username = "admin";
+    static String password = "admin";
     @Bean
     ApplicationRunner applicationRunner(UserRepository userRepository) {
         return args -> {
             if(userRepository.findByUsername(username).isEmpty()){
                 Role adminRole = new Role();
-                adminRole.setName(RoleName.DIRECTOR.name());
+                adminRole.setName(PredefinedRole.DIRECTOR_ROLE);
                 roleRepository.save(adminRole);
                 User user = User.builder()
                         .username(username)
-                        .password(passwordEncoder.encode("admin"))
+                        .password(passwordEncoder.encode(password))
                         .roles(Set.of(adminRole))
                         .build();
-
                 userRepository.save(user);
                 log.warn("admin user has been created with default password: admin, please change it");
             }

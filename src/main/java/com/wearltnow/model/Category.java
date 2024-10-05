@@ -3,7 +3,6 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.Where;
 
 import java.util.List;
 
@@ -11,7 +10,6 @@ import java.util.List;
 @Table(name = "categories")
 @Data
 @SQLDelete(sql = "UPDATE categories SET deleted = true WHERE category_id = ?")
-@Where(clause = "deleted = false")
 public class Category extends AbstractModel {
 
     @Id
