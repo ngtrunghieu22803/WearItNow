@@ -23,7 +23,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         log.error("Authentication failed: {}", authException.getMessage());
         if (authException.getCause() instanceof JwtException) {
             errorCode = ErrorCode.INVALID_TOKEN;
-        } else if (authException instanceof AuthenticationServiceException) {
+        } else if (authException.getCause() instanceof AuthenticationServiceException) {
             errorCode = ErrorCode.INVALID_TOKEN;
         } else {
             errorCode = ErrorCode.UNAUTHENTICATED;

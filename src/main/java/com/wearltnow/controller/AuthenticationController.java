@@ -6,11 +6,10 @@ import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
 import com.wearltnow.service.AuthenticationService;
-import com.wearltnow.utils.MessageUtils;
+import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.context.MessageSource;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +26,7 @@ public class AuthenticationController {
     MessageUtils messageUtils;
 
 
-    @PostMapping("/log-in")
+    @PostMapping("/login")
     ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
         var result = authenticationService.authenticated(request);
         return ApiResponse.<AuthenticationResponse>builder()

@@ -1,5 +1,6 @@
 package com.wearltnow.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -22,11 +23,12 @@ import org.springframework.web.filter.CorsFilter;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private static final String [] PUBLIC_ENDPOINTS = {"/api/users", "/api/auth/log-in", "/api/auth/introspect"
-    , "/api/auth/logout","/api/auth/refresh", "/api/auth/register"
+    private static final String [] PUBLIC_ENDPOINTS = {"/api/users", "/api/auth/login", "/api/auth/introspect"
+    , "/api/auth/logout","/api/auth/refresh", "/api/auth/register", "/api/**"
     };
 
-    private final JwtDecoder jwtDecoder;
+    @Autowired
+    private JwtDecoder jwtDecoder;
 
     public SecurityConfig(JwtDecoder jwtDecoder) {
         this.jwtDecoder = jwtDecoder;
