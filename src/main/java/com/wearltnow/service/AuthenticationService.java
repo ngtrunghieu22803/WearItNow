@@ -45,7 +45,9 @@ public class AuthenticationService {
     InvalidatedRepository invalidatedRepository;
     UserMapper userMapper;
     RoleRepository roleRepository;
-
+    EmailService emailService;
+    private final OtpStorage otpStorage;
+    private final RegisterService registerService;
     @NonFinal
     @Value("${signerKey}")
     protected String signerKey;
@@ -90,23 +92,56 @@ public class AuthenticationService {
                 .build();
     }
 
-    public void register(RegisterRequest request){
-        User user = userMapper.toUserRegister(request);
+    public void register(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+        if(userRepository.findByUsername(request.getUsername()).isPresent()) {
+            throw new AppException(ErrorCode.USER_EXISTED);
+        }
+        String otpCode = String.format("%06d", new java.util.Random().nextInt(999999));
+        emailService.sendOtpEmail(request.getEmail(), otpCode);
+        otpStorage.saveOtp(request.getEmail(), otpCode);
+
+        RegisterRequest registerRequest = new RegisterRequest();
+        registerRequest.setUsername(request.getUsername());
+        registerRequest.setEmail(request.getEmail());
+        registerRequest.setPassword(request.getPassword());
+
+        registerService.saveRegisterRequest(registerRequest);
+    }
+
+
+    public void verifyOtp(OtpRequest otpRequest) {
+
+        boolean isValid = otpStorage.validateOtp(otpRequest.getEmail(), otpRequest.getOtp());
+        if (!isValid) {
+            throw new AppException(ErrorCode.OTP_INVALID);
+        }
+
+        RegisterRequest registerRequest = registerService
+                .findByEmail(otpRequest.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.REGISTRATION_NOT_FOUND));
+
+        User user = new User();
+        user.setUsername(registerRequest.getUsername());
+        user.setEmail(registerRequest.getEmail());
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
         Role customerRole = roleRepository.findByName(PredefinedRole.CUSTOMER_ROLE)
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
-
-        // Thêm vai trò 'CUSTOMER' vào người dùng
         if (user.getRoles() == null) {
             user.setRoles(new HashSet<>());
         }
         user.getRoles().add(customerRole);
-        try {userRepository.save(user);
-        } catch (DataIntegrityViolationException e) {
-            throw new AppException(ErrorCode.EMAIL_EXISTED);
-        }
+
+        userRepository.save(user);
+
+        registerService.removeRegisterRequest(otpRequest.getEmail());
+        otpStorage.deleteOtp(otpRequest.getEmail());
+
     }
+
 
     public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
             var signJWT = verifyToken(request.getToken(), true);

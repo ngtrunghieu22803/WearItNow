@@ -6,6 +6,7 @@ import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
 import com.wearltnow.service.AuthenticationService;
+import com.wearltnow.service.OtpStorage;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import java.text.ParseException;
 public class AuthenticationController {
     AuthenticationService authenticationService;
     MessageUtils messageUtils;
+    private final OtpStorage otpStorage;
 
 
     @PostMapping("/login")
@@ -39,7 +41,7 @@ public class AuthenticationController {
     ApiResponse<Void> register(@RequestBody RegisterRequest request){
         authenticationService.register(request);
         return ApiResponse.<Void>builder()
-                .message(messageUtils.getAttributeMessage("register.success"))
+                .message("Otp sent")
                 .build();
     }
 
@@ -56,6 +58,16 @@ public class AuthenticationController {
         var result = authenticationService.refreshToken(request);
         return ApiResponse.<AuthenticationResponse>builder()
                 .result(result)
+                .build();
+    }
+
+    @PostMapping("/verify-otp")
+    public ApiResponse<String> verifyOtp(@RequestBody OtpRequest otpRequest) {
+        authenticationService.verifyOtp(otpRequest);
+        return ApiResponse.<String>builder()
+                .code(1000)
+                .message("OTP xác thực thành công!")
+                .result("Đăng ký thành công!")
                 .build();
     }
 

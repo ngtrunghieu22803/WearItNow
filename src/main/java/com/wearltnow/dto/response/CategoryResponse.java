@@ -18,5 +18,5 @@ public class CategoryResponse {
     private Boolean status;
     private String slug;
     private Long parentId;
-    private List<CategoryResponse> subCategories;
+    private List<SubCategoryResponse> subCategories;
 }

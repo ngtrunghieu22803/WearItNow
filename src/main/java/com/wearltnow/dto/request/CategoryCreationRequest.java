@@ -2,6 +2,7 @@ package com.wearltnow.dto.request;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @AllArgsConstructor
@@ -9,10 +10,10 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CategoryCreationRequest {
-    private String name;
-    private String image;
-    private String description;
-    private Boolean status;
-    private String slug;
-    private Long parentId;  // ID của danh mục cha (nếu có)
+     String name;
+     MultipartFile image;
+     String description;
+     Boolean status;
+     String slug;
+     Long parentId;
 }

@@ -34,17 +34,28 @@ public class ProductService {
 
     public ProductResponse createProduct(ProductCreationRequest request) {
         Product product = productMapper.toProduct(request);
-        Category category   = categoryRepository.findById(request.getCategoryId())
+
+        // Kiểm tra nếu category không tồn tại
+        Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
         product.setCategory(category);
-        try {
-            MultipartFile imageFile = request.getImage();
-            String imageUrl = cloudinaryService.uploadImage(imageFile);
-            product.setImage(imageUrl);
-        } catch (Exception e) {
-            throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED);
+
+
+        MultipartFile imageFile = request.getImage();
+        if (imageFile != null && !imageFile.isEmpty()) {
+            try {
+                String imageUrl = cloudinaryService.uploadImage(imageFile);
+                product.setImage(imageUrl);
+            } catch (Exception e) {
+                throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED);
+            }
+        } else {
+           product.setImage(null);
         }
+
+        // Lưu sản phẩm vào cơ sở dữ liệu
         product = productRepository.save(product);
         return productMapper.toProductResponse(product);
     }
+
 }

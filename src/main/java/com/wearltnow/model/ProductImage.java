@@ -20,7 +20,8 @@ public class ProductImage{
     Long imageId;
 
     String imageUrl;
-    String imageThumbUrl;
+    String imageName;
+    String imageType;
 
     @ManyToOne
     @JoinColumn(name = "product_id")
