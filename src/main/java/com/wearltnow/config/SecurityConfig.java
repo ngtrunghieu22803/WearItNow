@@ -1,6 +1,5 @@
 package com.wearltnow.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -27,8 +26,8 @@ public class SecurityConfig {
     , "/api/auth/logout","/api/auth/refresh", "/api/auth/register", "/api/**"
     };
 
-    @Autowired
-    private JwtDecoder jwtDecoder;
+
+    private final JwtDecoder jwtDecoder;
 
     public SecurityConfig(JwtDecoder jwtDecoder) {
         this.jwtDecoder = jwtDecoder;
