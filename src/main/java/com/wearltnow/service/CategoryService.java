@@ -2,7 +2,6 @@ package com.wearltnow.service;
 
 import com.wearltnow.dto.request.CategoryCreationRequest;
 import com.wearltnow.dto.response.CategoryResponse;
-import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
@@ -12,6 +11,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,10 +24,13 @@ import java.util.List;
 public class CategoryService {
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
+    private final CloudinaryService cloudinaryService;
 
-    public List<CategoryResponse> getAllCategories(){
-        return categoryRepository.findAll().stream().map(categoryMapper::toCategoryResponse).toList();
+    public Page<CategoryResponse> getAllCategories(Pageable pageable) {
+        Page<Category> categoryPage = categoryRepository.findAll(pageable);
+        return categoryPage.map(categoryMapper::toCategoryResponse);
     }
+
 
     public CategoryResponse createCategory(CategoryCreationRequest request) {
         Category category = categoryMapper.toCategory(request);
@@ -35,8 +39,33 @@ public class CategoryService {
                     .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
             category.setParentCategory(parentCategory);
         }
+
+        String imageUrl = cloudinaryService.uploadImage(request.getImage());
+        category.setImage(imageUrl);
+
         category = categoryRepository.save(category);
-        log.info("Category created: {}", category.toString());
+        return categoryMapper.toCategoryResponse(category);
+    }
+
+    public CategoryResponse updateCategory(Long categoryId, CategoryCreationRequest request) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
+
+        categoryMapper.updateCategory(request, category);
+
+        if (request.getParentId() != null) {
+            Category parentCategory = categoryRepository.findById(request.getParentId())
+                    .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
+            category.setParentCategory(parentCategory);
+        } else {
+            category.setParentCategory(null);
+        }
+
+        String imageUrl = cloudinaryService.uploadImage(request.getImage());
+        category.setImage(imageUrl);
+
+        // Lưu danh mục đã cập nhật
+        category = categoryRepository.save(category);
         return categoryMapper.toCategoryResponse(category);
     }
 

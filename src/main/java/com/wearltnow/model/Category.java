@@ -20,21 +20,21 @@ public class Category extends AbstractModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long categoryId;
+     Long categoryId;
 
-    private String name;
-    private String image;
-    private String description;
-    private Boolean status;
-    private String slug;
+     String name;
+     String image;
+     String description;
+     Boolean status;
+     String slug;
 
     @ManyToOne
     @JoinColumn(name = "parent_id", referencedColumnName = "categoryId")
-    private Category parentCategory;
+     Category parentCategory;
 
     @OneToMany(mappedBy = "parentCategory")
-    private List<Category> subCategories;
+     List<Category> subCategories;
 
     @OneToMany(mappedBy = "category")
-    private List<Product> products;
+     List<Product> products;
 }
