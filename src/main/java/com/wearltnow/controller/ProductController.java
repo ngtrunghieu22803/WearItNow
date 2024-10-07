@@ -3,7 +3,6 @@ package com.wearltnow.controller;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.ProductResponse;
-import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
