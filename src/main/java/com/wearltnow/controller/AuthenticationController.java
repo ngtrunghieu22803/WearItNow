@@ -11,10 +11,7 @@ import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 
@@ -41,7 +38,33 @@ public class AuthenticationController {
     ApiResponse<Void> register(@RequestBody RegisterRequest request){
         authenticationService.register(request);
         return ApiResponse.<Void>builder()
-                .message("Otp sent")
+                .message(messageUtils.getAttributeMessage("otp.sent"))
+                .build();
+    }
+
+    @PostMapping("/forgot-password")
+    ApiResponse<Void> forgotPassword(@RequestBody ForgotPasswordRequest request){
+        authenticationService.forgotPassword(request);
+        return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("otp.sent"))
+                .build();
+    }
+
+    @PostMapping("/verify-forgot-password-otp")
+    public ApiResponse<String> verifyForgotPasswordOtp(@RequestBody OtpForgotPasswordRequest otpForgotPasswordRequest){
+        authenticationService.verifyForgotPasswordOtp(otpForgotPasswordRequest);
+        return ApiResponse.<String>builder()
+                .message(messageUtils.getAttributeMessage("reset-password.success"))
+                .build();
+    }
+
+
+    @PostMapping("/verify-otp")
+    public ApiResponse<String> verifyOtp(@RequestBody OtpRequest otpRequest) {
+        authenticationService.verifyOtp(otpRequest);
+        return ApiResponse.<String>builder()
+                .code(1000)
+                .message(messageUtils.getAttributeMessage("register.success"))
                 .build();
     }
 
@@ -60,17 +83,6 @@ public class AuthenticationController {
                 .result(result)
                 .build();
     }
-
-    @PostMapping("/verify-otp")
-    public ApiResponse<String> verifyOtp(@RequestBody OtpRequest otpRequest) {
-        authenticationService.verifyOtp(otpRequest);
-        return ApiResponse.<String>builder()
-                .code(1000)
-                .message("OTP xác thực thành công!")
-                .result("Đăng ký thành công!")
-                .build();
-    }
-
 
     @PostMapping("/logout")
     ApiResponse<Void> logout(@RequestBody LogoutRequest request) throws ParseException, JOSEException {

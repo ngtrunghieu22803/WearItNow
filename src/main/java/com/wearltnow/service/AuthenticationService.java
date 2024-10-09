@@ -19,7 +19,6 @@ import com.wearltnow.repository.InvalidatedRepository;
 import com.wearltnow.repository.RoleRepository;
 import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +32,8 @@ import org.springframework.util.CollectionUtils;
 
 import java.text.ParseException;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -67,6 +68,10 @@ public class AuthenticationService {
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         boolean authenticated = passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword());
+        Instant expirationInstant = Instant.now().plus(validDuration, ChronoUnit.SECONDS);
+        String formattedExpirationTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneOffset.ofHours(7))
+                .format(expirationInstant);
 
         if(!authenticated) {
             throw new AppException(ErrorCode.USERNAME_PASSWORD_INCORRECT);
@@ -75,7 +80,7 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder()
                 .token(token)
-                .authenticated(true)
+                .expires(formattedExpirationTime)
                 .build();
     }
 
@@ -99,7 +104,8 @@ public class AuthenticationService {
         if(userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new AppException(ErrorCode.USER_EXISTED);
         }
-        String otpCode = String.format("%06d", new java.util.Random().nextInt(999999));
+
+        String otpCode = generateCode();
         emailService.sendOtpEmail(request.getEmail(), otpCode);
         otpStorage.saveOtp(request.getEmail(), otpCode);
 
@@ -113,7 +119,6 @@ public class AuthenticationService {
 
 
     public void verifyOtp(OtpRequest otpRequest) {
-
         boolean isValid = otpStorage.validateOtp(otpRequest.getEmail(), otpRequest.getOtp());
         if (!isValid) {
             throw new AppException(ErrorCode.OTP_INVALID);
@@ -139,8 +144,34 @@ public class AuthenticationService {
 
         registerService.removeRegisterRequest(otpRequest.getEmail());
         otpStorage.deleteOtp(otpRequest.getEmail());
-
     }
+
+    public void forgotPassword (ForgotPasswordRequest request){
+        userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.EMAIL_NOT_EXISTED));
+
+        String otpCode = generateCode();
+        emailService.sendOtpEmail(request.getEmail(), otpCode);
+        otpStorage.saveOtp(request.getEmail(), otpCode);
+    }
+
+    public void verifyForgotPasswordOtp(OtpForgotPasswordRequest otpForgotPasswordRequest) {
+        boolean isValid = otpStorage.validateOtp(otpForgotPasswordRequest.getEmail(), otpForgotPasswordRequest.getOtp());
+        if (!isValid) {
+            throw new AppException(ErrorCode.OTP_INVALID);
+        }
+
+        User user = userRepository.findByEmail(otpForgotPasswordRequest.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+        user.setPassword(passwordEncoder.encode(otpForgotPasswordRequest.getNewPassword()));
+
+        userRepository.save(user);
+
+        otpStorage.deleteOtp(otpForgotPasswordRequest.getEmail());
+    }
+
 
 
     public AuthenticationResponse refreshToken(RefreshRequest request) throws ParseException, JOSEException {
@@ -165,7 +196,6 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder()
                 .token(token)
-                .authenticated(true)
                 .build();
     }
 
@@ -205,16 +235,22 @@ public class AuthenticationService {
         return signedJWT;
     }
 
+    public static String generateCode() {
+        Random random = new Random();
+        return String.format("%06d", random.nextInt(999999));
+    }
+
     String generateToken(User user){
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
+
+        Date expirationTime = new Date(Instant.now().plus(validDuration, ChronoUnit.SECONDS).toEpochMilli());
+
 
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
                 .subject(user.getUsername())
                 .issuer("wearltnow.com")
                 .issueTime(new Date())
-                .expirationTime(new Date(
-                        Instant.now().plus(validDuration, ChronoUnit.SECONDS).toEpochMilli()
-                ))
+                .expirationTime(expirationTime)
                 .jwtID(UUID.randomUUID().toString())
                 .claim("scope", buildScope(user))
                 .build();
