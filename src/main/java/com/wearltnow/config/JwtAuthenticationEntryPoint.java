@@ -10,23 +10,32 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
 import java.io.IOException;
+import java.util.Optional;
+
 @Slf4j
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
     // We cannot catch this exception in GlobalExceptionHandler, because it'll throw in Filter Service
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
         ErrorCode errorCode;
-        log.error("Authentication failed: {}", authException.getMessage());
-        if (authException.getCause() instanceof JwtException) {
+
+        if (authException.getCause() instanceof BadJwtException) {
             errorCode = ErrorCode.INVALID_TOKEN;
-        } else if (authException.getCause() instanceof AuthenticationServiceException) {
+            log.info("Bad JWT exception occurred: {}", authException.getMessage());
+        } else if (authException.getCause() instanceof JwtException) {
             errorCode = ErrorCode.INVALID_TOKEN;
+            log.info("JWT exception occurred: {}", authException.getMessage());
+        } else if (authException instanceof AuthenticationServiceException) {
+            errorCode = ErrorCode.INVALID_TOKEN;
+            log.info("Authentication service exception occurred: {}", authException.getMessage());
         } else {
             errorCode = ErrorCode.UNAUTHENTICATED;
+            log.info("Unauthenticated request: {}", authException.getMessage());
         }
 
         response.setStatus(errorCode.getStatusCode().value());
@@ -42,5 +51,6 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.getWriter().write(objectMapper.writeValueAsString(apiResponse));
         response.getWriter().flush();
     }
+
 
 }

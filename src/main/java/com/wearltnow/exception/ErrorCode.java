@@ -30,6 +30,7 @@ public enum ErrorCode {
     CATEGORY_NOTFOUND(1013, "Category Not Found", HttpStatus.NOT_FOUND),
     OTP_INVALID(1014, "OTP has been expired or invalid", HttpStatus.BAD_REQUEST),
     REGISTRATION_NOT_FOUND(1015, "Registration Not Found", HttpStatus.NOT_FOUND),
+    EMAIL_NOT_EXISTED(1016, "Email not existed", HttpStatus.BAD_REQUEST),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
