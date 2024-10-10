@@ -189,6 +189,11 @@ public class AuthenticationService {
 
         var username = signJWT.getJWTClaimsSet().getSubject();
 
+        Instant expirationInstant = Instant.now().plus(validDuration, ChronoUnit.SECONDS);
+        String formattedExpirationTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                .withZone(ZoneOffset.ofHours(7))
+                .format(expirationInstant);
+
         var user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
 
@@ -196,6 +201,7 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder()
                 .token(token)
+                .expires(formattedExpirationTime)
                 .build();
     }
 
