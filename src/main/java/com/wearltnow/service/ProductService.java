@@ -32,6 +32,10 @@ public class ProductService {
         return productRepository.findAll().stream().map(productMapper::toProductResponse).toList();
     }
 
+    public List<ProductResponse> getProductsByCategorySlug(String slug){
+        return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductResponse).toList();
+    }
+
     public ProductResponse createProduct(ProductCreationRequest request) {
         Product product = productMapper.toProduct(request);
 

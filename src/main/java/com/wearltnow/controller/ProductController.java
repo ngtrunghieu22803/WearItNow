@@ -30,6 +30,13 @@ public class ProductController {
                 .build();
     }
 
+    @GetMapping("/{slug}")
+    ApiResponse<List<ProductResponse>> getProductsByCategorySlug(@PathVariable String slug) {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.getProductsByCategorySlug(slug))
+                .build();
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<ProductResponse> createProduct(@ModelAttribute ProductCreationRequest request) {
         return ApiResponse.<ProductResponse>builder()
