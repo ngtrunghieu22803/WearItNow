@@ -1,6 +1,8 @@
 package com.wearltnow.model;
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "suppliers")
 public class Supplier extends AbstractModel{
@@ -17,8 +19,7 @@ public class Supplier extends AbstractModel{
     private String phone;
     private String taxCode;
 
-    @ManyToOne
-    @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    @OneToMany(mappedBy = "supplier")
+    private List<Category> categories;
 }
 
