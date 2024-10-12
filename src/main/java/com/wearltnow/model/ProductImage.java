@@ -14,7 +14,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EntityListeners(AuditingEntityListener.class)
 public class ProductImage{
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long imageId;
