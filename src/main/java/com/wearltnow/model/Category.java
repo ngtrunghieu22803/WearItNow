@@ -36,5 +36,9 @@ public class Category extends AbstractModel {
      List<Category> subCategories;
 
     @OneToMany(mappedBy = "category")
-     List<Product> products;
+    List<Product> products;
+
+    @ManyToOne
+    @JoinColumn(name = "supplier_id", nullable = false)
+    private Supplier supplier;
 }

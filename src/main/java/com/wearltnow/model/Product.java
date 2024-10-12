@@ -35,6 +35,7 @@ public class Product extends AbstractModel{
     @OneToMany(mappedBy = "product")
     private List<OrderDetail> orderDetails;
 
+
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     List<ProductImage> images;
 }

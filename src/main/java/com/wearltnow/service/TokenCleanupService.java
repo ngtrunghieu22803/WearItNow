@@ -18,7 +18,7 @@ public class TokenCleanupService {
     }
 
     @Transactional
-    @Scheduled(cron = "0 0 * * * *") // chạy mỗi giờ
+    @Scheduled(cron = "0 0 * * * *")
     public void cleanupExpiredTokens() {
         log.info("Running scheduled task to clean up expired tokens...");
         Date now = new Date();
