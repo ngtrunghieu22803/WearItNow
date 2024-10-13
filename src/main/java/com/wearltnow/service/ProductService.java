@@ -37,7 +37,7 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductImageRepository productImageRepository;
 
-    public PageResponse<ProductResponse> getAllProducts(int page, int size){
+    public PageResponse<ProductResponse> findAllByDeletedFalse(int page, int size){
         Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
@@ -94,7 +94,6 @@ public class ProductService {
                     ProductImage newProductImage = new ProductImage();
                     newProductImage.setImageUrl(imageUrl);
                     newProductImage.setProduct(product); // Gán sản phẩm đã lưu
-                    newProductImage.setIsMainImage(false); // Thiết lập giá trị mặc định cho ảnh phụ
 
                     // Lưu ảnh mới vào cơ sở dữ liệu
                     productImageRepository.save(newProductImage);
@@ -159,7 +158,6 @@ public class ProductService {
                     ProductImage newProductImage = new ProductImage();
                     newProductImage.setImageUrl(imageUrl);
                     newProductImage.setProduct(product);
-                    newProductImage.setIsMainImage(false); // Thiết lập giá trị mặc định cho ảnh phụ
 
                     // Lưu ảnh mới vào cơ sở dữ liệu
                     productImageRepository.save(newProductImage);
