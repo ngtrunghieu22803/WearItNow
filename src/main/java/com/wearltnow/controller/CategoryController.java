@@ -65,4 +65,27 @@ public class CategoryController {
                 .result(categoryResponse)
                 .build();
     }
+
+    @GetMapping("/{slug}")
+    public ApiResponse<List<CategoryResponse>> getSlugCategories(
+            @PathVariable String slug,
+            @RequestParam(defaultValue = "0") int page, // Default page is 0
+            @RequestParam(defaultValue = "4") int size) { // Default size is 4
+        Pageable pageable = PageRequest.of(page, size);
+
+        // Lấy Page<CategoryResponse> từ service
+        Page<CategoryResponse> categoryPage = categoryService.getSlugCategories(pageable,slug);
+
+        // Chuyển đổi Page<CategoryResponse> sang List<CategoryResponse>
+        List<CategoryResponse> categories = categoryPage.getContent(); // Lấy danh sách nội dung
+
+        // Tạo ApiResponse với thông tin chi tiết
+        return ApiResponse.<List<CategoryResponse>>builder()
+                .code(1000) // Thêm mã phản hồi
+                .result(categories)
+                .totalElements(categoryPage.getTotalElements()) // Tổng số phần tử
+                .currentPage(categoryPage.getNumber()) // Trang hiện tại
+                .totalPages(categoryPage.getTotalPages()) // Tổng số trang
+                .build();
+    }
 }

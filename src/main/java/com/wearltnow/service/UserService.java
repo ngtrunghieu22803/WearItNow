@@ -41,13 +41,13 @@ public class UserService {
     //@PreAuthorize("hasRole('DIRECTOR')")
     // @PreAuthorize("hasAuthority('UPDATE_DATA')")
     public List<UserResponse> getAllUsers(){
-        return userRepository.findAll().stream().map(userMapper::toUserResponse).toList();
+        return userRepository.findAllByDeletedFalse().stream().map(userMapper::toUserResponse).toList();
     }
 
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
     @PostAuthorize("returnObject.username == authentication.name")
     public UserResponse getUserById(Long id){
-        return userMapper.toUserResponse(userRepository.findById(id)
+        return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
     }
 
