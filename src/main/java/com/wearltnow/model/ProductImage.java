@@ -19,7 +19,6 @@ public class ProductImage {
     private Long imageId;
 
     private String imageUrl;
-    private String imageThumbUrl;
     private Boolean isMainImage;
 
     @ManyToOne
