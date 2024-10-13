@@ -20,7 +20,7 @@ public class Category extends AbstractModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-     Long categoryId;
+    Long categoryId;
 
      String name;
      String image;

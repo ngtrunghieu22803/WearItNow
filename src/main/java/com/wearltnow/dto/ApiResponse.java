@@ -1,4 +1,4 @@
-package com.wearltnow.dto.response;
+package com.wearltnow.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;

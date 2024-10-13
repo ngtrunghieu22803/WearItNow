@@ -1,5 +1,6 @@
 package com.wearltnow.controller;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
 import com.wearltnow.dto.response.ApiResponse;
@@ -25,9 +26,11 @@ public class ProductController {
     MessageUtils messageUtils;
 
     @GetMapping()
-    ApiResponse<List<ProductResponse>> getAllProducts() {
-        return ApiResponse.<List<ProductResponse>>builder()
-                .result(productService.getAllProducts())
+    ApiResponse<PageResponse<ProductResponse>> getAllProducts
+            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
+             @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(productService.getAllProducts(page,size))
                 .build();
     }
 
