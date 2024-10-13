@@ -42,6 +42,7 @@ public class ProductService {
     }
 
     public ProductResponse createProduct(ProductCreationRequest request) {
+        // Chuyển đổi yêu cầu thành đối tượng Product
         Product product = productMapper.toProduct(request);
 
         // Kiểm tra nếu category không tồn tại
@@ -49,7 +50,7 @@ public class ProductService {
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
         product.setCategory(category);
 
-        //upload anh chinh
+        // Upload ảnh chính
         MultipartFile imageFile = request.getImage();
         if (imageFile != null && !imageFile.isEmpty()) {
             try {
@@ -62,11 +63,45 @@ public class ProductService {
             product.setImage(null);
         }
 
-
-        // Lưu sản phẩm vào cơ sở dữ liệu
+        // Lưu sản phẩm vào cơ sở dữ liệu để có ID cho các hình ảnh phụ
         product = productRepository.save(product);
+
+        // Xử lý ảnh phụ nếu có
+        List<MultipartFile> additionalImages = request.getAdditionalImages(); // Giả sử bạn đã thêm trường này trong ProductCreationRequest
+        List<ProductImage> newProductImages = new ArrayList<>(); // Danh sách lưu ảnh phụ mới
+
+        if (additionalImages != null && !additionalImages.isEmpty()) {
+            for (MultipartFile additionalImage : additionalImages) {
+                try {
+                    // Upload ảnh phụ lên Cloudinary và lấy URL
+                    String imageUrl = cloudinaryService.uploadImage(additionalImage);
+
+                    // Tạo mới đối tượng ProductImage và thiết lập sản phẩm
+                    ProductImage newProductImage = new ProductImage();
+                    newProductImage.setImageUrl(imageUrl);
+                    newProductImage.setProduct(product); // Gán sản phẩm đã lưu
+                    newProductImage.setIsMainImage(false); // Thiết lập giá trị mặc định cho ảnh phụ
+
+                    // Lưu ảnh mới vào cơ sở dữ liệu
+                    productImageRepository.save(newProductImage);
+                    newProductImages.add(newProductImage); // Thêm ảnh mới vào danh sách
+                } catch (Exception e) {
+                    System.out.println("Error uploading image: " + e.getMessage());
+                    throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED); // Xử lý lỗi khi upload ảnh
+                }
+            }
+        }
+
+        // Gán danh sách ảnh phụ vào sản phẩm
+        product.setProductImages(newProductImages);
+
+        // Lưu sản phẩm một lần nữa nếu cần thiết
+        product = productRepository.save(product);
+
         return productMapper.toProductResponse(product);
     }
+
+
 
     public ProductResponse updateProduct(Long id, ProductUpdateRequest request) {
         Product product = productRepository.findById(id)
@@ -127,7 +162,9 @@ public class ProductService {
         return productMapper.toProductResponse(product);
     }
 
-    public void deleteProduct(Long id) {productRepository.deleteById(id);}
+    public void deleteProduct(Long id) {
+        productRepository.deleteById(id); // Gọi phương thức xóa
+    }
 
 }
 

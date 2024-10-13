@@ -19,6 +19,7 @@ public class ProductImage {
     private Long imageId;
 
     private String imageUrl;
+
     private Boolean isMainImage;
 
     @ManyToOne

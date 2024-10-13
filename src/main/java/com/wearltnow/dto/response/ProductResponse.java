@@ -17,7 +17,6 @@ public class ProductResponse {
     private BigDecimal price;
     private String image;
     private String description;
-    private Boolean isActive;
     private Long categoryId;
     private List<ProductImageResponse> images; // Thêm thuộc tính images
 }

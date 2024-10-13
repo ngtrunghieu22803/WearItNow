@@ -58,11 +58,12 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    ApiResponse<ProductResponse> deleteProduct(@PathVariable("id") Long id) {
+    ApiResponse<Void> deleteProduct(@PathVariable("id") Long id) {
         productService.deleteProduct(id);
-        return ApiResponse.<ProductResponse>builder()
+        return ApiResponse.<Void>builder()
                 .build();
     }
+
 
 
 }

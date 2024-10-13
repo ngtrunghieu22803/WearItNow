@@ -16,7 +16,6 @@ public class ProductCreationRequest {
     String name;
     BigDecimal price;
     String description;
-    Boolean isActive;
     Long categoryId;
 
     // Trường để upload ảnh chính cho sản phẩm
