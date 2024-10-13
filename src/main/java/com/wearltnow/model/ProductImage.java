@@ -13,17 +13,17 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EntityListeners(AuditingEntityListener.class)
-public class ProductImage{
-
+public class ProductImage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long imageId;
+    private Long imageId;
 
-    String imageUrl;
-    String imageName;
-    String imageType;
+    private String imageUrl;
+    private String imageThumbUrl;
+    private Boolean isMainImage;
 
     @ManyToOne
     @JoinColumn(name = "product_id")
-    Product product;
+    private Product product;
 }
+

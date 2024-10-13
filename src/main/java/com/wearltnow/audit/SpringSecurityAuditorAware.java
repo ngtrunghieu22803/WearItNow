@@ -24,7 +24,8 @@ public class SpringSecurityAuditorAware implements AuditorAware<String> {
             return Optional.of(authentication.getName());
         }
 
-        log.warn("No authenticated user found, returning empty Optional.");
+      //  log.warn("No authenticated user found, returning empty Optional.");
+
         return Optional.empty();
     }
 }

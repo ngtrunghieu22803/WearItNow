@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -18,5 +19,5 @@ public class ProductResponse {
     private String description;
     private Boolean isActive;
     private Long categoryId;
-   // private List<String> images;
+    private List<ProductImageResponse> images; // Thêm thuộc tính images
 }

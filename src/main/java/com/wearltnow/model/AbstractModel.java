@@ -10,6 +10,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @MappedSuperclass
 @Getter
@@ -34,4 +35,6 @@ public abstract class AbstractModel implements Serializable {
 
     @Column(name = "deleted", nullable = false)
     private Boolean deleted = false;
+
+
 }

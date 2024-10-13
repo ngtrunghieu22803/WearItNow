@@ -1,6 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.request.ProductCreationRequest;
+import com.wearltnow.dto.request.ProductUpdateRequest;
 import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.service.ProductService;
@@ -35,6 +36,24 @@ public class ProductController {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.createProduct(request))
                 .message(messageUtils.getAttributeMessage("create.success"))
+                .build();
+    }
+
+    @PutMapping("/{id}")
+   public ApiResponse<ProductResponse> updateProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
+        ProductResponse updateProduct = productService.updateProduct(id, request);
+
+    return ApiResponse.<ProductResponse>builder()
+            .result(updateProduct)
+            .message(messageUtils.getAttributeMessage("update.success"))
+            .build();
+
+    }
+
+    @DeleteMapping("/{id}")
+    ApiResponse<ProductResponse> deleteProduct(@PathVariable("id") Long id) {
+        productService.deleteProduct(id);
+        return ApiResponse.<ProductResponse>builder()
                 .build();
     }
 }

@@ -20,22 +20,20 @@ import java.util.List;
 public class Product extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long productId;
+    private Long productId;
 
-    String name;
-    BigDecimal price;
-    String image;
-    String description;
-    Boolean isActive;
+    private String name;
+    private String description;
+    private Double price;
+    private String image; // Ảnh chính
+    private Boolean isActive;
 
     @ManyToOne
     @JoinColumn(name = "category_id")
-    Category category;
+    private Category category;
 
-    @OneToMany(mappedBy = "product")
-    private List<OrderDetail> orderDetails;
-
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    List<ProductImage> images;
+    // Thêm trường chứa danh sách ảnh phụ
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ProductImage> productImages;
 }
 
