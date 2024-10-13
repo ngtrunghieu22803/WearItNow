@@ -1,5 +1,6 @@
 package com.wearltnow.service;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.exception.AppException;
@@ -13,6 +14,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -28,8 +32,18 @@ public class ProductService {
     ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
 
-    public List<ProductResponse> getAllProducts(){
-        return productRepository.findAll().stream().map(productMapper::toProductResponse).toList();
+    public PageResponse<ProductResponse> getAllProducts(int page, int size){
+        Sort sort = Sort.by(Sort.Direction.ASC, "productId");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        var pageData = productRepository.findAll(pageable);
+       return PageResponse.<ProductResponse>builder()
+               .currentPage(page)
+               .pageSize(pageData.getSize())
+               .totalPages(pageData.getTotalPages())
+               .totalElements(pageData.getTotalElements())
+               .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
+               .build();
     }
 
     public List<ProductResponse> getProductsByCategorySlug(String slug){
