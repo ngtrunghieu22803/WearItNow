@@ -22,8 +22,4 @@ public class ProductCreationRequest {
     MultipartFile image;
 
     List<MultipartFile> additionalImages;
-
-
-    // Danh sách các URL hoặc tệp hình ảnh phụ
-    // private List<String> images;
 }

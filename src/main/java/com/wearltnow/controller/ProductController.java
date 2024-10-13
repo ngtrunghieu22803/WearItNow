@@ -1,9 +1,9 @@
 package com.wearltnow.controller;
 
+import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
-import com.wearltnow.dto.response.ApiResponse;
 import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
@@ -30,7 +30,7 @@ public class ProductController {
             (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
              @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
         return ApiResponse.<PageResponse<ProductResponse>>builder()
-                .result(productService.getAllProducts(page,size))
+                .result(productService.findAllByDeletedFalse(page,size))
                 .build();
     }
 
@@ -66,7 +66,4 @@ public class ProductController {
         return ApiResponse.<Void>builder()
                 .build();
     }
-
-
-
 }

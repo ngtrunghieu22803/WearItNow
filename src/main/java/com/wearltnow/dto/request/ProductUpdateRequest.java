@@ -13,16 +13,16 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductUpdateRequest {
-    private String name;
-    private String description;
-    private Double price;
-    private Long categoryId;
+    String name;
+    String description;
+    Double price;
+    Long categoryId;
 
     // Ảnh chính
-    private MultipartFile image;
+    MultipartFile image;
 
     // Danh sách ảnh phụ mới được upload
-    private List<MultipartFile> additionalImages;
+    List<MultipartFile> additionalImages;
 
 
 }
