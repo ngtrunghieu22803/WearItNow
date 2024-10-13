@@ -31,6 +31,11 @@ public class CategoryService {
         return categoryPage.map(categoryMapper::toCategoryResponse);
     }
 
+    public Page<CategoryResponse> getSlugCategories(Pageable pageable,String slug) {
+        Page<Category> categoryPage = categoryRepository.findSlug(slug, pageable);
+        return categoryPage.map(categoryMapper::toCategoryResponse);
+    }
+
 
     public CategoryResponse createCategory(CategoryCreationRequest request) {
         Category category = categoryMapper.toCategory(request);

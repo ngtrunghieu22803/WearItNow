@@ -189,6 +189,7 @@ public class AuthenticationService {
 
         var username = signJWT.getJWTClaimsSet().getSubject();
 
+
         var user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
 
@@ -196,6 +197,7 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder()
                 .token(token)
+                .expires(expiryTime.toString())
                 .build();
     }
 
