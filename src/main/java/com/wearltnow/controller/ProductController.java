@@ -5,6 +5,7 @@ import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
 import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -35,8 +36,8 @@ public class ProductController {
     }
 
     @GetMapping("/{slug}")
-    ApiResponse<List<ProductResponse>> getProductsByCategorySlug(@PathVariable String slug) {
-        return ApiResponse.<List<ProductResponse>>builder()
+    ApiResponse<List<ProductSlugCategoryResponse>> getProductsByCategorySlug(@PathVariable String slug) {
+        return ApiResponse.<List<ProductSlugCategoryResponse>>builder()
                 .result(productService.getProductsByCategorySlug(slug))
                 .build();
     }

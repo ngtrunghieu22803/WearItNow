@@ -4,6 +4,7 @@ import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
 import com.wearltnow.dto.response.ProductImageResponse;
 import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.model.Product;
 import com.wearltnow.model.ProductImage;
 import com.wearltnow.service.CloudinaryService;
