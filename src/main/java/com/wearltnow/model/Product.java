@@ -3,10 +3,10 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.SQLDelete;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -17,25 +17,24 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE products SET deleted = true WHERE product_id = ?")
 public class Product extends AbstractModel{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long productId;
+    private Long productId;
 
-    String name;
-    BigDecimal price;
-    String image;
-    String description;
-    Boolean isActive;
+    private String name;
+    private String description;
+    private Double price;
+    private String image; // Ảnh chính
+
 
     @ManyToOne
     @JoinColumn(name = "category_id")
-    Category category;
+    private Category category;
 
-    @OneToMany(mappedBy = "product")
-    private List<OrderDetail> orderDetails;
-
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-    List<ProductImage> images;
+    // Thêm trường chứa danh sách ảnh phụ
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ProductImage> productImages;
 }
 

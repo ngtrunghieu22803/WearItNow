@@ -2,7 +2,7 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.service.UserService;
 import jakarta.validation.Valid;

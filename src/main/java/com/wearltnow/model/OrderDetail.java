@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
         private Long orderDetailId;
 
         private BigDecimal price;
-        private Integer quantity;
 
         @ManyToOne
         @JoinColumn(name = "order_id")
