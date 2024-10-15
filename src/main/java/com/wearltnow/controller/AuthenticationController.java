@@ -8,6 +8,7 @@ import com.wearltnow.dto.response.IntrospectResponse;
 import com.wearltnow.service.AuthenticationService;
 import com.wearltnow.service.OtpStorage;
 import com.wearltnow.util.MessageUtils;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -26,7 +27,7 @@ public class AuthenticationController {
 
 
     @PostMapping("/login")
-    ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest request) {
+    ApiResponse<AuthenticationResponse> login(@RequestBody @Valid AuthenticationRequest request) {
         var result = authenticationService.authenticated(request);
         return ApiResponse.<AuthenticationResponse>builder()
                 .message(messageUtils.getAttributeMessage("login.success"))
@@ -35,7 +36,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/register")
-    ApiResponse<Void> register(@RequestBody RegisterRequest request){
+    ApiResponse<Void> register(@RequestBody @Valid RegisterRequest request){
         authenticationService.register(request);
         return ApiResponse.<Void>builder()
                 .message(messageUtils.getAttributeMessage("otp.sent"))

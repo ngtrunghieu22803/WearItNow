@@ -2,11 +2,9 @@ package com.wearltnow.mapper;
 
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
-import com.wearltnow.dto.response.ProductImageResponse;
 import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.model.Product;
-import com.wearltnow.model.ProductImage;
 import com.wearltnow.service.CloudinaryService;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -14,15 +12,14 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @Mapper(componentModel = "spring")
 public interface ProductMapper {
     @Mapping(target = "image", ignore = true) // Bỏ qua ảnh chính
     Product toProduct(ProductCreationRequest request);
 
     @Mapping(target = "categoryId", source = "category.categoryId")
-    @Mapping(target = "images", source = "productImages") // Đảm bảo rằng thuộc tính này là hợp lệ
+    @Mapping(target = "images", source = "productImages")// Đảm bảo rằng thuộc tính này là hợp lệ
+   // @Mapping(target = "subCategories", source = "category.subCategories")
     ProductResponse toProductResponse(Product product);
 
     // Phương thức tùy chỉnh để ánh xạ MultipartFile thành String (URL ảnh)
