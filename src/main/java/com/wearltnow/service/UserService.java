@@ -1,8 +1,10 @@
 package com.wearltnow.service;
 
 import com.wearltnow.constant.PredefinedRole;
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
+import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
@@ -15,6 +17,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -40,12 +45,21 @@ public class UserService {
 
     //@PreAuthorize("hasRole('DIRECTOR')")
     // @PreAuthorize("hasAuthority('UPDATE_DATA')")
-    public List<UserResponse> getAllUsers(){
-        return userRepository.findAllByDeletedFalse().stream().map(userMapper::toUserResponse).toList();
-    }
+    public PageResponse<UserResponse> getAllUsers(int page, int size){
+        Sort sort = Sort.by(Sort.Direction.ASC, "userId");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
 
+        var pageData = userRepository.findAllByDeletedFalse(pageable);
+        return PageResponse.<UserResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(userMapper::toUserResponse).toList())
+                .build();
+    }
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
-    @PostAuthorize("returnObject.username == authentication.name")
+   // @PostAuthorize("returnObject.username == authentication.name")
     public UserResponse getUserById(Long id){
         return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));

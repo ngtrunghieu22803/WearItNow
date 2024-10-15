@@ -12,11 +12,12 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductResponse {
-    private Long productId;
-    private String name;
-    private BigDecimal price;
-    private String image;
-    private String description;
-    private Long categoryId;
-    private List<ProductImageResponse> images; // Thêm thuộc tính images
+    Long productId;
+    String name;
+    BigDecimal price;
+    String image;
+    String description;
+    Long categoryId;
+
+    List<ProductImageResponse> images;
 }

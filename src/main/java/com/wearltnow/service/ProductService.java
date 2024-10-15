@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,14 +35,14 @@ public class ProductService {
     CloudinaryService cloudinaryService;
     ProductMapper productMapper;
     ProductRepository productRepository;
-    private final CategoryRepository categoryRepository;
-    private final ProductImageRepository productImageRepository;
+    CategoryRepository categoryRepository;
+    ProductImageRepository productImageRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(int page, int size){
         Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        var pageData = productRepository.findAll(pageable);
+        var pageData = productRepository.findAllByDeletedFalse(pageable);
        return PageResponse.<ProductResponse>builder()
                .currentPage(page)
                .pageSize(pageData.getSize())
@@ -137,7 +138,7 @@ public class ProductService {
         // Xử lý ảnh phụ (nếu có)
         List<MultipartFile> newAdditionalImages = request.getAdditionalImages();
         if (newAdditionalImages != null && !newAdditionalImages.isEmpty()) {
-            //danh sách ảnh từ cơ sở dữ liệu
+            // danh sách ảnh từ cơ sở dữ liệu
             List<ProductImage> currentImages = productImageRepository.findByProductId(product.getProductId());
 
             for (ProductImage currentImage : currentImages) {
@@ -151,17 +152,13 @@ public class ProductService {
             List<ProductImage> newProductImages = new ArrayList<>();
             for (MultipartFile imageFile : newAdditionalImages) {
                 try {
-                    // Upload ảnh mới lên Cloudinary và lấy URL
                     String imageUrl = cloudinaryService.uploadImage(imageFile);
-
-                    // Tạo mới đối tượng ProductImage và lưu vào cơ sở dữ liệu
                     ProductImage newProductImage = new ProductImage();
                     newProductImage.setImageUrl(imageUrl);
                     newProductImage.setProduct(product);
 
-                    // Lưu ảnh mới vào cơ sở dữ liệu
                     productImageRepository.save(newProductImage);
-                    newProductImages.add(newProductImage); // Thêm ảnh mới vào danh sách
+                    newProductImages.add(newProductImage);
                 } catch (Exception e) {
                     throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED); // Xử lý lỗi khi upload ảnh
                 }

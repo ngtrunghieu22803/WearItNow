@@ -1,8 +1,10 @@
 package com.wearltnow.controller;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.CategoryCreationRequest;
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.response.CategoryResponse;
+import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.service.CategoryService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -26,24 +28,13 @@ public class CategoryController {
     CategoryService categoryService;
 
     @GetMapping
-    public ApiResponse<List<CategoryResponse>> getAllCategories(
-            @RequestParam(defaultValue = "0") int page, // Default page is 0
-            @RequestParam(defaultValue = "4") int size) { // Default size is 4
-        Pageable pageable = PageRequest.of(page, size);
+    public ApiResponse<PageResponse<CategoryResponse>> getAllCategories(
+            @RequestParam(value = "page",required = false,defaultValue = "1") int page, // Default page is 0
+            @RequestParam(value = "size", required = false,defaultValue = "6") int size) { // Default size is 4
 
-        // Lấy Page<CategoryResponse> từ service
-        Page<CategoryResponse> categoryPage = categoryService.getAllCategories(pageable);
-
-        // Chuyển đổi Page<CategoryResponse> sang List<CategoryResponse>
-        List<CategoryResponse> categories = categoryPage.getContent(); // Lấy danh sách nội dung
-
-        // Tạo ApiResponse với thông tin chi tiết
-        return ApiResponse.<List<CategoryResponse>>builder()
-                .code(1000) // Thêm mã phản hồi
-                .result(categories)
-                .totalElements(categoryPage.getTotalElements()) // Tổng số phần tử
-                .currentPage(categoryPage.getNumber()) // Trang hiện tại
-                .totalPages(categoryPage.getTotalPages()) // Tổng số trang
+        return ApiResponse.<PageResponse<CategoryResponse>>builder()
+                .code(1000)
+                .result(categoryService.getAllCategories(page,size))
                 .build();
     }
 
@@ -69,7 +60,7 @@ public class CategoryController {
     public ApiResponse<List<CategoryResponse>> getSlugCategories(
             @PathVariable String slug,
             @RequestParam(defaultValue = "0") int page, // Default page is 0
-            @RequestParam(defaultValue = "4") int size) { // Default size is 4
+            @RequestParam(defaultValue = "8") int size) { // Default size is 4
         Pageable pageable = PageRequest.of(page, size);
 
         // Lấy Page<CategoryResponse> từ service
@@ -82,9 +73,6 @@ public class CategoryController {
         return ApiResponse.<List<CategoryResponse>>builder()
                 .code(1000) // Thêm mã phản hồi
                 .result(categories)
-                .totalElements(categoryPage.getTotalElements()) // Tổng số phần tử
-                .currentPage(categoryPage.getNumber()) // Trang hiện tại
-                .totalPages(categoryPage.getTotalPages()) // Tổng số trang
                 .build();
     }
 }

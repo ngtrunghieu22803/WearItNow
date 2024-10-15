@@ -64,7 +64,7 @@ public class AuthenticationService {
     public AuthenticationResponse authenticated(AuthenticationRequest authenticationRequest) {
         log.info("signer Key: "+signerKey);
         var user = userRepository.findByUsername(authenticationRequest.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+                .orElseThrow(() -> new AppException(ErrorCode.USERNAME_PASSWORD_INCORRECT));
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         boolean authenticated = passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword());

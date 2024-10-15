@@ -28,7 +28,7 @@ public class ProductController {
     @GetMapping()
     ApiResponse<PageResponse<ProductResponse>> getAllProducts
             (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
-             @RequestParam(value = "size", required = false, defaultValue = "10") int size) {
+             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
         return ApiResponse.<PageResponse<ProductResponse>>builder()
                 .result(productService.findAllByDeletedFalse(page,size))
                 .build();

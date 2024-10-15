@@ -16,14 +16,5 @@ public class ApiResponse <T>{
     String message;
     T result;
 
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT) // Không hiển thị nếu giá trị là 0
-    long totalElements;
-
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT) // Không hiển thị nếu giá trị là 0
-    int currentPage;
-
-    @JsonInclude(JsonInclude.Include.NON_DEFAULT) // Không hiển thị nếu giá trị là 0
-    int totalPages;
-
     Object errors;
 }

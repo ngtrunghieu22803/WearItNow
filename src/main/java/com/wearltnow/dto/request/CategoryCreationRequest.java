@@ -1,5 +1,6 @@
 package com.wearltnow.dto.request;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.multipart.MultipartFile;
@@ -10,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CategoryCreationRequest {
+     @NotNull(message = "category-name.notnull")
      String name;
      MultipartFile image;
      String description;
