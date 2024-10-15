@@ -2,6 +2,7 @@ package com.wearltnow.service;
 
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductMapper;
@@ -32,8 +33,8 @@ public class ProductService {
         return productRepository.findAll().stream().map(productMapper::toProductResponse).toList();
     }
 
-    public List<ProductResponse> getProductsByCategorySlug(String slug){
-        return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductResponse).toList();
+    public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
+        return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductSlugCategoryResponse).toList();
     }
 
     public ProductResponse createProduct(ProductCreationRequest request) {

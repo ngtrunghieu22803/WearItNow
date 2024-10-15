@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @Query("SELECT p FROM Product p WHERE p.category.slug = :slug")
+    @Query("SELECT p FROM Product p JOIN p.category c LEFT JOIN c.parentCategory parent "
+            + "WHERE c.slug LIKE %:slug% OR parent.slug LIKE %:slug%")
     List<Product> findByCategorySlug(@Param("slug") String slug);
 }
