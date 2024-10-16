@@ -41,6 +41,15 @@ public class ProductController {
                 .result(productService.getProductsByCategorySlug(slug))
                 .build();
     }
+    @GetMapping("/productdetail/{id}")
+    public ApiResponse<ProductResponse> getOneProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
+        ProductResponse getOneProduct = productService.getOneProduct(id);
+
+        return ApiResponse.<ProductResponse>builder()
+                .result(getOneProduct)
+                .build();
+
+    }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<ProductResponse> createProduct(@ModelAttribute ProductCreationRequest request) {

@@ -22,6 +22,8 @@ public interface ProductMapper {
    // @Mapping(target = "subCategories", source = "category.subCategories")
     ProductResponse toProductResponse(Product product);
 
+    @Mapping(target = "category", source = "category")
+    ProductSlugCategoryResponse toProductSlugCategoryResponse(Product product);
     // Phương thức tùy chỉnh để ánh xạ MultipartFile thành String (URL ảnh)
     @Named("multipartFileToUrl")
     default String multipartFileToUrl(MultipartFile file, CloudinaryService cloudinaryService) {

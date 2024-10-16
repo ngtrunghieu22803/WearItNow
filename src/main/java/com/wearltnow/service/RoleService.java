@@ -54,8 +54,6 @@ public class RoleService {
         // Lưu vào bảng users_roles
         userRoleRepository.save(userRole);
 
-        log.info(userRole.toString());
-        log.info(roleMapper.toUserRoleResponse(userRole).toString());
         // Trả về phản hồi dạng UserRoleResponse
         return roleMapper.toUserRoleResponse(userRole);
 
