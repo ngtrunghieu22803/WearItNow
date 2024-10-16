@@ -1,6 +1,7 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.request.RegisterRequest;
+import lombok.Data;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;

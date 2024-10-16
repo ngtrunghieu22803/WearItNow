@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -11,12 +12,12 @@ import java.math.BigDecimal;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductResponse {
-    private Long productId;
-    private String name;
-    private BigDecimal price;
-    private String image;
-    private String description;
-    private Boolean isActive;
-    private Long categoryId;
-   // private List<String> images;
+    Long productId;
+    String name;
+    BigDecimal price;
+    String image;
+    String description;
+    Long categoryId;
+
+    List<ProductImageResponse> images;
 }

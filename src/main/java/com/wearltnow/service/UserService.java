@@ -1,8 +1,10 @@
 package com.wearltnow.service;
 
 import com.wearltnow.constant.PredefinedRole;
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
+import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
@@ -15,6 +17,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,8 +48,17 @@ public class UserService {
         return userRepository.findAllByDeletedFalse().stream().map(userMapper::toUserResponse).toList();
     }
 
+        var pageData = userRepository.findAllByDeletedFalse(pageable);
+        return PageResponse.<UserResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(userMapper::toUserResponse).toList())
+                .build();
+    }
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
-//    @PostAuthorize("returnObject.username == authentication.name")
+   // @PostAuthorize("returnObject.username == authentication.name")
     public UserResponse getUserById(Long id){
         return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
@@ -85,7 +99,9 @@ public class UserService {
     public UserResponse updateUser(Long id, UserUpdateRequest request){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
-        userMapper.updateUser(user, request);
+        userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.EMAIL_EXISTED));
+        userMapper  .updateUser(user, request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         var roles = roleRepository.findAllById(request.getRoles());

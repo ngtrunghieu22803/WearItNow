@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-    Page<Category> findAll(Pageable pageable);
+    Page<Category> findAllByDeletedFalse(Pageable pageable);
 
     @Query("SELECT c FROM Category c WHERE c.slug LIKE %:slug%")
     Page<Category> findSlug(@Param("slug") String slug, Pageable pageable);

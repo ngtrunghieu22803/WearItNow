@@ -1,8 +1,10 @@
 package com.wearltnow.controller;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.service.UserService;
 import jakarta.validation.Valid;
@@ -31,9 +33,11 @@ public class UserController {
     }
 
     @GetMapping()
-    ApiResponse<List<UserResponse>> getAllUsers() {
-        return ApiResponse.<List<UserResponse>>builder()
-                .result(userService.getAllUsers())
+    ApiResponse<PageResponse<UserResponse>> getAllUsers
+            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
+             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
+        return ApiResponse.<PageResponse<UserResponse>>builder()
+                .result(userService.getAllUsers(page,size))
                 .build();
     }
 
@@ -52,7 +56,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    ApiResponse<UserResponse> updateUser(@RequestBody UserUpdateRequest request, @PathVariable("id") Long id) {
+    ApiResponse<UserResponse> updateUser(@RequestBody @Valid UserUpdateRequest request, @PathVariable("id") Long id) {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.updateUser(id, request))
                 .build();

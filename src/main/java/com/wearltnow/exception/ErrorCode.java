@@ -31,7 +31,10 @@ public enum ErrorCode {
     OTP_INVALID(1014, "OTP has been expired or invalid", HttpStatus.BAD_REQUEST),
     REGISTRATION_NOT_FOUND(1015, "Registration Not Found", HttpStatus.NOT_FOUND),
     EMAIL_NOT_EXISTED(1016, "Email not existed", HttpStatus.BAD_REQUEST),
+    PRODUCT_NOTFOUND(1017, "Product Not Found", HttpStatus.NOT_FOUND),
+    ORDER_NOTFOUND(1018, "Order Not Found", HttpStatus.NOT_FOUND),
 
+    IMAGE_DELETE_FAILED(1018,"Image Delete Failed", HttpStatus.INTERNAL_SERVER_ERROR),
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;

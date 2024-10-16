@@ -1,7 +1,7 @@
 package com.wearltnow.exception;
 
 import java.util.*;
-import jakarta.validation.ConstraintViolation;
+
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -16,7 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.ApiResponse;
 
 import lombok.extern.slf4j.Slf4j;
 

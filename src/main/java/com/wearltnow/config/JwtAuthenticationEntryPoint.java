@@ -1,7 +1,7 @@
 package com.wearltnow.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.exception.ErrorCode;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,7 +15,6 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
 import java.io.IOException;
-import java.util.Optional;
 
 @Slf4j
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {

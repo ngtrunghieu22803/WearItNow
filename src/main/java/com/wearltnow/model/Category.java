@@ -16,11 +16,12 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EntityListeners(AuditingEntityListener.class)
+@SQLDelete(sql = "UPDATE categories SET deleted = true WHERE category_id = ?")
 public class Category extends AbstractModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-     Long categoryId;
+    Long categoryId;
 
      String name;
      String image;
@@ -30,7 +31,7 @@ public class Category extends AbstractModel {
 
     @ManyToOne
     @JoinColumn(name = "parent_id", referencedColumnName = "categoryId")
-     Category parentCategory;
+    Category parentCategory;
 
     @OneToMany(mappedBy = "parentCategory")
      List<Category> subCategories;

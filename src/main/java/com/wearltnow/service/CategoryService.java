@@ -1,7 +1,9 @@
 package com.wearltnow.service;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.CategoryCreationRequest;
 import com.wearltnow.dto.response.CategoryResponse;
+import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
@@ -12,7 +14,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,11 +28,20 @@ import java.util.List;
 public class CategoryService {
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
-    private final CloudinaryService cloudinaryService;
+    CloudinaryService cloudinaryService;
 
-    public Page<CategoryResponse> getAllCategories(Pageable pageable) {
-        Page<Category> categoryPage = categoryRepository.findAll(pageable);
-        return categoryPage.map(categoryMapper::toCategoryResponse);
+    public PageResponse<CategoryResponse> getAllCategories(int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.ASC, "categoryId");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        var pageData = categoryRepository.findAllByDeletedFalse(pageable);
+        return PageResponse.<CategoryResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(categoryMapper::toCategoryResponse).toList())
+                .build();
     }
 
     public Page<CategoryResponse> getSlugCategories(Pageable pageable,String slug) {

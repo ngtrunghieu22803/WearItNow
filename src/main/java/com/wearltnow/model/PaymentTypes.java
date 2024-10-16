@@ -1,7 +1,14 @@
 package com.wearltnow.model;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 @Entity
 @Table(name = "payment_types")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class PaymentTypes extends AbstractModel{
 
     @Id
@@ -9,10 +16,6 @@ public class PaymentTypes extends AbstractModel{
     private Long paymentTypeId;
 
     private String name;
-
-    @OneToOne
-    @JoinColumn(name = "payment_id", referencedColumnName = "paymentId")
-    private Payment payment;
 
     // Getters and setters
 }

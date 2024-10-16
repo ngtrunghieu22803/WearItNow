@@ -1,8 +1,11 @@
 package com.wearltnow.controller;
 
+import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.request.ProductUpdateRequest;
 import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -24,17 +27,28 @@ public class ProductController {
     MessageUtils messageUtils;
 
     @GetMapping()
-    ApiResponse<List<ProductResponse>> getAllProducts() {
-        return ApiResponse.<List<ProductResponse>>builder()
-                .result(productService.getAllProducts())
+    ApiResponse<PageResponse<ProductResponse>> getAllProducts
+            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
+             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(productService.findAllByDeletedFalse(page,size))
                 .build();
     }
 
     @GetMapping("/{slug}")
-    ApiResponse<List<ProductResponse>> getProductsByCategorySlug(@PathVariable String slug) {
-        return ApiResponse.<List<ProductResponse>>builder()
+    ApiResponse<List<ProductSlugCategoryResponse>> getProductsByCategorySlug(@PathVariable String slug) {
+        return ApiResponse.<List<ProductSlugCategoryResponse>>builder()
                 .result(productService.getProductsByCategorySlug(slug))
                 .build();
+    }
+    @GetMapping("/productdetail/{id}")
+    public ApiResponse<ProductResponse> getOneProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
+        ProductResponse getOneProduct = productService.getOneProduct(id);
+
+        return ApiResponse.<ProductResponse>builder()
+                .result(getOneProduct)
+                .build();
+
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -42,6 +56,24 @@ public class ProductController {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.createProduct(request))
                 .message(messageUtils.getAttributeMessage("create.success"))
+                .build();
+    }
+
+    @PutMapping("/{id}")
+   public ApiResponse<ProductResponse> updateProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
+        ProductResponse updateProduct = productService.updateProduct(id, request);
+
+    return ApiResponse.<ProductResponse>builder()
+            .result(updateProduct)
+            .message(messageUtils.getAttributeMessage("update.success"))
+            .build();
+
+    }
+
+    @DeleteMapping("/{id}")
+    ApiResponse<Void> deleteProduct(@PathVariable("id") Long id) {
+        productService.deleteProduct(id);
+        return ApiResponse.<Void>builder()
                 .build();
     }
 }

@@ -2,7 +2,7 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.request.RoleRequest;
 import com.wearltnow.dto.request.UserRoleRequest;
-import com.wearltnow.dto.response.ApiResponse;
+import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.response.RoleResponse;
 import com.wearltnow.dto.response.UserRoleResponse;
 import com.wearltnow.service.RoleService;
