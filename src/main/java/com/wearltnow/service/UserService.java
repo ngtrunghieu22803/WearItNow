@@ -43,11 +43,10 @@ public class UserService {
     // Check role + permission trực tiếp trong database
     // PreAuthorize sẽ check trước khi call method, PostAuthorize sẽ call method trước khi check quyền user
 
-    //@PreAuthorize("hasRole('DIRECTOR')")
-    // @PreAuthorize("hasAuthority('UPDATE_DATA')")
-    public PageResponse<UserResponse> getAllUsers(int page, int size){
-        Sort sort = Sort.by(Sort.Direction.ASC, "userId");
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
+    @PreAuthorize("hasRole('DIRECTOR')")
+    public List<UserResponse> getAllUsers(){
+        return userRepository.findAllByDeletedFalse().stream().map(userMapper::toUserResponse).toList();
+    }
 
         var pageData = userRepository.findAllByDeletedFalse(pageable);
         return PageResponse.<UserResponse>builder()

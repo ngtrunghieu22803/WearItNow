@@ -38,7 +38,7 @@ public class UserCreationRequest {
     @NotNull(message = "gender.notnull")
     Boolean gender;
 
-    @DobConstraint(min = 16, message = "dob.invalid")
+    @DobConstraint(min = 10, message = "dob.invalid")
             @NotNull(message = "dob.notnull")
     LocalDate dob;
 }
