@@ -100,6 +100,8 @@ public class UserService {
     public UserResponse updateUser(Long id, UserUpdateRequest request){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+        userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.EMAIL_EXISTED));
         userMapper  .updateUser(user, request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
