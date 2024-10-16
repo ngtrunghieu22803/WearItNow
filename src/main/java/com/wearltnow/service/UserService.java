@@ -43,10 +43,11 @@ public class UserService {
     // Check role + permission trực tiếp trong database
     // PreAuthorize sẽ check trước khi call method, PostAuthorize sẽ call method trước khi check quyền user
 
-    @PreAuthorize("hasRole('DIRECTOR')")
-    public List<UserResponse> getAllUsers(){
-        return userRepository.findAllByDeletedFalse().stream().map(userMapper::toUserResponse).toList();
-    }
+    //@PreAuthorize("hasRole('DIRECTOR')")
+    // @PreAuthorize("hasAuthority('UPDATE_DATA')")
+    public PageResponse<UserResponse> getAllUsers(int page, int size){
+        Sort sort = Sort.by(Sort.Direction.ASC, "userId");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
 
         var pageData = userRepository.findAllByDeletedFalse(pageable);
         return PageResponse.<UserResponse>builder()
@@ -58,10 +59,9 @@ public class UserService {
                 .build();
     }
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
-   // @PostAuthorize("returnObject.username == authentication.name")
-    public UserResponse getUserById(Long id){
-        return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
+    // @PostAuthorize("returnObject.username == authentication.name")
+    public UserResponse getUserById(Long id){return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
+            .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
     }
 
     public UserResponse getMyInfo(){
