@@ -56,7 +56,11 @@ public class ProductService {
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
         return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductSlugCategoryResponse).toList();
     }
-
+    public ProductResponse getOneProduct(Long id)  {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+        return productMapper.toProductResponse(product);
+    }
     public ProductResponse createProduct(ProductCreationRequest request) {
         // Chuyển đổi yêu cầu thành đối tượng Product
         Product product = productMapper.toProduct(request);

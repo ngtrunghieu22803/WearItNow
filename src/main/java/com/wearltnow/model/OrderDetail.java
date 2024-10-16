@@ -27,6 +27,8 @@ import java.time.LocalDateTime;
         @ManyToOne
         @JoinColumn(name = "product_id")
         private Product product;
+
+
         private int quantity;
     }
 

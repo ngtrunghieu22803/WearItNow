@@ -29,7 +29,7 @@ public class Order extends AbstractModel{
 
     private String status;
 
-    @ManyToOne
+    @OneToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "payment_id")
     private Payment payment;
 
