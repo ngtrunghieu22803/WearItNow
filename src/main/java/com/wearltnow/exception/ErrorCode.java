@@ -33,8 +33,10 @@ public enum ErrorCode {
     EMAIL_NOT_EXISTED(1016, "Email not existed", HttpStatus.BAD_REQUEST),
     PRODUCT_NOTFOUND(1017, "Product Not Found", HttpStatus.NOT_FOUND),
     ORDER_NOTFOUND(1018, "Order Not Found", HttpStatus.NOT_FOUND),
-
+    USER_ADDRESS_NOTFOUND(1019, "User Address Not Found", HttpStatus.NOT_FOUND),
     IMAGE_DELETE_FAILED(1018,"Image Delete Failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    CART_EMPTY(1019, "Cart is empty", HttpStatus.BAD_REQUEST),
+
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;

@@ -32,11 +32,13 @@ public class User extends AbstractModel{
     String phone;
     String email;
     Boolean gender;
-    String address;
     LocalDate dob;
 
     @OneToMany(mappedBy = "user")
     private List<Order> orders;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserAddressGroup> addresses;
 
     @ManyToMany
     private Set<Role> roles;
