@@ -2,18 +2,18 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
+import com.wearltnow.dto.request.AddressRequest;
+import com.wearltnow.dto.request.CartItemRequest;
+import com.wearltnow.dto.request.CheckoutDto;
 import com.wearltnow.dto.request.CheckoutRequest;
-import com.wearltnow.dto.response.CartItemResponse;
 import com.wearltnow.dto.response.OrderResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
-import com.wearltnow.service.CartService;
 import com.wearltnow.service.OrderService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,22 +25,22 @@ import java.util.List;
 public class OrderController {
 
     OrderService orderService;
-    CartService cartService;
    MessageUtils messageUtils;
 
-    @PostMapping
-    public ApiResponse<OrderResponse> checkout(@RequestBody CheckoutRequest checkoutRequest) {
-        List<CartItemResponse> cartItems = cartService.getCartItems(checkoutRequest.getUserId());
-        if (cartItems.isEmpty()) {
-            throw new AppException(ErrorCode.CART_EMPTY);
-        }
-        OrderResponse orderResponse = orderService.createOrder(checkoutRequest.getUserId(), checkoutRequest.getPaymentMethodId(), cartItems);
-        return ApiResponse.<OrderResponse>builder()
-                .result(orderResponse)
-                .message(messageUtils.getAttributeMessage("checkout.success"))
-                .build();
-    }
+        @PostMapping
+        public ApiResponse<OrderResponse> checkout(@RequestBody CheckoutDto checkoutDto) {
+            // Lấy thông tin từ lớp DTO
+            CheckoutRequest checkoutRequest = checkoutDto.getCheckoutRequest();
+            AddressRequest addressRequest = checkoutDto.getAddressRequest();
 
+            // Gọi phương thức createOrder với thông tin địa chỉ và các thông tin khác
+            OrderResponse orderResponse = orderService.createOrder(checkoutRequest,
+                    addressRequest);
+            return ApiResponse.<OrderResponse>builder()
+                    .result(orderResponse)
+                    .message(messageUtils.getAttributeMessage("checkout.success"))
+                    .build();
+        }
 
     @GetMapping
     public ApiResponse<PageResponse<OrderResponse>> findAllOrders
