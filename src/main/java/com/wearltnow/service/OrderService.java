@@ -117,12 +117,13 @@ public class OrderService {
     private List<OrderDetail> createOrderDetails(List<CartItemRequest> cartItems, Order order) {
         List<OrderDetail> orderDetails = cartItems.stream().map(cartItem -> {
             Product product = productRepository.findById(cartItem.getProductId())
-                    .orElseThrow(() -> new RuntimeException("Product not found with id: " + cartItem.getProductId()));
+                    .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setProduct(product);
             orderDetail.setPrice(BigDecimal.valueOf(product.getPrice()));
             orderDetail.setQuantity(cartItem.getQuantity());
-            orderDetail.setOrder(order); // Liên kết OrderDetail với Order
+            orderDetail.setOrder(order);
+            orderDetailRepository.save(orderDetail);
             return orderDetail;
         }).collect(Collectors.toList());
 

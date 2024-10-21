@@ -9,6 +9,7 @@ import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.dto.request.*;
 import com.wearltnow.dto.response.AuthenticationResponse;
 import com.wearltnow.dto.response.IntrospectResponse;
+import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.UserMapper;
@@ -65,7 +66,7 @@ public class AuthenticationService {
         log.info("signer Key: "+signerKey);
         var user = userRepository.findByUsername(authenticationRequest.getUsername())
                 .orElseThrow(() -> new AppException(ErrorCode.USERNAME_PASSWORD_INCORRECT));
-
+        UserResponse userResponse = userMapper.toUserResponse(user);
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         boolean authenticated = passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword());
         Instant expirationInstant = Instant.now().plus(validDuration, ChronoUnit.SECONDS);
@@ -80,6 +81,7 @@ public class AuthenticationService {
 
         return AuthenticationResponse.builder()
                 .token(token)
+                .user(userResponse)
                 .expires(formattedExpirationTime)
                 .build();
     }
