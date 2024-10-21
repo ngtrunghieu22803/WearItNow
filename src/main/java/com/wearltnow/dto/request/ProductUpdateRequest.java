@@ -17,12 +17,6 @@ public class ProductUpdateRequest {
     String description;
     Double price;
     Long categoryId;
-
-    // Ảnh chính
     MultipartFile image;
-
-    // Danh sách ảnh phụ mới được upload
     List<MultipartFile> additionalImages;
-
-
 }
