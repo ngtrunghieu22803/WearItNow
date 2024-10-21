@@ -25,7 +25,7 @@ public class Order extends AbstractModel{
 
     private String order_code;
 
-    @ManyToOne
+    @ManyToOne(optional = true)
     @JoinColumn(name = "user_id")
     private User user;
 

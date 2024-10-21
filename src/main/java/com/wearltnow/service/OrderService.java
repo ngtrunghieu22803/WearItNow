@@ -3,11 +3,12 @@ package com.wearltnow.service;
 import com.wearltnow.constant.OrderStatus;
 import com.wearltnow.constant.PaymentStatus;
 import com.wearltnow.dto.PageResponse;
+import com.wearltnow.dto.request.AddressRequest;
+import com.wearltnow.dto.request.CartItemRequest;
+import com.wearltnow.dto.request.CheckoutRequest;
 import com.wearltnow.dto.request.GhnOrderRequest;
-import com.wearltnow.dto.response.CartItemResponse;
 import com.wearltnow.dto.response.GhnOrderResponse;
 import com.wearltnow.dto.response.OrderResponse;
-import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.OrderMapper;
@@ -21,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -41,97 +41,149 @@ public class OrderService {
     OrderDetailRepository orderDetailRepository;
     OrderMapper orderMapper;
     PaymentTypeRepository paymentTypeRepository;
-    CartService cartService;
     UserAddressGroupRepository userAddressGroupRepository;
 
 
     @Transactional
-    public OrderResponse createOrder(Long userId, Long paymentMethodId, List<CartItemResponse> cartItems) {
-        // Tìm kiếm User từ userId
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        UserAddressGroup userAddressGroup = userAddressGroupRepository.findByUserUserIdAndIsActive(userId, true)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND));
-        Order order = new Order();
-        order.setUser(user);
-        order.setStatus(OrderStatus.PENDING);
+    public OrderResponse createOrder(CheckoutRequest checkoutRequest, AddressRequest addressRequest) {
+        // Kiểm tra và lấy thông tin địa chỉ
+        UserAddressGroup userAddressGroup = getUserAddressGroup(checkoutRequest.getUserId(), addressRequest);
 
-        // Tìm kiếm phương thức thanh toán từ paymentMethodId
-        PaymentTypes paymentType = paymentTypeRepository.findById(paymentMethodId)
-                .orElseThrow(() -> new RuntimeException("Payment type not found"));
+        // Lấy thông tin phương thức thanh toán
+        PaymentTypes paymentType = getPaymentType(checkoutRequest.getPaymentMethodId());
 
-        // Xác định trạng thái thanh toán
-        String paymentStatus = paymentType.getPaymentTypeId() == 1 ? PaymentStatus.UNPAID : PaymentStatus.PAID;
+        // Tạo và thiết lập đơn hàng
+        Order order = initializeOrder(checkoutRequest.getUserId());
 
-        List<OrderDetail> orderDetails = cartItems.stream()
-                .map(cartItem -> {
-                    Product product = productRepository.findById(cartItem.getProductId())
-                            .orElseThrow(() -> new RuntimeException("Product not found with id: " + cartItem.getProductId()));
-                    OrderDetail orderDetail = new OrderDetail();
-                    orderDetail.setProduct(product);
-                    orderDetail.setPrice(cartItem.getProductPrice());
-                    orderDetail.setQuantity(cartItem.getQuantity());
-                    orderDetail.setOrder(order);
-                    return orderDetail;
-                }).collect(Collectors.toList());
-
-        orderDetailRepository.saveAll(orderDetails);
+        // Tạo danh sách OrderDetail từ cartItems
+        List<OrderDetail> orderDetails = createOrderDetails(checkoutRequest.getItems(), order);
 
         // Tính tổng số tiền của đơn hàng
-        BigDecimal totalAmount = orderDetails.stream()
+        BigDecimal totalAmount = calculateTotalAmount(orderDetails);
+        order.setOrderAmount(totalAmount);
+
+        // Thiết lập Payment cho đơn hàng
+        setupPaymentForOrder(order, paymentType, totalAmount);
+
+        // Gửi đơn hàng tới GHN
+        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount);
+
+        // Xử lý phản hồi từ GHN
+        handleGhnResponse(ghnResponse, order);
+
+        // Chuyển đổi và trả về OrderResponse
+        return createOrderResponse(order);
+    }
+
+    private UserAddressGroup getUserAddressGroup(Long userId, AddressRequest addressRequest) {
+        // Nếu có userId, lấy địa chỉ từ CSDL
+        if (userId != null) {
+            return userAddressGroupRepository.findByUserUserIdAndIsActive(userId, true)
+                    .orElseThrow(() -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND));
+        }
+        // Nếu không có userId nhưng có addressRequest, chỉ tạo một đối tượng UserAddressGroup mà không lưu vào CSDL
+        else if (addressRequest != null) {
+            UserAddressGroup userAddressGroup = new UserAddressGroup();
+            userAddressGroup.setToName(addressRequest.getToName());
+            userAddressGroup.setToPhone(addressRequest.getToPhone());
+            userAddressGroup.setToWardCode(addressRequest.getToWardCode());
+            userAddressGroup.setToAddress(addressRequest.getToAddress());
+            userAddressGroup.setToDistrictId(addressRequest.getToDistrictId());
+            userAddressGroup.setIsActive(true); // Cần đặt thuộc tính này nhưng không lưu vào CSDL
+            return userAddressGroup; // Trả về địa chỉ mà không lưu vào CSDL
+        }
+
+        // Nếu không có thông tin địa chỉ nào
+        throw new AppException(ErrorCode.USER_ADDRESS_NOTFOUND);
+    }
+
+
+    private PaymentTypes getPaymentType(Long paymentMethodId) {
+        return paymentTypeRepository.findById(paymentMethodId)
+                .orElseThrow(() -> new RuntimeException("Payment type not found"));
+    }
+
+    private Order initializeOrder(Long userId) {
+        Order order = new Order();
+        order.setStatus(OrderStatus.PENDING);
+        if (userId != null) {
+            order.setUser(userRepository.findById(userId)
+                    .orElseThrow(() -> new RuntimeException("User not found")));
+        }
+        orderRepository.save(order);
+        return order;
+    }
+
+    private List<OrderDetail> createOrderDetails(List<CartItemRequest> cartItems, Order order) {
+        List<OrderDetail> orderDetails = cartItems.stream().map(cartItem -> {
+            Product product = productRepository.findById(cartItem.getProductId())
+                    .orElseThrow(() -> new RuntimeException("Product not found with id: " + cartItem.getProductId()));
+            OrderDetail orderDetail = new OrderDetail();
+            orderDetail.setProduct(product);
+            orderDetail.setPrice(BigDecimal.valueOf(product.getPrice()));
+            orderDetail.setQuantity(cartItem.getQuantity());
+            orderDetail.setOrder(order); // Liên kết OrderDetail với Order
+            return orderDetail;
+        }).collect(Collectors.toList());
+
+        // Thêm các OrderDetail vào đối tượng Order
+        order.setOrderDetails(orderDetails);
+        return orderDetails;
+    }
+
+
+    private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
+        return orderDetails.stream()
                 .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
 
-        order.setOrderAmount(totalAmount);
-        order.setOrderDetails(orderDetails);
-        // Khởi tạo Payment
+    private void setupPaymentForOrder(Order order, PaymentTypes paymentType, BigDecimal totalAmount) {
+        String paymentStatus = paymentType.getPaymentTypeId() == 1 ? PaymentStatus.UNPAID : PaymentStatus.PAID;
         Payment payment = Payment.builder()
                 .order(order)
                 .paymentType(paymentType)
                 .amount(totalAmount)
                 .paymentStatus(paymentStatus)
                 .build();
-
         order.setPayment(payment);
+    }
 
-        // Lưu Order và Payment
-        orderRepository.save(order);
-
-        // Xóa giỏ hàng
-        cartService.clearCart(userId);
-
-        // Gửi đơn hàng tới GHN
+    private GhnOrderResponse sendOrderToGhn(List<OrderDetail> orderDetails, UserAddressGroup userAddressGroup, BigDecimal totalAmount) {
         GhnOrderRequest ghnOrderRequest = new GhnOrderRequest();
         ghnOrderRequest.setCod_amount(totalAmount.intValue());
-
-        List<GhnProduct> ghnProducts = orderDetails.stream()
+        ghnOrderRequest.setItems(orderDetails.stream()
                 .map(detail -> {
                     GhnProduct ghnProduct = new GhnProduct();
                     ghnProduct.setName(detail.getProduct().getName());
                     ghnProduct.setQuantity(detail.getQuantity());
                     ghnProduct.setPrice(detail.getPrice().intValue());
                     return ghnProduct;
-                }).collect(Collectors.toList());
+                }).collect(Collectors.toList()));
 
-        ghnOrderRequest.setItems(ghnProducts);
-        ghnOrderRequest.setTo_name(userAddressGroup.getToName());
-        ghnOrderRequest.setTo_phone(userAddressGroup.getToPhone());
-        ghnOrderRequest.setTo_ward_code(userAddressGroup.getToWardCode());
-        ghnOrderRequest.setTo_address(userAddressGroup.getToAddress());
-        ghnOrderRequest.setContent("acb");
-        ghnOrderRequest.setTo_district_id(userAddressGroup.getToDistrictId());
-
-        GhnOrderResponse ghnResponse = ghnService.createOrder(ghnOrderRequest);
-        if (ghnResponse.getCode() == 200) {
-            order.setOrder_code(ghnResponse.getData().getOrderCode());
-        } else {
-            // Xử lý lỗi nếu không thành công
-            throw new RuntimeException("Failed to create order with GHN: " + ghnResponse.getMessage());
+        // Sử dụng userAddressGroup để thiết lập địa chỉ gửi hàng
+        if (userAddressGroup != null) {
+            ghnOrderRequest.setTo_name(userAddressGroup.getToName());
+            ghnOrderRequest.setTo_phone(userAddressGroup.getToPhone());
+            ghnOrderRequest.setTo_ward_code(userAddressGroup.getToWardCode());
+            ghnOrderRequest.setTo_address(userAddressGroup.getToAddress());
+            ghnOrderRequest.setTo_district_id(userAddressGroup.getToDistrictId());
         }
 
+        return ghnService.createOrder(ghnOrderRequest);
+    }
+
+
+    private void handleGhnResponse(GhnOrderResponse ghnResponse, Order order) {
+        if (ghnResponse.getCode() != 200) {
+            throw new RuntimeException("Failed to create order with GHN: " + ghnResponse.getMessage());
+        }
+        order.setOrder_code(ghnResponse.getData().getOrderCode());
+    }
+
+    private OrderResponse createOrderResponse(Order order) {
         OrderResponse orderResponse = orderMapper.toOrderResponseDTO(order);
         orderResponse.setOrder_code(order.getOrder_code());
-
         return orderResponse;
     }
 
