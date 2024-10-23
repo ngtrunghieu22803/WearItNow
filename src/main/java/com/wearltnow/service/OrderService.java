@@ -195,7 +195,6 @@ public class OrderService {
         order.setStatus(OrderStatus.CONFIRMED);
         Order updatedOrder = orderRepository.save(order);
 
-        // Chuyển đổi sang OrderResponse (nếu cần)
         return orderMapper.toOrderResponseDTO(updatedOrder);
     }
 
