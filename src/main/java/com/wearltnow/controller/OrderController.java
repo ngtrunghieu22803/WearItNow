@@ -3,20 +3,15 @@ package com.wearltnow.controller;
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.AddressRequest;
-import com.wearltnow.dto.request.CartItemRequest;
 import com.wearltnow.dto.request.CheckoutDto;
 import com.wearltnow.dto.request.CheckoutRequest;
 import com.wearltnow.dto.response.OrderResponse;
-import com.wearltnow.exception.AppException;
-import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.service.OrderService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -29,11 +24,9 @@ public class OrderController {
 
         @PostMapping
         public ApiResponse<OrderResponse> checkout(@RequestBody CheckoutDto checkoutDto) {
-            // Lấy thông tin từ lớp DTO
             CheckoutRequest checkoutRequest = checkoutDto.getCheckoutRequest();
             AddressRequest addressRequest = checkoutDto.getAddressRequest();
 
-            // Gọi phương thức createOrder với thông tin địa chỉ và các thông tin khác
             OrderResponse orderResponse = orderService.createOrder(checkoutRequest,
                     addressRequest);
             return ApiResponse.<OrderResponse>builder()
