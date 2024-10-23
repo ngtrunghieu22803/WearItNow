@@ -20,6 +20,7 @@ public interface ProductMapper {
     @Mapping(target = "categoryId", source = "category.categoryId")
     @Mapping(target = "images", source = "productImages")// Đảm bảo rằng thuộc tính này là hợp lệ
    // @Mapping(target = "subCategories", source = "category.subCategories")
+    @Mapping(target = "inventories", source = "productInventories")
     ProductResponse toProductResponse(Product product);
 
     @Mapping(target = "category", source = "category")

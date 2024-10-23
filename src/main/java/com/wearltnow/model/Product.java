@@ -36,5 +36,8 @@ public class Product extends AbstractModel{
     // Thêm trường chứa danh sách ảnh phụ
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<ProductImage> productImages;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<ProductInventory> productInventories;
 }
 

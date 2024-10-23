@@ -42,6 +42,7 @@ public class OrderService {
     OrderMapper orderMapper;
     PaymentTypeRepository paymentTypeRepository;
     UserAddressGroupRepository userAddressGroupRepository;
+    private final ProductInventoryRepository productInventoryRepository;
 
 
     @Transactional
@@ -73,6 +74,85 @@ public class OrderService {
 
         // Chuyển đổi và trả về OrderResponse
         return createOrderResponse(order);
+    }
+
+
+    public OrderResponse confirmOrder(Long orderId) {
+        // Lấy đơn hàng từ cơ sở dữ liệu
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+        order.setStatus(OrderStatus.CONFIRMED);
+        Order updatedOrder = orderRepository.save(order);
+
+        return orderMapper.toOrderResponseDTO(updatedOrder);
+    }
+    public void cancelOrder(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+
+        if (order.getStatus() == OrderStatus.CONFIRMED) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+        }
+        order.getOrderDetails().forEach(this::restoreInventory);
+
+        order.setStatus(OrderStatus.CANCELED);
+        orderRepository.save(order);
+    }
+
+    public List<OrderResponse> findAllOrders() {
+        List<Order> orders = orderRepository.findAll();
+        return orders.stream()
+                .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
+                .collect(Collectors.toList());
+    }
+    public PageResponse<OrderResponse> getAllOrders(int page, int size){
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        var pageData = orderRepository.findAll(pageable);
+        return PageResponse.<OrderResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
+                .build();
+    }
+    public PageResponse<OrderResponse> findOrdersByUserId(Long userId,int page, int size) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        var pageData = orderRepository.findByUser_UserId(userId,pageable);
+        return PageResponse.<OrderResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
+                .build();
+    }
+    private void updateInventory(CartItemRequest cartItem) {
+        Product product = productRepository.findById(cartItem.getProductId())
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+        // Tìm ProductInventory dựa vào productInventoryId
+        ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
+                        product, cartItem.getColor(), cartItem.getSize())
+                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+
+        if (productInventory.getQuantity() < cartItem.getQuantity()) {
+            throw new AppException(ErrorCode.INSUFFICIENT_INVENTORY);
+        }
+
+        productInventory.setQuantity(productInventory.getQuantity() - cartItem.getQuantity());
+        productInventoryRepository.save(productInventory);
+    }
+    private void restoreInventory(OrderDetail orderDetail) {
+        ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
+                        orderDetail.getProduct(), orderDetail.getColor(), orderDetail.getSize())
+                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+
+        productInventory.setQuantity(productInventory.getQuantity() + orderDetail.getQuantity());
+        productInventoryRepository.save(productInventory);
     }
 
     private UserAddressGroup getUserAddressGroup(Long userId, AddressRequest addressRequest) {
@@ -115,7 +195,9 @@ public class OrderService {
     }
 
     private List<OrderDetail> createOrderDetails(List<CartItemRequest> cartItems, Order order) {
-        List<OrderDetail> orderDetails = cartItems.stream().map(cartItem -> {
+        return cartItems.stream().map(cartItem -> {
+            updateInventory(cartItem);
+
             Product product = productRepository.findById(cartItem.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
             OrderDetail orderDetail = new OrderDetail();
@@ -126,10 +208,6 @@ public class OrderService {
             orderDetailRepository.save(orderDetail);
             return orderDetail;
         }).collect(Collectors.toList());
-
-        // Thêm các OrderDetail vào đối tượng Order
-        order.setOrderDetails(orderDetails);
-        return orderDetails;
     }
 
 
@@ -174,7 +252,6 @@ public class OrderService {
         return ghnService.createOrder(ghnOrderRequest);
     }
 
-
     private void handleGhnResponse(GhnOrderResponse ghnResponse, Order order) {
         if (ghnResponse.getCode() != 200) {
             throw new RuntimeException("Failed to create order with GHN: " + ghnResponse.getMessage());
@@ -188,47 +265,5 @@ public class OrderService {
         return orderResponse;
     }
 
-    public OrderResponse confirmOrder(Long orderId) {
-        // Lấy đơn hàng từ cơ sở dữ liệu
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
-        order.setStatus(OrderStatus.CONFIRMED);
-        Order updatedOrder = orderRepository.save(order);
 
-        return orderMapper.toOrderResponseDTO(updatedOrder);
-    }
-
-
-    public List<OrderResponse> findAllOrders() {
-        List<Order> orders = orderRepository.findAll();
-        return orders.stream()
-                .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
-                .collect(Collectors.toList());
-    }
-    public PageResponse<OrderResponse> getAllOrders(int page, int size){
-        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
-
-        var pageData = orderRepository.findAll(pageable);
-        return PageResponse.<OrderResponse>builder()
-                .currentPage(page)
-                .pageSize(pageData.getSize())
-                .totalPages(pageData.getTotalPages())
-                .totalElements(pageData.getTotalElements())
-                .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
-                .build();
-    }
-    public PageResponse<OrderResponse> findOrdersByUserId(Long userId,int page, int size) {
-        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
-
-        var pageData = orderRepository.findByUser_UserId(userId,pageable);
-        return PageResponse.<OrderResponse>builder()
-                .currentPage(page)
-                .pageSize(pageData.getSize())
-                .totalPages(pageData.getTotalPages())
-                .totalElements(pageData.getTotalElements())
-                .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
-                .build();
-    }
 }

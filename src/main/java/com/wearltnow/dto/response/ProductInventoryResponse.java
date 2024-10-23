@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductInventoryResponse {
     Long productInventoryId;
+    Long productId;
     String color;
     String size;
     Integer quantity;
