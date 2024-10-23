@@ -35,6 +35,9 @@ public enum ErrorCode {
     ORDER_NOTFOUND(1018, "Order Not Found", HttpStatus.NOT_FOUND),
 
     IMAGE_DELETE_FAILED(1018,"Image Delete Failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    QR_CODE_GENERATION_FAILED(1019, "QR Code Generation Failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    PAYMENT_NOT_FOUND(1020, "Payment Failed", HttpStatus.NOT_FOUND),
+    PAYMENT_CHECK_FAILED(1021, "Payment Check Failed", HttpStatus.BAD_REQUEST),
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;

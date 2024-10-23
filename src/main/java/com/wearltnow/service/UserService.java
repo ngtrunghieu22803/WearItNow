@@ -4,7 +4,6 @@ import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
@@ -20,14 +19,11 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.prepost.PostAuthorize;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

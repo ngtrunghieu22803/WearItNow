@@ -3,7 +3,6 @@ package com.wearltnow.service;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.CategoryCreationRequest;
 import com.wearltnow.dto.response.CategoryResponse;
-import com.wearltnow.dto.response.ProductResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
@@ -18,8 +17,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Slf4j
 @Service

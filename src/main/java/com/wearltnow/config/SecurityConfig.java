@@ -25,7 +25,7 @@ public class SecurityConfig {
     private static final String[] PUBLIC_ENDPOINTS = {
             "/api/users", "/api/auth/login", "/api/auth/introspect",
             "/api/auth/logout", "/api/auth/refresh", "/api/auth/register",
-            "/api/**", "/**", "/api/sanpham/**", "/api/sanpham/del/**" // cho phép DELETE
+            "/api/**", "/**", "/api/sanpham/**", "/api/sanpham/del/**", "/api/payments/**" // cho phép DELETE
     };
 
 
