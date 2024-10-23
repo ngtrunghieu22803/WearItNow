@@ -24,17 +24,14 @@ public class UserAddressGroup extends AbstractModel{
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     User user;
-
     String toName;
-
     String toPhone;
-
     String toWardCode;
-
     String toAddress;
-
     Boolean isActive;
-
     Integer toDistrictId;
-
+    String toWardName;
+    String toDistrictName;
+    Integer toProvinceId;
+    String toProvinceName;
 }

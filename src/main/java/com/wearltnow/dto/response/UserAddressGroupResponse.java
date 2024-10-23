@@ -20,4 +20,8 @@ public class UserAddressGroupResponse {
     Boolean isActive;
 
     Integer toDistrictId;
+    String toWardName;
+    String toDistrictName;
+    Integer toProvinceId;
+    String toProvinceName;
 }
