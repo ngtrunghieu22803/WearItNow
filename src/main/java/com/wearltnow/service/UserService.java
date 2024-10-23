@@ -55,10 +55,9 @@ public class UserService {
                 .build();
     }
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
-   // @PostAuthorize("returnObject.username == authentication.name")
-    public UserResponse getUserById(Long id){
-        return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
+    // @PostAuthorize("returnObject.username == authentication.name")
+    public UserResponse getUserById(Long id){return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
+            .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
     }
 
     public UserResponse getMyInfo(){

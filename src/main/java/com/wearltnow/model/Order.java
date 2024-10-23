@@ -23,7 +23,9 @@ public class Order extends AbstractModel{
 
     private BigDecimal orderAmount;
 
-    @ManyToOne
+    private String order_code;
+
+    @ManyToOne(optional = true)
     @JoinColumn(name = "user_id")
     private User user;
 

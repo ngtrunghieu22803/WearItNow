@@ -1,0 +1,23 @@
+package com.wearltnow.dto.response;
+
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.experimental.FieldDefaults;
+
+@Data
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class UserAddressGroupResponse {
+    Long userId;
+
+    String toName;
+
+    String toPhone;
+
+    String toWardCode;
+
+    String toAddress;
+
+    Boolean isActive;
+
+    Integer toDistrictId;
+}
