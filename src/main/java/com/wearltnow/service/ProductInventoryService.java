@@ -1,0 +1,81 @@
+package com.wearltnow.service;
+
+
+import com.wearltnow.dto.request.ProductInventoryCreationRequest;
+import com.wearltnow.dto.request.ProductInventoryUpdationRequest;
+import com.wearltnow.dto.response.ProductInventoryResponse;
+import com.wearltnow.exception.AppException;
+import com.wearltnow.mapper.ProductInventoryMapper;
+import com.wearltnow.model.Product;
+import com.wearltnow.model.ProductInventory;
+import com.wearltnow.repository.ProductInventoryRepository;
+import com.wearltnow.repository.ProductRepository;
+import com.wearltnow.exception.ErrorCode;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class ProductInventoryService {
+
+    ProductInventoryRepository productInventoryRepository;
+    ProductRepository productRepository;
+    ProductInventoryMapper productInventoryMapper;
+
+    // Thêm tồn kho mới cho sản phẩm
+    @Transactional
+    public ProductInventoryResponse addInventory(ProductInventoryCreationRequest request) {
+        Product product = productRepository.findById(request.getProductId())
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+
+        ProductInventory productInventory = productInventoryMapper.toProductInventory(request);
+        productInventory.setProduct(product);
+
+        ProductInventory savedInventory = productInventoryRepository.save(productInventory);
+        return productInventoryMapper.toProductInventoryResponse(savedInventory);
+    }
+
+    // Cập nhật thông tin tồn kho
+    @Transactional
+    public ProductInventoryResponse updateInventory(Long inventoryId, ProductInventoryUpdationRequest request) {
+        ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+
+       productInventoryMapper.updateProductInventory(productInventory, request);
+        return productInventoryMapper.toProductInventoryResponse(productInventoryRepository.save(productInventory));
+    }
+
+    // Xóa tồn kho
+    @Transactional
+    public void deleteInventory(Long inventoryId) {
+        ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+
+        productInventoryRepository.delete(productInventory);
+    }
+
+    // Lấy danh sách tồn kho theo sản phẩm
+    public List<ProductInventoryResponse> getInventoriesByProduct(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+
+        List<ProductInventory> inventories = productInventoryRepository.findByProduct(product);
+        return inventories.stream()
+                .map(productInventoryMapper::toProductInventoryResponse)
+                .collect(Collectors.toList());
+    }
+
+    // Lấy tồn kho theo ID
+    public ProductInventoryResponse getInventoryById(Long inventoryId) {
+        ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+        return productInventoryMapper.toProductInventoryResponse(productInventory);
+    }
+}

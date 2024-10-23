@@ -21,6 +21,5 @@ public final class OrderStatus {
     // Trạng thái đơn hàng đã bị hủy
     public static final String CANCELED = "CANCELED";
 
-    // Constructor private để ngăn không cho tạo instance của class này
     private OrderStatus() {}
 }

@@ -38,6 +38,10 @@ public enum ErrorCode {
     QR_CODE_GENERATION_FAILED(1019, "QR Code Generation Failed", HttpStatus.INTERNAL_SERVER_ERROR),
     PAYMENT_NOT_FOUND(1020, "Payment Failed", HttpStatus.NOT_FOUND),
     PAYMENT_CHECK_FAILED(1021, "Payment Check Failed", HttpStatus.BAD_REQUEST),
+    ORDER_CANNOT_BE_CANCELED(1022, "Order Can't be Canceled", HttpStatus.BAD_REQUEST),
+    INSUFFICIENT_INVENTORY(1023, "Insufficient Inventory", HttpStatus.BAD_REQUEST),
+    INVENTORY_NOTFOUND(1024, "Inventory Not Found", HttpStatus.NOT_FOUND),
+
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
     private final int code;

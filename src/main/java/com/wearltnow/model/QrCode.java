@@ -3,7 +3,6 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 
 @Entity
-
 public class QrCode {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

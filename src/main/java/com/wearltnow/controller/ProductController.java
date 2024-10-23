@@ -34,7 +34,6 @@ public class ProductController {
                 .result(productService.findAllByDeletedFalse(page,size))
                 .build();
     }
-
     @GetMapping("/{slug}")
     ApiResponse<List<ProductSlugCategoryResponse>> getProductsByCategorySlug(@PathVariable String slug) {
         return ApiResponse.<List<ProductSlugCategoryResponse>>builder()
@@ -44,11 +43,9 @@ public class ProductController {
     @GetMapping("/productdetail/{id}")
     public ApiResponse<ProductResponse> getOneProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
         ProductResponse getOneProduct = productService.getOneProduct(id);
-
         return ApiResponse.<ProductResponse>builder()
                 .result(getOneProduct)
                 .build();
-
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -62,12 +59,10 @@ public class ProductController {
     @PutMapping("/{id}")
    public ApiResponse<ProductResponse> updateProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
         ProductResponse updateProduct = productService.updateProduct(id, request);
-
     return ApiResponse.<ProductResponse>builder()
             .result(updateProduct)
             .message(messageUtils.getAttributeMessage("update.success"))
             .build();
-
     }
 
     @DeleteMapping("/{id}")

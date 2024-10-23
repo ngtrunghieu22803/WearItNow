@@ -50,7 +50,6 @@ public class UserAddressGroupService {
         UserAddressGroup userAddressGroup = userAddressGroupMapper.toUserAddressGroup(request);
         userAddressGroup.setIsActive(true); // Đảm bảo giá trị isActive là true
         userAddressGroup = userAddressGroupRepository.save(userAddressGroup);
-
         return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroup);
     }
 

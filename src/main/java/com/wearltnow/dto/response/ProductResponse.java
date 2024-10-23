@@ -20,4 +20,5 @@ public class ProductResponse {
     Long categoryId;
 
     List<ProductImageResponse> images;
+    List<ProductInventoryResponse> inventories;
 }

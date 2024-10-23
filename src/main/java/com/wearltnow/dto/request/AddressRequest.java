@@ -8,5 +8,5 @@ public class AddressRequest {
     private String toPhone;         // Số điện thoại người nhận
     private String toWardCode;      // Mã phường/xã
     private String toAddress;       // Địa chỉ chi tiết
-    private int toDistrictId;      // ID quận/huyện
+    private int toDistrictId;
 }
