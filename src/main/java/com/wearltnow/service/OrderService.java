@@ -25,6 +25,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -195,20 +196,37 @@ public class OrderService {
     }
 
     private List<OrderDetail> createOrderDetails(List<CartItemRequest> cartItems, Order order) {
-        return cartItems.stream().map(cartItem -> {
-            updateInventory(cartItem);
+        List<OrderDetail> orderDetails = new ArrayList<>();
 
+        for (CartItemRequest cartItem : cartItems) {
+            updateInventory(cartItem); // Cập nhật tồn kho
+
+            // Tìm sản phẩm trong cơ sở dữ liệu
             Product product = productRepository.findById(cartItem.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+
+            // Tạo đối tượng OrderDetail
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setProduct(product);
             orderDetail.setPrice(BigDecimal.valueOf(product.getPrice()));
             orderDetail.setQuantity(cartItem.getQuantity());
-            orderDetail.setOrder(order);
-            orderDetailRepository.save(orderDetail);
-            return orderDetail;
-        }).collect(Collectors.toList());
+            orderDetail.setColor(cartItem.getColor());
+            orderDetail.setSize(cartItem.getSize());
+            orderDetail.setOrder(order); // Gán đơn hàng cho OrderDetail
+
+            // Thêm vào danh sách orderDetails
+            orderDetails.add(orderDetail);
+        }
+
+        // Gán danh sách OrderDetail vào Order
+        order.setOrderDetails(orderDetails);
+
+        // Lưu tất cả OrderDetails vào cơ sở dữ liệu cùng một lần
+        orderDetailRepository.saveAll(orderDetails);
+
+        return orderDetails;
     }
+
 
 
     private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
@@ -248,7 +266,6 @@ public class OrderService {
             ghnOrderRequest.setTo_address(userAddressGroup.getToAddress());
             ghnOrderRequest.setTo_district_id(userAddressGroup.getToDistrictId());
         }
-
         return ghnService.createOrder(ghnOrderRequest);
     }
 

@@ -17,9 +17,5 @@ public interface OrderMapper {
 
     @Mapping(source = "product.productId", target = "productId")
     @Mapping(source = "product.name", target = "name")
-    @Mapping(source = "price", target = "price")
-    @Mapping(source = "quantity", target = "quantity")
     OrderDetailResponse toOrderDetailResponse(OrderDetail orderDetail);
-
-
 }

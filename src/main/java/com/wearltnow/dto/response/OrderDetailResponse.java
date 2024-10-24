@@ -10,4 +10,6 @@ public class OrderDetailResponse {
     private String name;
     private BigDecimal price;
     private Integer quantity;
+    private String color;
+    private String size;
 }
