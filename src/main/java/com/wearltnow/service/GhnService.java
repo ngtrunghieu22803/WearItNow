@@ -1,7 +1,7 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.request.GhnOrderRequest;
-import com.wearltnow.dto.response.GhnOrderResponse; // Assume you have a response DTO
+import com.wearltnow.dto.response.GhnOrderResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -10,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 
@@ -30,9 +29,8 @@ public class GhnService {
     }
 
     public GhnOrderResponse createOrder(GhnOrderRequest orderRequest) {
-        setDefaultValues(orderRequest);// Mặc định kiểu thanh toán
+        setDefaultValues(orderRequest);
         // Các thiết lập khác cho orderRequest ...
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Token", accessToken);
@@ -64,22 +62,14 @@ public class GhnService {
         orderRequest.setReturn_ward_code("");
         orderRequest.setReturn_district_id(null);
         orderRequest.setWeight(500);
-        orderRequest.setLength(30);
-        orderRequest.setWidth(20);
-        orderRequest.setHeight(5);
+        orderRequest.setLength(12);
+        orderRequest.setWidth(12);
+        orderRequest.setHeight(12);
         orderRequest.setInsurance_value(10000);
         orderRequest.setService_id(0);
-        orderRequest.setService_type_id(2);
+        orderRequest.setService_type_id(4);
         orderRequest.setPick_station_id(1444);
         orderRequest.setDeliver_station_id(null);
         orderRequest.setPick_shift(List.of(2));
-
-        // Fixed recipient details
-//        orderRequest.setTo_name("Nguyễn Văn A");
-//        orderRequest.setTo_phone("0979337724");
-//        orderRequest.setTo_ward_code("20308");
-//        orderRequest.setTo_address("123 Đường ABC, Phường XYZ, Quận 1, TP.HCM");
-//        orderRequest.setContent("acb");
-//        orderRequest.setTo_district_id(1444);
     }
 }
