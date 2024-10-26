@@ -3,6 +3,7 @@ package com.wearltnow.dto.response;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -17,5 +18,7 @@ public class ProductSlugCategoryResponse {
     private String description;
     private Boolean isActive;
     private CategoryResponse category;
+
+    List<ProductInventoryResponse> inventories;
     // private List<String> images;
 }
