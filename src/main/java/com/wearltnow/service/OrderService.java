@@ -106,6 +106,35 @@ public class OrderService {
                 .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
                 .collect(Collectors.toList());
     }
+
+    public OrderResponse updateOrderStatus(Long orderId, String newStatus) {
+        // Lấy đơn hàng từ cơ sở dữ liệu
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+
+        // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
+        if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+        }
+
+        // Cập nhật trạng thái mới cho đơn hàng
+        order.setStatus(newStatus);
+
+        // Nếu trạng thái mới là CANCELED, khôi phục lại số lượng hàng trong kho
+        if (newStatus.equals(OrderStatus.CANCELED)) {
+            order.getOrderDetails().forEach(this::restoreInventory);
+        }
+
+        // Lưu thay đổi
+        Order updatedOrder = orderRepository.save(order);
+
+        // Trả về phản hồi đơn hàng đã cập nhật
+        return orderMapper.toOrderResponseDTO(updatedOrder);
+    }
+
+
+
+
     public PageResponse<OrderResponse> getAllOrders(int page, int size){
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
