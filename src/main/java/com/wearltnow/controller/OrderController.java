@@ -62,4 +62,17 @@ public class OrderController {
                 .message(messageUtils.getAttributeMessage("confirm.success"))
                 .build();
     }
+
+    @PutMapping("/{orderId}/status")
+    public ApiResponse<OrderResponse> updateOrderStatus(
+            @PathVariable Long orderId,
+            @RequestParam String newStatus) {
+        // Gọi service để cập nhật trạng thái đơn hàng
+        OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);
+        // Trả về phản hồi thành công với dữ liệu đơn hàng đã cập nhật
+        return ApiResponse.<OrderResponse>builder()
+                .result(updatedOrder)
+                .message(messageUtils.getAttributeMessage("update.success"))
+                .build();
+    }
 }

@@ -26,7 +26,7 @@ public class Product extends AbstractModel{
     private String name;
     private String description;
     private Double price;
-    private String image; // Ảnh chính
+    private String image;
 
 
     @ManyToOne
