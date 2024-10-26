@@ -24,6 +24,7 @@ public interface ProductMapper {
     ProductResponse toProductResponse(Product product);
 
     @Mapping(target = "category", source = "category")
+    @Mapping(target = "inventories", source = "productInventories")
     ProductSlugCategoryResponse toProductSlugCategoryResponse(Product product);
     // Phương thức tùy chỉnh để ánh xạ MultipartFile thành String (URL ảnh)
     @Named("multipartFileToUrl")
