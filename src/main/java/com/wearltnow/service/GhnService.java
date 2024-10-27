@@ -67,7 +67,6 @@ public class GhnService {
         orderRequest.setHeight(12);
         orderRequest.setInsurance_value(10000);
         orderRequest.setService_id(0);
-        orderRequest.setService_type_id(4);
         orderRequest.setPick_station_id(1444);
         orderRequest.setDeliver_station_id(null);
         orderRequest.setPick_shift(List.of(2));
