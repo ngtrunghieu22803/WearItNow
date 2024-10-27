@@ -68,7 +68,7 @@ public class OrderService {
         setupPaymentForOrder(order, paymentType, totalAmount);
 
         // Gửi đơn hàng tới GHN
-        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount);
+        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount, checkoutRequest.getServiceTypeId());
 
         // Xử lý phản hồi từ GHN
         handleGhnResponse(ghnResponse, order);
@@ -275,7 +275,7 @@ public class OrderService {
         order.setPayment(payment);
     }
 
-    private GhnOrderResponse sendOrderToGhn(List<OrderDetail> orderDetails, UserAddressGroup userAddressGroup, BigDecimal totalAmount) {
+    private GhnOrderResponse sendOrderToGhn(List<OrderDetail> orderDetails, UserAddressGroup userAddressGroup, BigDecimal totalAmount, int serviceTypeId) {
         GhnOrderRequest ghnOrderRequest = new GhnOrderRequest();
         ghnOrderRequest.setCod_amount(totalAmount.intValue());
         ghnOrderRequest.setItems(orderDetails.stream()
@@ -286,7 +286,7 @@ public class OrderService {
                     ghnProduct.setPrice(detail.getPrice().intValue());
                     return ghnProduct;
                 }).collect(Collectors.toList()));
-
+        ghnOrderRequest.setService_type_id(serviceTypeId);
         // Sử dụng userAddressGroup để thiết lập địa chỉ gửi hàng
         if (userAddressGroup != null) {
             ghnOrderRequest.setTo_name(userAddressGroup.getToName());
