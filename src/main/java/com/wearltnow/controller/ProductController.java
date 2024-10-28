@@ -36,16 +36,18 @@ public class ProductController {
             @RequestParam(value = "categoryId", required = false) Long categoryId,
             @RequestParam(value = "minPrice", required = false) Double minPrice,
             @RequestParam(value = "maxPrice", required = false) Double maxPrice,
+            @RequestParam(value = "color", required = false) String color,
+            @RequestParam(value = "productSize", required = false) String productSize,    // Thêm size
             @RequestParam(value = "createdFrom", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdFrom,
             @RequestParam(value = "createdTo", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdTo) {
 
         PageResponse<ProductResponse> pageResponse = productService.findAllByDeletedFalse(
-                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, createdFrom, createdTo);
-
+                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, createdFrom, createdTo,productSize,color);
         return ApiResponse.<PageResponse<ProductResponse>>builder()
                 .result(pageResponse)
                 .build();
     }
+
     @GetMapping("/{slug}")
     ApiResponse<List<ProductSlugCategoryResponse>> getProductsByCategorySlug(@PathVariable String slug) {
         return ApiResponse.<List<ProductSlugCategoryResponse>>builder()

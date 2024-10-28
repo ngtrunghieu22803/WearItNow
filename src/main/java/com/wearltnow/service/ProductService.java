@@ -43,7 +43,8 @@ public class ProductService {
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
-            Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo) {
+            Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
+            String productSize, String color) {
 
         Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
@@ -54,8 +55,18 @@ public class ProductService {
             specification = specification.and(ProductSpecification.hasName(productName));
         }
         if (category != null) {
-            Long categoryId = Long.parseLong(category);
-            specification = specification.and(ProductSpecification.inCategory(categoryId));
+            try {
+                Long categoryId = Long.parseLong(category);
+                specification = specification.and(ProductSpecification.inCategory(categoryId));
+            } catch (NumberFormatException e) {
+
+            }
+        }
+        if (color != null) {
+            specification = specification.and(ProductSpecification.hasColor(color));
+        }
+        if (productSize != null) {
+            specification = specification.and(ProductSpecification.hasSize(productSize));
         }
         if (minPrice != null) {
             specification = specification.and(ProductSpecification.priceGreaterThanOrEqualTo(minPrice));
