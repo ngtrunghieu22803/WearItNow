@@ -14,11 +14,6 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserUpdateRequest {
-
-    @Size(min = 8, message = "password.invalid")
-    @NotNull(message = "password.notnull")
-    String password;
-
     @NotNull(message = "lastname.notnull")
     String lastname;
 
