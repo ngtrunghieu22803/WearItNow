@@ -3,6 +3,7 @@ package com.wearltnow.service;
 import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
+import com.wearltnow.dto.request.UserUpdatePasswordRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
 import com.wearltnow.dto.response.UserResponse;
 import com.wearltnow.exception.AppException;
@@ -98,16 +99,20 @@ public class UserService {
         userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(ErrorCode.EMAIL_EXISTED));
         userMapper  .updateUser(user, request);
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
 
         var roles = roleRepository.findAllById(request.getRoles());
         user.setRoles(new HashSet<>(roles));
-
-
         return userMapper.toUserResponse(userRepository.save(user));
     }
-
     public void deleteUser(Long id){
         userRepository.deleteById(id);
+    }
+
+    public UserResponse updateUserPassword(Long id, UserUpdatePasswordRequest request){
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 }
