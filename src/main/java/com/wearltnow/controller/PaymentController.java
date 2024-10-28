@@ -8,6 +8,7 @@ import com.wearltnow.dto.response.PaymentStatusResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.model.PaymentTypes;
 import com.wearltnow.service.PaymentService;
+import com.wearltnow.util.MessageUtils;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
@@ -24,17 +25,17 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final MessageUtils messageUtils;
 
     @PostMapping("/createQR")
-    public ResponseEntity<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
+    public ApiResponse<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
         PaymentResponse response = paymentService.createPayment(paymentRequest);
         System.out.println("Payment created with ID: " + response.getPaymentId());
-
         paymentService.startPaymentCheck(response.getPaymentId());
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(response);
+        return ApiResponse.<PaymentResponse>builder()
+                .message("Tao QR thanh cong")
+                .result(response)
+                .build();
     }
 
     @GetMapping("/{paymentId}/status")
