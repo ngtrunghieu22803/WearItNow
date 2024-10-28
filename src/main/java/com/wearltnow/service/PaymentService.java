@@ -9,8 +9,10 @@ import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.Order;
 import com.wearltnow.model.Payment;
+import com.wearltnow.model.PaymentTypes;
 import com.wearltnow.repository.OrderRepository;
 import com.wearltnow.repository.PaymentRepository;
+import com.wearltnow.repository.PaymentTypeRepository;
 import lombok.RequiredArgsConstructor;
 import org.cloudinary.json.JSONArray;
 import org.cloudinary.json.JSONObject;
@@ -22,6 +24,7 @@ import org.springframework.web.client.RestTemplate;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.Duration;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -40,7 +43,8 @@ public class PaymentService {
 
     //phan stop checkPay
     private ScheduledFuture<?> scheduledFuture;
-
+    @Autowired
+    private PaymentTypeRepository paymentTypeRepository;
 
 
     // Phương thức mới để tạo thanh toán từ PaymentRequest
@@ -195,5 +199,9 @@ public class PaymentService {
 
         // Trả về khi thanh toán chưa xác nhận
         return new PaymentStatusResponse(PaymentStatus.UNPAID, "Payment not found or not confirmed", payment.getCreatedAt(), null);
+    }
+
+    public List<PaymentTypes> getPaymentTypes() {
+        return paymentTypeRepository.findAll();
     }
 }
