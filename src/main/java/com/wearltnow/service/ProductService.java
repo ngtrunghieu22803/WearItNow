@@ -206,7 +206,8 @@ public class ProductService {
             }
             product.setProductImages(newProductImages);
         }
-
+        product.setCategory(categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND)));
         // Lưu sản phẩm sau khi cập nhật
         product = productRepository.save(product);
         return productMapper.toProductResponse(product);
