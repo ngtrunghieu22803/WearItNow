@@ -6,12 +6,15 @@ import com.wearltnow.dto.request.PaymentRequest;
 import com.wearltnow.dto.response.PaymentResponse;
 import com.wearltnow.dto.response.PaymentStatusResponse;
 import com.wearltnow.exception.AppException;
+import com.wearltnow.model.PaymentTypes;
 import com.wearltnow.service.PaymentService;
+import com.wearltnow.util.MessageUtils;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -19,12 +22,12 @@ import java.time.LocalDateTime;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final MessageUtils messageUtils;
 
     @PostMapping("/createQR")
     public ApiResponse<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
         PaymentResponse response = paymentService.createPayment(paymentRequest);
         System.out.println("Payment created with ID: " + response.getPaymentId());
-
         paymentService.startPaymentCheck(response.getPaymentId());
 
         return ApiResponse.<PaymentResponse>builder()
@@ -57,5 +60,10 @@ public class PaymentController {
         }
     }
 
-
+    @GetMapping("/payment-types")
+    public ApiResponse<List<PaymentTypes>> getAllPaymentTypes() {
+        return ApiResponse.<List<PaymentTypes>>builder()
+                .result(paymentService.getPaymentTypes())
+                .build();
+    }
 }

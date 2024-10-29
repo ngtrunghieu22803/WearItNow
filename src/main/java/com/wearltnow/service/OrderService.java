@@ -68,7 +68,7 @@ public class OrderService {
         setupPaymentForOrder(order, paymentType, totalAmount);
 
         // Gửi đơn hàng tới GHN
-        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount);
+        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount, checkoutRequest.getServiceTypeId());
 
         // Xử lý phản hồi từ GHN
         handleGhnResponse(ghnResponse, order);
@@ -106,6 +106,35 @@ public class OrderService {
                 .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
                 .collect(Collectors.toList());
     }
+
+    public OrderResponse updateOrderStatus(Long orderId, String newStatus) {
+        // Lấy đơn hàng từ cơ sở dữ liệu
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+
+        // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
+        if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+        }
+
+        // Cập nhật trạng thái mới cho đơn hàng
+        order.setStatus(newStatus);
+
+        // Nếu trạng thái mới là CANCELED, khôi phục lại số lượng hàng trong kho
+        if (newStatus.equals(OrderStatus.CANCELED)) {
+            order.getOrderDetails().forEach(this::restoreInventory);
+        }
+
+        // Lưu thay đổi
+        Order updatedOrder = orderRepository.save(order);
+
+        // Trả về phản hồi đơn hàng đã cập nhật
+        return orderMapper.toOrderResponseDTO(updatedOrder);
+    }
+
+
+
+
     public PageResponse<OrderResponse> getAllOrders(int page, int size){
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
@@ -246,7 +275,7 @@ public class OrderService {
         order.setPayment(payment);
     }
 
-    private GhnOrderResponse sendOrderToGhn(List<OrderDetail> orderDetails, UserAddressGroup userAddressGroup, BigDecimal totalAmount) {
+    private GhnOrderResponse sendOrderToGhn(List<OrderDetail> orderDetails, UserAddressGroup userAddressGroup, BigDecimal totalAmount, int serviceTypeId) {
         GhnOrderRequest ghnOrderRequest = new GhnOrderRequest();
         ghnOrderRequest.setCod_amount(totalAmount.intValue());
         ghnOrderRequest.setItems(orderDetails.stream()
@@ -257,7 +286,7 @@ public class OrderService {
                     ghnProduct.setPrice(detail.getPrice().intValue());
                     return ghnProduct;
                 }).collect(Collectors.toList()));
-
+        ghnOrderRequest.setService_type_id(serviceTypeId);
         // Sử dụng userAddressGroup để thiết lập địa chỉ gửi hàng
         if (userAddressGroup != null) {
             ghnOrderRequest.setTo_name(userAddressGroup.getToName());

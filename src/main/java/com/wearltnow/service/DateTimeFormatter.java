@@ -24,37 +24,37 @@ public class DateTimeFormatter {
 
     private String formatInSecond(Instant instant) {
         long elapSeconds = ChronoUnit.SECONDS.between(instant, Instant.now());
-        return elapSeconds + " seconds ago";
+        return elapSeconds + " giây trước";
     }
 
     private String formatInMinute(Instant instant) {
         long elapseMinutes = ChronoUnit.MINUTES.between(instant, Instant.now());
-        return elapseMinutes + " minutes ago";
+        return elapseMinutes + " phút trước";
     }
 
     private String formatInHour(Instant instant) {
         long elapseHours = ChronoUnit.HOURS.between(instant, Instant.now());
-        return elapseHours + " hours ago";
+        return elapseHours + " giờ trước";
     }
 
     private String formatInDay(Instant instant) {
         long elapseDays = ChronoUnit.DAYS.between(instant, Instant.now());
-        return elapseDays + " days ago";
+        return elapseDays + " ngày trước";
     }
 
     private String formatInWeek(Instant instant) {
         long elapseWeeks = ChronoUnit.WEEKS.between(instant, Instant.now());
-        return elapseWeeks + " weeks ago";
+        return elapseWeeks + " tuần trước";
     }
 
     private String formatInMonth(Instant instant) {
         long elapseMonths = ChronoUnit.MONTHS.between(instant, Instant.now());
-        return elapseMonths + " months ago";
+        return elapseMonths + " tháng trước";
     }
 
     private String formatInYear(Instant instant) {
         long elapseYears = ChronoUnit.YEARS.between(instant, Instant.now());
-        return elapseYears + " years ago";
+        return elapseYears + " năm trước";
     }
 
     public String format(Instant instant) {

@@ -12,9 +12,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -26,14 +28,26 @@ public class ProductController {
     ProductService productService;
     MessageUtils messageUtils;
 
-    @GetMapping()
-    ApiResponse<PageResponse<ProductResponse>> getAllProducts
-            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
-             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
+    @GetMapping
+    public ApiResponse<PageResponse<ProductResponse>> getAllProducts(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "8") int size,
+            @RequestParam(value = "productName", required = false) String productName,
+            @RequestParam(value = "categoryId", required = false) Long categoryId,
+            @RequestParam(value = "minPrice", required = false) Double minPrice,
+            @RequestParam(value = "maxPrice", required = false) Double maxPrice,
+            @RequestParam(value = "color", required = false) String color,
+            @RequestParam(value = "productSize", required = false) String productSize,    // Thêm size
+            @RequestParam(value = "createdFrom", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdFrom,
+            @RequestParam(value = "createdTo", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdTo) {
+
+        PageResponse<ProductResponse> pageResponse = productService.findAllByDeletedFalse(
+                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, createdFrom, createdTo,productSize,color);
         return ApiResponse.<PageResponse<ProductResponse>>builder()
-                .result(productService.findAllByDeletedFalse(page,size))
+                .result(pageResponse)
                 .build();
     }
+
     @GetMapping("/{slug}")
     ApiResponse<List<ProductSlugCategoryResponse>> getProductsByCategorySlug(@PathVariable String slug) {
         return ApiResponse.<List<ProductSlugCategoryResponse>>builder()

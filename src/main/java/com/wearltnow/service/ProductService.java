@@ -14,16 +14,20 @@ import com.wearltnow.model.ProductImage;
 import com.wearltnow.repository.CategoryRepository;
 import com.wearltnow.repository.ProductImageRepository;
 import com.wearltnow.repository.ProductRepository;
+import com.wearltnow.specification.ProductSpecification;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
 import java.util.*;
 
 @Slf4j
@@ -37,18 +41,52 @@ public class ProductService {
     CategoryRepository categoryRepository;
     ProductImageRepository productImageRepository;
 
-    public PageResponse<ProductResponse> findAllByDeletedFalse(int page, int size){
+    public PageResponse<ProductResponse> findAllByDeletedFalse(
+            int page, int size, String productName, String category,
+            Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
+            String productSize, String color) {
+
         Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        var pageData = productRepository.findAllByDeletedFalse(pageable);
-       return PageResponse.<ProductResponse>builder()
-               .currentPage(page)
-               .pageSize(pageData.getSize())
-               .totalPages(pageData.getTotalPages())
-               .totalElements(pageData.getTotalElements())
-               .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
-               .build();
+        Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
+
+        if (productName != null) {
+            specification = specification.and(ProductSpecification.hasName(productName));
+        }
+        if (category != null) {
+            try {
+                Long categoryId = Long.parseLong(category);
+                specification = specification.and(ProductSpecification.inCategory(categoryId));
+            } catch (NumberFormatException e) {
+
+            }
+        }
+        if (color != null) {
+            specification = specification.and(ProductSpecification.hasColor(color));
+        }
+        if (productSize != null) {
+            specification = specification.and(ProductSpecification.hasSize(productSize));
+        }
+        if (minPrice != null) {
+            specification = specification.and(ProductSpecification.priceGreaterThanOrEqualTo(minPrice));
+        }
+        if (maxPrice != null) {
+            specification = specification.and(ProductSpecification.priceLessThanOrEqualTo(maxPrice));
+        }
+        if (createdFrom != null && createdTo != null) {
+            specification = specification.and(ProductSpecification.createdDateBetween(createdFrom, createdTo));
+        }
+
+        Page<Product> pageData = productRepository.findAll(specification, pageable);
+
+        return PageResponse.<ProductResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
+                .build();
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
@@ -168,7 +206,8 @@ public class ProductService {
             }
             product.setProductImages(newProductImages);
         }
-
+        product.setCategory(categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND)));
         // Lưu sản phẩm sau khi cập nhật
         product = productRepository.save(product);
         return productMapper.toProductResponse(product);

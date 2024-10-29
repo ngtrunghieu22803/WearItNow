@@ -9,4 +9,5 @@ public class CheckoutRequest {
     private Long userId;
     private Long paymentMethodId;
     private List<CartItemRequest> items;
+    private int serviceTypeId;
 }

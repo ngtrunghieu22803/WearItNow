@@ -2,6 +2,7 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.UserCreationRequest;
+import com.wearltnow.dto.request.UserUpdatePasswordRequest;
 import com.wearltnow.dto.request.UserUpdateRequest;
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.response.ProductResponse;
@@ -59,6 +60,13 @@ public class UserController {
     ApiResponse<UserResponse> updateUser(@RequestBody @Valid UserUpdateRequest request, @PathVariable("id") Long id) {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.updateUser(id, request))
+                .build();
+    }
+
+    @PutMapping("/change-password/{id}")
+    ApiResponse<UserResponse> updateUserPassword(@RequestBody @Valid UserUpdatePasswordRequest request, @PathVariable("id") Long id) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateUserPassword(id, request))
                 .build();
     }
 
