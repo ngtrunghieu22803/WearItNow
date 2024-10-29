@@ -65,6 +65,7 @@ public class PaymentService {
         qrRequest.setAddInfo(String.valueOf(payment.getPaymentId()));
 
         String qrCode = qrService.createQrCode(qrRequest);
+        String webP = qrService.convertPngToWebp(qrCode);
 
         LocalDateTime expirationTime = LocalDateTime.now().plusMinutes(15);
         long remainingSeconds = Duration.between(LocalDateTime.now(), expirationTime).getSeconds();
@@ -78,7 +79,7 @@ public class PaymentService {
         paymentResponse.setAmount(payment.getAmount());
         paymentResponse.setPaymentStatus(payment.getPaymentStatus());
         paymentResponse.setCreatedAt(payment.getCreatedAt());
-        paymentResponse.setQrCode(qrCode);
+        paymentResponse.setQrCode(webP);
         paymentResponse.setCountdownTime(String.format("%02d:%02d", minutes, seconds));
 
         return paymentResponse;

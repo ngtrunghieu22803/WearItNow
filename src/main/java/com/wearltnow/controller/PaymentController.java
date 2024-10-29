@@ -1,6 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.constant.PaymentStatus;
+import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.request.PaymentRequest;
 import com.wearltnow.dto.response.PaymentResponse;
 import com.wearltnow.dto.response.PaymentStatusResponse;
@@ -8,9 +9,6 @@ import com.wearltnow.exception.AppException;
 import com.wearltnow.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -23,36 +21,39 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @PostMapping("/createQR")
-    public ResponseEntity<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
+    public ApiResponse<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
         PaymentResponse response = paymentService.createPayment(paymentRequest);
         System.out.println("Payment created with ID: " + response.getPaymentId());
 
         paymentService.startPaymentCheck(response.getPaymentId());
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(response);
+        return ApiResponse.<PaymentResponse>builder()
+                .result(response)
+                .build();
     }
 
     @GetMapping("/{paymentId}/status")
-    public ResponseEntity<PaymentStatusResponse> checkPaymentStatus(@PathVariable Long paymentId) {
+    public ApiResponse<PaymentStatusResponse> checkPaymentStatus(@PathVariable Long paymentId) {
         try {
             PaymentStatusResponse statusResponse = paymentService.getPaymentStatus(paymentId);
             LocalDateTime paymentTime = statusResponse.getPaymentTime() != null ? statusResponse.getPaymentTime() : null;
 
             // Truyền đủ 4 tham số vào PaymentStatusResponse
-            return ResponseEntity.ok(new PaymentStatusResponse(
+            return ApiResponse.<PaymentStatusResponse>builder()
+                    .result(new PaymentStatusResponse(
                     statusResponse.getPaymentStatus(),
                     statusResponse.getCountdownTime(),
                     statusResponse.getCreatedAt(),
                     paymentTime  // Thêm thời gian thanh toán (hoặc null)
-            ));
+            )).build();
         } catch (AppException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new PaymentStatusResponse(PaymentStatus.UNPAID, e.getMessage(), LocalDateTime.now(), null));
+            return ApiResponse.<PaymentStatusResponse>builder()
+                    .result(new PaymentStatusResponse(PaymentStatus.UNPAID, e.getMessage(), LocalDateTime.now(), null))
+                    .build();
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new PaymentStatusResponse(PaymentStatus.UNPAID, "Error occurred while checking payment status", LocalDateTime.now(), null));
+            return ApiResponse.<PaymentStatusResponse>builder()
+                    .result(new PaymentStatusResponse(PaymentStatus.UNPAID, "Error occurred while checking payment status", LocalDateTime.now(), null))
+                    .build();
         }
     }
 
