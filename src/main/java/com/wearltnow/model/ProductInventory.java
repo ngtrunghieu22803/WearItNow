@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.io.Serializable;
+
 @Entity
 @Table(name = "product_inventories")
 @Data
@@ -10,16 +12,16 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class ProductInventory extends AbstractModel{
+public class ProductInventory extends AbstractModel implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long productInventoryId;
+    Long productInventoryId;
 
-    private String color;
-    private String size;
-    private Integer quantity;
+    String color;
+    String size;
+    Integer quantity;
 
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)
-    private Product product;
+    Product product;
 }

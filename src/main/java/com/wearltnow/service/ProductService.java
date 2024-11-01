@@ -14,11 +14,14 @@ import com.wearltnow.model.ProductImage;
 import com.wearltnow.repository.CategoryRepository;
 import com.wearltnow.repository.ProductImageRepository;
 import com.wearltnow.repository.ProductRepository;
+import com.wearltnow.service.base.BaseRedisService;
+import com.wearltnow.service.base.BaseRedisServiceImpl;
 import com.wearltnow.specification.ProductSpecification;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -40,15 +43,25 @@ public class ProductService {
     ProductRepository productRepository;
     CategoryRepository categoryRepository;
     ProductImageRepository productImageRepository;
+    BaseRedisServiceImpl<String, String, PageResponse<ProductResponse>> redisService;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
             Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
             String productSize, String color) {
 
+        // Construct a unique cache key based on the parameters
+        String cacheKey = buildCacheKey(page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo, productSize, color);
+
+        // Try to retrieve from cache
+        PageResponse<ProductResponse> cachedResponse = redisService.get(cacheKey);
+        if (cachedResponse != null) {
+            return cachedResponse; // Return cached result if available
+        }
+
+        // Continue with fetching from the database if cache is empty
         Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
 
         if (productName != null) {
@@ -59,7 +72,7 @@ public class ProductService {
                 Long categoryId = Long.parseLong(category);
                 specification = specification.and(ProductSpecification.inCategory(categoryId));
             } catch (NumberFormatException e) {
-
+                // Handle exception as needed
             }
         }
         if (color != null) {
@@ -79,14 +92,24 @@ public class ProductService {
         }
 
         Page<Product> pageData = productRepository.findAll(specification, pageable);
-
-        return PageResponse.<ProductResponse>builder()
+        PageResponse<ProductResponse> response = PageResponse.<ProductResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
                 .totalPages(pageData.getTotalPages())
                 .totalElements(pageData.getTotalElements())
                 .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
                 .build();
+
+        // Store the result in cache
+        redisService.set(cacheKey, response);
+        return response;
+    }
+
+    private String buildCacheKey(int page, int size, String productName, String category,
+                                 Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
+                                 String productSize, String color) {
+        return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s",
+                page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo, productSize, color);
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){

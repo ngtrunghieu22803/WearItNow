@@ -1,10 +1,8 @@
 package com.wearltnow.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,28 +13,20 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class Payment extends AbstractModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long paymentId;
+    Long paymentId;
 
-    private BigDecimal amount;
-    private String paymentStatus;
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    // Thêm thời gian xác nhận thanh toán
-    private LocalDateTime paymentTime;
-
-    @PrePersist
-    protected void onCreate() {
-        createdAt = LocalDateTime.now(); // Thiết lập thời gian tạo khi lưu vào cơ sở dữ liệu
-    }
+    BigDecimal amount;
+    String paymentStatus;
+    LocalDateTime paymentTime;
 
     @OneToOne(mappedBy = "payment")
-    private Order order;
+    Order order;
 
     @OneToOne
     @JoinColumn(name = "payment_type_id", referencedColumnName = "paymentTypeId")
-    private PaymentTypes paymentType;
+    PaymentTypes paymentType;
 }

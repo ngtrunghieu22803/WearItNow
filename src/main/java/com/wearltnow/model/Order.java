@@ -1,10 +1,9 @@
 package com.wearltnow.model;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -16,28 +15,30 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Order extends AbstractModel{
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Order extends AbstractModel implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long orderId;
+    Long orderId;
 
-    private BigDecimal orderAmount;
+    BigDecimal orderAmount;
 
-    private String order_code;
+    BigDecimal orderTotal;
+    BigDecimal shippingFee;
+    String order_code;
 
     @ManyToOne(optional = true)
     @JoinColumn(name = "user_id")
-    private User user;
+    User user;
 
-    private String status;
+    String status;
 
     @OneToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "payment_id")
-    private Payment payment;
+    Payment payment;
 
     @OneToMany(mappedBy = "order")
-    private List<OrderDetail> orderDetails;
+    List<OrderDetail> orderDetails;
 
 
-    // Getters and setters
 }

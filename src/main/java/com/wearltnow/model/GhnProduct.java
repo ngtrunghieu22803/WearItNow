@@ -1,17 +1,16 @@
 package com.wearltnow.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class GhnProduct {
-    private String name;
-    private String code;
-    private int quantity;
-    private int price;
+    String name;
+    String code;
+    int quantity;
+    int price;
 }

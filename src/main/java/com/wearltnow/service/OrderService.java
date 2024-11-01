@@ -4,7 +4,6 @@ import com.wearltnow.constant.OrderStatus;
 import com.wearltnow.constant.PaymentStatus;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.AddressRequest;
-import com.wearltnow.dto.request.CartItemRequest;
 import com.wearltnow.dto.request.CheckoutRequest;
 import com.wearltnow.dto.request.GhnOrderRequest;
 import com.wearltnow.dto.response.GhnOrderResponse;
@@ -38,16 +37,24 @@ public class OrderService {
     OrderRepository orderRepository;
     ProductRepository productRepository;
     UserRepository userRepository;
-    PaymentRepository paymentRepository;
     OrderDetailRepository orderDetailRepository;
     OrderMapper orderMapper;
     PaymentTypeRepository paymentTypeRepository;
     UserAddressGroupRepository userAddressGroupRepository;
-    private final ProductInventoryRepository productInventoryRepository;
+    CartService cartService;
+    ProductInventoryRepository productInventoryRepository;
 
 
     @Transactional
     public OrderResponse createOrder(CheckoutRequest checkoutRequest, AddressRequest addressRequest) {
+
+        List<CartItem> cartItems;
+        if (checkoutRequest.getUserId() != null) {
+            cartItems = cartService.getCartItems(checkoutRequest.getUserId());
+        } else {
+            cartItems = checkoutRequest.getItems();
+        }
+
         // Kiểm tra và lấy thông tin địa chỉ
         UserAddressGroup userAddressGroup = getUserAddressGroup(checkoutRequest.getUserId(), addressRequest);
 
@@ -58,21 +65,22 @@ public class OrderService {
         Order order = initializeOrder(checkoutRequest.getUserId());
 
         // Tạo danh sách OrderDetail từ cartItems
-        List<OrderDetail> orderDetails = createOrderDetails(checkoutRequest.getItems(), order);
+        List<OrderDetail> orderDetails = createOrderDetails(cartItems, order);
 
         // Tính tổng số tiền của đơn hàng
-        BigDecimal totalAmount = calculateTotalAmount(orderDetails);
+        BigDecimal orderTotal = calculateTotalAmount(orderDetails);
+        order.setOrderTotal(orderTotal);
+
+        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, orderTotal, checkoutRequest.getServiceTypeId());
+        BigDecimal shippingFee = ghnService.getShippingFee(ghnResponse.getData().getOrderCode());
+        BigDecimal totalAmount = calculateTotalAmount(orderTotal, shippingFee);
+
+        setupPaymentForOrder(order, paymentType, totalAmount);
         order.setOrderAmount(totalAmount);
 
-        // Thiết lập Payment cho đơn hàng
-        setupPaymentForOrder(order, paymentType, totalAmount);
-
-        // Gửi đơn hàng tới GHN
-        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, totalAmount, checkoutRequest.getServiceTypeId());
-
-        // Xử lý phản hồi từ GHN
-        handleGhnResponse(ghnResponse, order);
-
+        handleGhnResponse(ghnResponse, shippingFee, order);
+        if(checkoutRequest.getUserId() != null)
+         cartService.removeCart(checkoutRequest.getUserId());
         // Chuyển đổi và trả về OrderResponse
         return createOrderResponse(order);
     }
@@ -87,6 +95,7 @@ public class OrderService {
 
         return orderMapper.toOrderResponseDTO(updatedOrder);
     }
+
     public void cancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
@@ -133,9 +142,7 @@ public class OrderService {
     }
 
 
-
-
-    public PageResponse<OrderResponse> getAllOrders(int page, int size){
+    public PageResponse<OrderResponse> getAllOrders(int page, int size) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
@@ -148,11 +155,12 @@ public class OrderService {
                 .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
                 .build();
     }
-    public PageResponse<OrderResponse> findOrdersByUserId(Long userId,int page, int size) {
+
+    public PageResponse<OrderResponse> findOrdersByUserId(Long userId, int page, int size) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        var pageData = orderRepository.findByUser_UserId(userId,pageable);
+        var pageData = orderRepository.findByUser_UserId(userId, pageable);
         return PageResponse.<OrderResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
@@ -161,7 +169,8 @@ public class OrderService {
                 .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
                 .build();
     }
-    private void updateInventory(CartItemRequest cartItem) {
+
+    private void updateInventory(CartItem cartItem) {
         Product product = productRepository.findById(cartItem.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
         // Tìm ProductInventory dựa vào productInventoryId
@@ -176,6 +185,7 @@ public class OrderService {
         productInventory.setQuantity(productInventory.getQuantity() - cartItem.getQuantity());
         productInventoryRepository.save(productInventory);
     }
+
     private void restoreInventory(OrderDetail orderDetail) {
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         orderDetail.getProduct(), orderDetail.getColor(), orderDetail.getSize())
@@ -224,10 +234,10 @@ public class OrderService {
         return order;
     }
 
-    private List<OrderDetail> createOrderDetails(List<CartItemRequest> cartItems, Order order) {
+    private List<OrderDetail> createOrderDetails(List<CartItem> cartItems, Order order) {
         List<OrderDetail> orderDetails = new ArrayList<>();
 
-        for (CartItemRequest cartItem : cartItems) {
+        for (CartItem cartItem : cartItems) {
             updateInventory(cartItem); // Cập nhật tồn kho
 
             // Tìm sản phẩm trong cơ sở dữ liệu
@@ -257,12 +267,12 @@ public class OrderService {
     }
 
 
-
-    private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
-        return orderDetails.stream()
-                .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
+        private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
+            BigDecimal totalOrderAmount = orderDetails.stream()
+                    .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            return totalOrderAmount;
+        }
 
     private void setupPaymentForOrder(Order order, PaymentTypes paymentType, BigDecimal totalAmount) {
         String paymentStatus = paymentType.getPaymentTypeId() == 1 ? PaymentStatus.UNPAID : PaymentStatus.PAID;
@@ -298,18 +308,24 @@ public class OrderService {
         return ghnService.createOrder(ghnOrderRequest);
     }
 
-    private void handleGhnResponse(GhnOrderResponse ghnResponse, Order order) {
+    private void handleGhnResponse(GhnOrderResponse ghnResponse, BigDecimal shippingFee, Order order) {
         if (ghnResponse.getCode() != 200) {
             throw new RuntimeException("Failed to create order with GHN: " + ghnResponse.getMessage());
         }
+
+        order.setShippingFee(shippingFee);
         order.setOrder_code(ghnResponse.getData().getOrderCode());
     }
 
     private OrderResponse createOrderResponse(Order order) {
         OrderResponse orderResponse = orderMapper.toOrderResponseDTO(order);
         orderResponse.setOrder_code(order.getOrder_code());
+        orderResponse.setTotalOrder(order.getOrderTotal());
+        orderResponse.setShippingFee(order.getShippingFee());
         return orderResponse;
     }
 
-
+    private BigDecimal calculateTotalAmount(BigDecimal totalOrder, BigDecimal shippingFee) {
+        return totalOrder.add(shippingFee);
+    }
 }
