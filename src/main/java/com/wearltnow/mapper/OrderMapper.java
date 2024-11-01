@@ -13,6 +13,8 @@ public interface OrderMapper {
     @Mapping(source = "orderAmount", target = "totalAmount") // ánh xạ orderAmount thành totalAmount
     @Mapping(source = "status", target = "status")
     @Mapping(source = "orderDetails", target = "orderDetails")
+    @Mapping(source = "orderTotal", target = "totalOrder") // ánh xạ orderAmount thành totalAmount
+    @Mapping(source = "shippingFee", target = "shippingFee")
     OrderResponse toOrderResponseDTO(Order order);
 
     @Mapping(source = "product.productId", target = "productId")
