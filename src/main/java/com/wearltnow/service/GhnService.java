@@ -2,6 +2,8 @@ package com.wearltnow.service;
 
 import com.wearltnow.dto.request.GhnOrderRequest;
 import com.wearltnow.dto.response.GhnOrderResponse;
+import com.wearltnow.dto.response.GhnShippingFeeResponse;
+import org.cloudinary.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -11,14 +13,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 public class GhnService {
-    @Value("${ghn.api.url}") // Store in application.properties
+    @Value("${ghn.api.url}")
     private String apiUrl;
 
-    @Value("${ghn.access.token}") // Store in application.properties
+    @Value("${ghn.access.token}")
     private String accessToken;
 
     private final RestTemplate restTemplate;
@@ -30,6 +33,7 @@ public class GhnService {
 
     public GhnOrderResponse createOrder(GhnOrderRequest orderRequest) {
         setDefaultValues(orderRequest);
+        String createOrderUrl = apiUrl + "/create";
         // Các thiết lập khác cho orderRequest ...
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -40,11 +44,42 @@ public class GhnService {
         HttpEntity<GhnOrderRequest> requestEntity = new HttpEntity<>(orderRequest, headers);
 
         // Thực hiện yêu cầu và nhận phản hồi
-        ResponseEntity<GhnOrderResponse> responseEntity = restTemplate.postForEntity(apiUrl, requestEntity, GhnOrderResponse.class);
+        ResponseEntity<GhnOrderResponse> responseEntity = restTemplate.postForEntity(createOrderUrl, requestEntity, GhnOrderResponse.class);
 
         // Trả về nội dung GhnOrderResponse từ ResponseEntity
         return responseEntity.getBody();
     }
+
+    public BigDecimal getShippingFee(String orderCode) {
+        String shippingFeeApiUrl = apiUrl + "/soc";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Token", accessToken);
+        headers.set("ShopId", "194821");
+
+        JSONObject requestBody = new JSONObject();
+        requestBody.put("order_code", orderCode);
+
+        HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
+
+        ResponseEntity<GhnShippingFeeResponse> responseEntity = restTemplate.postForEntity(
+                shippingFeeApiUrl,
+                requestEntity,
+                GhnShippingFeeResponse.class
+        );
+
+        GhnShippingFeeResponse response = responseEntity.getBody();
+        if (response != null && response.getCode() == 200) {
+            GhnShippingFeeResponse.Data.Detail detail = response.getData().getDetail();
+
+            // Trả về chỉ phí chính
+            return detail.getMain_service() != null ? detail.getMain_service() : BigDecimal.ZERO;
+        }
+
+        return BigDecimal.ZERO;
+    }
+
 
 
     private void setDefaultValues(GhnOrderRequest orderRequest) {

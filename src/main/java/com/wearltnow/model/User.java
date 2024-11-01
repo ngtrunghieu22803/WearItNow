@@ -24,7 +24,6 @@ public class User extends AbstractModel{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long userId;
 
-//    @Column(unique = true, nullable = false, columnDefinition = "VARCHAR(255) COLLATE utf8mb4_unicode_ci")
     String username;
     String password;
     String lastname;
@@ -35,12 +34,12 @@ public class User extends AbstractModel{
     LocalDate dob;
 
     @OneToMany(mappedBy = "user")
-    private List<Order> orders;
+    List<Order> orders;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<UserAddressGroup> addresses;
+    List<UserAddressGroup> addresses;
 
     @ManyToMany
-    private Set<Role> roles;
+    Set<Role> roles;
 }
 

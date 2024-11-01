@@ -40,7 +40,10 @@ public enum ErrorCode {
     PAYMENT_CHECK_FAILED(1021, "Payment Check Failed", HttpStatus.BAD_REQUEST),
     ORDER_CANNOT_BE_CANCELED(1022, "Order Can't be Canceled", HttpStatus.BAD_REQUEST),
     INSUFFICIENT_INVENTORY(1023, "Insufficient Inventory", HttpStatus.BAD_REQUEST),
-    INVENTORY_NOTFOUND(1024, "Inventory Not Found", HttpStatus.NOT_FOUND),
+    INVENTORY_NOTFOUND(1024, "Not enough item in inventory", HttpStatus.NOT_FOUND),
+    CART_NOTFOUND(1025, "Cart Not Found", HttpStatus.NOT_FOUND),
+    CART_ITEM_NOTFOUND(1026, "Cart Item Not Found", HttpStatus.NOT_FOUND),
+
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
