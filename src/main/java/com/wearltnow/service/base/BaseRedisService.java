@@ -20,7 +20,6 @@ public interface BaseRedisService<K, F, V> {
 
     Map<F, V> getField(K key);
 
-
     V hashGet(K key, F field);
 
     List<V> hashGetByFieldPrefix(K key, F fieldPrefix);
