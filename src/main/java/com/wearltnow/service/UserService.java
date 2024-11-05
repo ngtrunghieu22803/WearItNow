@@ -97,8 +97,11 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
         userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppException(ErrorCode.EMAIL_EXISTED));
-        userMapper  .updateUser(user, request);
+                .filter(existingUser -> !existingUser.getUserId().equals(id))
+                .ifPresent(existingUser -> {
+                    throw new AppException(ErrorCode.EMAIL_EXISTED);
+                });
+        userMapper.updateUser(user, request);
 
         var roles = roleRepository.findAllById(request.getRoles());
         user.setRoles(new HashSet<>(roles));

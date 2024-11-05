@@ -2,6 +2,7 @@ package com.wearltnow.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 
 @Entity
@@ -9,18 +10,19 @@ import lombok.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@EntityListeners(AuditingEntityListener.class)
 public class UserRole {
 
     @EmbeddedId
-    private UserRoleId id;
+    UserRoleId id;
 
     @ManyToOne
     @MapsId("userUserId")
     @JoinColumn(name = "user_user_id")
-    private User user;
+    User user;
 
     @ManyToOne
     @MapsId("rolesName")
     @JoinColumn(name = "roles_name")
-    private Role role;
+    Role role;
 }

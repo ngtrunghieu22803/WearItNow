@@ -17,6 +17,8 @@ public class OrderResponse {
     private Long userId;
     private String order_code;
     private BigDecimal totalAmount;
+    private BigDecimal totalOrder;
+    private BigDecimal shippingFee;
     private String status;
     private List<OrderDetailResponse> orderDetails;
 }

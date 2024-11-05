@@ -69,6 +69,7 @@ public class PaymentService {
         qrRequest.setAddInfo(String.valueOf(payment.getPaymentId()));
 
         String qrCode = qrService.createQrCode(qrRequest);
+        String webP = qrService.convertPngToWebp(qrCode);
 
         LocalDateTime expirationTime = LocalDateTime.now().plusMinutes(15);
         long remainingSeconds = Duration.between(LocalDateTime.now(), expirationTime).getSeconds();
@@ -82,7 +83,7 @@ public class PaymentService {
         paymentResponse.setAmount(payment.getAmount());
         paymentResponse.setPaymentStatus(payment.getPaymentStatus());
         paymentResponse.setCreatedAt(payment.getCreatedAt());
-        paymentResponse.setQrCode(qrCode);
+        paymentResponse.setQrCode(webP);
         paymentResponse.setCountdownTime(String.format("%02d:%02d", minutes, seconds));
 
         return paymentResponse;
@@ -95,8 +96,8 @@ public class PaymentService {
         LocalDateTime currentTime = LocalDateTime.now();
         LocalDateTime paymentCreatedAt = payment.getCreatedAt();
 
-        if (payment.getPaymentStatus().equals(PaymentStatus.PAID)) {
-            return new PaymentStatusResponse(PaymentStatus.PAID, "00:00", paymentCreatedAt, payment.getPaymentTime());
+        if (payment.getPaymentStatus().equals(PaymentStatus.PAIDBYCREDITCARD)) {
+            return new PaymentStatusResponse(PaymentStatus.PAIDBYCREDITCARD, "00:00", paymentCreatedAt, payment.getPaymentTime());
         }
 
         long duration = java.time.Duration.between(paymentCreatedAt, currentTime).getSeconds();
@@ -181,14 +182,14 @@ public class PaymentService {
                                 paymentAmount.compareTo(payment.getAmount()) == 0) {
 
                             // Cập nhật trạng thái và thời gian thanh toán
-                            payment.setPaymentStatus(PaymentStatus.PAID);
+                            payment.setPaymentStatus(PaymentStatus.PAIDBYCREDITCARD);
                             payment.setPaymentTime(LocalDateTime.now());
                             paymentRepository.save(payment);
 
                             stopPaymentCheck();
 
                             System.out.println("Payment confirmed for paymentId: " + paymentId);
-                            return new PaymentStatusResponse(PaymentStatus.PAID, "00:00", payment.getCreatedAt(), payment.getPaymentTime());
+                            return new PaymentStatusResponse(PaymentStatus.PAIDBYCREDITCARD, "00:00", payment.getCreatedAt(), payment.getPaymentTime());
                         }
                     }
                 }
