@@ -21,6 +21,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +31,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.params.ScanParams;
+import redis.clients.jedis.resps.ScanResult;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -109,7 +114,15 @@ public class ProductService {
                                  Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
                                  String productSize, String color) {
         return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s",
-                page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo, productSize, color);
+                page, size,
+                Optional.ofNullable(productName).orElse(""),
+                Optional.ofNullable(category).orElse(""),
+                Optional.ofNullable(minPrice).map(String::valueOf).orElse(""),
+                Optional.ofNullable(maxPrice).map(String::valueOf).orElse(""),
+                Optional.ofNullable(createdFrom).map(String::valueOf).orElse(""),
+                Optional.ofNullable(createdTo).map(String::valueOf).orElse(""),
+                Optional.ofNullable(productSize).orElse(""),
+                Optional.ofNullable(color).orElse(""));
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
@@ -120,7 +133,8 @@ public class ProductService {
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
         return productMapper.toProductResponse(product);
     }
-    public ProductResponse createProduct(ProductCreationRequest request) {
+
+     public ProductResponse createProduct(ProductCreationRequest request) {
         // Chuyển đổi yêu cầu thành đối tượng Product
         Product product = productMapper.toProduct(request);
 
@@ -146,39 +160,32 @@ public class ProductService {
         product = productRepository.save(product);
 
         // Xử lý ảnh phụ nếu có
-        List<MultipartFile> additionalImages = request.getAdditionalImages(); // Giả sử bạn đã thêm trường này trong ProductCreationRequest
-        List<ProductImage> newProductImages = new ArrayList<>(); // Danh sách lưu ảnh phụ mới
-
+        List<MultipartFile> additionalImages = request.getAdditionalImages();
+        List<ProductImage> newProductImages = new ArrayList<>();
         if (additionalImages != null && !additionalImages.isEmpty()) {
             for (MultipartFile additionalImage : additionalImages) {
                 try {
-                    // Upload ảnh phụ lên Cloudinary và lấy URL
                     String imageUrl = cloudinaryService.uploadImage(additionalImage);
-
-                    // Tạo mới đối tượng ProductImage và thiết lập sản phẩm
                     ProductImage newProductImage = new ProductImage();
                     newProductImage.setImageUrl(imageUrl);
-                    newProductImage.setProduct(product); // Gán sản phẩm đã lưu
-
-                    // Lưu ảnh mới vào cơ sở dữ liệu
+                    newProductImage.setProduct(product);
                     productImageRepository.save(newProductImage);
-                    newProductImages.add(newProductImage); // Thêm ảnh mới vào danh sách
+                    newProductImages.add(newProductImage);
                 } catch (Exception e) {
                     System.out.println("Error uploading image: " + e.getMessage());
-                    throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED); // Xử lý lỗi khi upload ảnh
+                    throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED);
                 }
             }
         }
-
-        // Gán danh sách ảnh phụ vào sản phẩm
         product.setProductImages(newProductImages);
 
         // Lưu sản phẩm một lần nữa nếu cần thiết
         product = productRepository.save(product);
 
+        // Construct the cache key based on the criteria for product listing
+       deleteAllProductCache();
         return productMapper.toProductResponse(product);
     }
-
 
 
     public ProductResponse updateProduct(Long id, ProductUpdateRequest request) {
@@ -193,13 +200,13 @@ public class ProductService {
         if (newMainImage != null && !newMainImage.isEmpty()) {
             try {
                 String newImageUrl = cloudinaryService.uploadImage(newMainImage);
-                product.setImage(newImageUrl); // Cập nhật URL ảnh mới
+                product.setImage(newImageUrl);
             } catch (Exception e) {
                 throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED);
             }
         }
 
-        // Xử lý ảnh phụ (nếu có)
+        // Xử lý ảnh phụ nếu có
         List<MultipartFile> newAdditionalImages = request.getAdditionalImages();
         if (newAdditionalImages != null && !newAdditionalImages.isEmpty()) {
             // danh sách ảnh từ cơ sở dữ liệu
@@ -207,10 +214,9 @@ public class ProductService {
 
             for (ProductImage currentImage : currentImages) {
                 try {
-                    // xóa ảnh bien khỏi cơ sở dữ liệu
-                    productImageRepository.delete(currentImage);
+                    productImageRepository.delete(currentImage);  // Xóa ảnh cũ
                 } catch (Exception e) {
-                    throw new AppException(ErrorCode.IMAGE_DELETE_FAILED); // Xử lý lỗi khi xóa ảnh
+                    throw new AppException(ErrorCode.IMAGE_DELETE_FAILED);
                 }
             }
             List<ProductImage> newProductImages = new ArrayList<>();
@@ -220,25 +226,60 @@ public class ProductService {
                     ProductImage newProductImage = new ProductImage();
                     newProductImage.setImageUrl(imageUrl);
                     newProductImage.setProduct(product);
-
                     productImageRepository.save(newProductImage);
                     newProductImages.add(newProductImage);
                 } catch (Exception e) {
-                    throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED); // Xử lý lỗi khi upload ảnh
+                    throw new AppException(ErrorCode.IMAGE_UPLOAD_FAILED);
                 }
             }
             product.setProductImages(newProductImages);
         }
+
         product.setCategory(categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND)));
+
         // Lưu sản phẩm sau khi cập nhật
         product = productRepository.save(product);
+        deleteAllProductCache();
         return productMapper.toProductResponse(product);
     }
 
+    @CacheEvict(value = "products", allEntries = true)  // Xóa tất cả các cache liên quan đến "products"
     public void deleteProduct(Long id) {
-        productRepository.deleteById(id); // Gọi phương thức xóa
+        productRepository.deleteById(id);
+        deleteAllProductCache();
+        // Gọi phương thức xóa
     }
 
+    public void deleteAllProductCache() {
+        Jedis jedis = null;
+        try {
+            jedis = new Jedis("REMOVED_HOST", 6379);  // Kết nối Redis
+
+            String cursor = "0";  // Bắt đầu từ con trỏ ban đầu
+            do {
+                // Quét các key với pattern "products*"
+                ScanResult<String> scanResult = jedis.scan(cursor, new ScanParams().match("\"products:*\"").count(1000));
+
+                // In ra kết quả của key
+                System.out.println("Scanned keys: " + scanResult.getResult());
+
+                // Xóa từng key
+                for (String key : scanResult.getResult()) {
+                    jedis.del(key);
+                    System.out.println("Deleted cache key: " + key);
+                }
+
+                cursor = scanResult.getCursor();  // Tiến hành quét tiếp với con trỏ mới
+            } while (!cursor.equals("0"));  // Dừng khi con trỏ quay lại "0"
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            if (jedis != null) {
+                jedis.close();  // Đảm bảo đóng kết nối
+            }
+        }
+    }
 }
 
