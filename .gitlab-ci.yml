@@ -1,7 +1,7 @@
 stages:
   - build
   - deploy
-  - checklog
+  - showlog
 build:
   stage: build
   variables:
@@ -12,7 +12,8 @@ build:
   tags:
     - ci/cd
   only:
-    - tags
+    - merge_requests
+    - main
 deploy:
   stage: deploy
   variables:
@@ -25,4 +26,16 @@ deploy:
   tags:
     - ci/cd
   only:
-    - tags
+    - merge_requests
+    - main
+showlog:
+  stage: showlog
+  variables:
+    GIT_STRATEGY: none
+  script:
+  - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; tail -n 10000 nohup.out" 
+  tags:
+    - ci/cd
+  only:
+    - merge_requests
+    - main
