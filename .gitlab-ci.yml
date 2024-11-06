@@ -10,6 +10,3 @@ build:
     - ls
   tags:
     - ci/cd
-  before_script:
-  - source ~/.bashrc 
-  - echo "Environment Loaded"
