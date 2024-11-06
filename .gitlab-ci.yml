@@ -15,7 +15,7 @@ deploy:
   variables:
     GIT_STRATEGY: none
   script:
-     - sudo kill -9 $(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print $2}')
+     - sudo su quan -c  "kill -9 $(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print $2}')"
      - nohup java -jar target/wearItnow-0.0.1-SNAPSHOT.war 2>&1 &
   tags:
     - ci/cd
