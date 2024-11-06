@@ -7,7 +7,7 @@ build:
   variables:
     GIT_STRATEGY: clone
   script:
-    - whoami
+     - whoami
      - mvn clean install -DskipTests=true
   tags:
     - ci/cd
