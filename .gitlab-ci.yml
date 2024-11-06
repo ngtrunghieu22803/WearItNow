@@ -8,3 +8,7 @@ build:
      - mvn clean install -DskipTests=true
   tags:
     - ci/cd
+# deploy:
+#   stage: deploy
+#   script:
+#      - 
