@@ -15,6 +15,6 @@ deploy:
   variables:
     GIT_STRATEGY: none
   script:
-     - nohup java -jar target/wearItnow-0.0.1-SNAPSHOT.war 2>&1 &
+     - java -jar target/wearItnow-0.0.1-SNAPSHOT.war
   tags:
     - ci/cd
