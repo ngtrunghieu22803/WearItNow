@@ -15,17 +15,8 @@ deploy:
   variables:
     GIT_STRATEGY: none
   script:
-    - |
-      # Tìm PID của tiến trình Java đang chạy
-      pid=$(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print $2}')
-      
-      # Kiểm tra xem PID có tồn tại không
-      if [ ! -z "$pid" ]; then
-        echo "Killing existing process with PID: $pid"
-        sudo kill -9 $pid
-      else
-        echo "No running process found, nothing to kill."
-      fi
-    - nohup java -jar target/wearItnow-0.0.1-SNAPSHOT.war 2>&1 &
+    - sudo cp target/wearItnow-0.0.1-SNAPSHOT.war /home/quan/datas/wearltnow
+    - sudo chown -R wearltnow. /home/quan/datas/wearltnow
+    - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; nohup java -jar target/wearItnow-0.0.1-SNAPSHOT.war 2>&1 &" 
   tags:
     - ci/cd
