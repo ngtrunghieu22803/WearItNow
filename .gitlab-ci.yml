@@ -8,7 +8,9 @@ build:
      - mvn clean install -DskipTests=true
   tags:
     - ci/cd
-# deploy:
-#   stage: deploy
-#   script:
-#      - 
+deploy:
+  stage: deploy
+  script:
+     - java -jar target/wearItnow-0.0.1-SNAPSHOT.war
+  tags:
+    - ci/cd
