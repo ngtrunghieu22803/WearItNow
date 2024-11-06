@@ -15,11 +15,7 @@ deploy:
   variables:
     GIT_STRATEGY: none
   script:
-     - echo "Killing any process using port 8080..."
-     - sudo lsof -t -i:8080 | xargs sudo kill -9 || true
-
-  
-     - echo "Starting new application..."
+     - sudo kill -9 $(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print $2}')
      - nohup java -jar target/wearItnow-0.0.1-SNAPSHOT.war 2>&1 &
   tags:
     - ci/cd
