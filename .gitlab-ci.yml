@@ -4,12 +4,16 @@ stages:
   - checklog
 build:
   stage: build
+  variables:
+    GIT_STRATEGY: clone
   script:
      - mvn clean install -DskipTests=true
   tags:
     - ci/cd
 deploy:
   stage: deploy
+  variables:
+    GIT_STRATEGY: none
   script:
      - java -jar target/wearItnow-0.0.1-SNAPSHOT.war
   tags:
