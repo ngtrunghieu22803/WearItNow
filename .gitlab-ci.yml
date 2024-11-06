@@ -11,6 +11,8 @@ build:
      - mvn clean install -DskipTests=true
   tags:
     - ci/cd
+  only:
+    - tags
 deploy:
   stage: deploy
   variables:
@@ -22,3 +24,5 @@ deploy:
     - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; nohup java -jar wearItnow-0.0.1-SNAPSHOT.war 2>&1 &" 
   tags:
     - ci/cd
+  only:
+    - tags
