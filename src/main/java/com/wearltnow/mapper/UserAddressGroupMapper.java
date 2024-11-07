@@ -15,6 +15,7 @@ public interface UserAddressGroupMapper {
     @Mapping(target = "user.userId", source = "userId")
     UserAddressGroup toUserAddressGroup(UserAddressGroupCreationRequest userAddressGroupCreationRequest);
     @Mapping(target = "userId", source = "user.userId")
+
     UserAddressGroupResponse toUserAddressGroupResponse(UserAddressGroup userAddressGroup);
     List<UserAddressGroupResponse> toUserAddressGroupResponseList(List<UserAddressGroup> userAddressGroups);
     @Mapping(target = "user.userId", source = "userId") // Nếu bạn muốn đưa userId vào response

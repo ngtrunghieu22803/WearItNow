@@ -28,6 +28,7 @@ public class ProductInventoryService {
     ProductInventoryRepository productInventoryRepository;
     ProductRepository productRepository;
     ProductInventoryMapper productInventoryMapper;
+    ProductService productService;
 
     // Thêm tồn kho mới cho sản phẩm
     @Transactional
@@ -39,6 +40,7 @@ public class ProductInventoryService {
         productInventory.setProduct(product);
 
         ProductInventory savedInventory = productInventoryRepository.save(productInventory);
+        productService.deleteAllProductCache();
         return productInventoryMapper.toProductInventoryResponse(savedInventory);
     }
 
@@ -48,7 +50,8 @@ public class ProductInventoryService {
         ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
 
-       productInventoryMapper.updateProductInventory(productInventory, request);
+        productInventoryMapper.updateProductInventory(productInventory, request);
+        productService.deleteAllProductCache();
         return productInventoryMapper.toProductInventoryResponse(productInventoryRepository.save(productInventory));
     }
 
@@ -57,7 +60,7 @@ public class ProductInventoryService {
     public void deleteInventory(Long inventoryId) {
         ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
-
+        productService.deleteAllProductCache();
         productInventoryRepository.delete(productInventory);
     }
 
@@ -78,4 +81,5 @@ public class ProductInventoryService {
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
         return productInventoryMapper.toProductInventoryResponse(productInventory);
     }
+
 }

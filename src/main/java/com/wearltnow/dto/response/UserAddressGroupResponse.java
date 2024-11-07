@@ -7,6 +7,8 @@ import lombok.experimental.FieldDefaults;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserAddressGroupResponse {
+    Integer id;
+
     Long userId;
 
     String toName;
