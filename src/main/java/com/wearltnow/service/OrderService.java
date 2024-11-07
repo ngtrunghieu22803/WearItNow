@@ -213,7 +213,6 @@ public class OrderService {
             return userAddressGroup; // Trả về địa chỉ mà không lưu vào CSDL
         }
 
-        // Nếu không có thông tin địa chỉ nào
         throw new AppException(ErrorCode.USER_ADDRESS_NOTFOUND);
     }
 

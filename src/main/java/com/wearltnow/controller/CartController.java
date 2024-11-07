@@ -21,15 +21,9 @@ public class CartController {
     public ApiResponse<Void> saveCart(
             @RequestParam Long userId,
             @RequestBody List<CartItem> cartItems) {
-        try {
             cartService.addToCart(userId, cartItems);
             return ApiResponse.<Void>builder()
                     .message(messageUtils.getAttributeMessage("add-to-cart.success"))
                     .build();
-        } catch (Exception e) {
-            return ApiResponse.<Void>builder()
-                    .message(e.getMessage())
-                    .build();
-        }
     }
 }
