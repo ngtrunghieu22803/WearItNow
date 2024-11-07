@@ -20,7 +20,7 @@ build:
 deploy:
   stage: deploy
   variables:
-    GIT_STRATEGY: fetch  # Fetch các thay đổi từ main
+    GIT_STRATEGY: none  
   script:
     - git pull origin main
     - echo "1" | sudo -S cp target/wearItnow-0.0.1-SNAPSHOT.war /home/quan/datas/wearltnow
