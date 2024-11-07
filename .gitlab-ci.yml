@@ -8,6 +8,7 @@ build:
   variables:
     GIT_STRATEGY: clone  # Tạo repo mới từ đầu
   script:
+    - git pull origin main
     - whoami
     - mvn clean install -DskipTests=true
   tags:
@@ -21,6 +22,7 @@ deploy:
   variables:
     GIT_STRATEGY: fetch  # Fetch các thay đổi từ main
   script:
+    - git pull origin main
     - echo "1" | sudo -S cp target/wearItnow-0.0.1-SNAPSHOT.war /home/quan/datas/wearltnow
     - echo "1" | sudo -S chown -R wearltnow. /home/quan/datas/wearltnow
     - echo "1" | sudo -S sh -c "kill -9 \$(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print \$2}')"
