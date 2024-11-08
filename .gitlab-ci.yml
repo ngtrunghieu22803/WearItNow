@@ -6,7 +6,8 @@ stages:
 build:
   stage: build
   variables:
-    GIT_STRATEGY: clone  # Tạo repo mới từ đầu
+    GIT_STRATEGY: clone  # Clone repo mới từ đầu
+    GIT_DEPTH: 0         # Clone toàn bộ lịch sử
   script:
     - whoami
     - mvn clean install -DskipTests=true
@@ -15,6 +16,8 @@ build:
   only:
     - merge_requests
     - main
+  before_script:
+  - git submodule update --init --recursive
 
 deploy:
   stage: deploy
