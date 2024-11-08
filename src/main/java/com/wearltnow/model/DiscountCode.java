@@ -1,0 +1,55 @@
+package com.wearltnow.model;
+
+
+import com.wearltnow.model.enums.DiscountStatus;
+import com.wearltnow.model.enums.DiscountType;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "discount_codes")
+@Builder
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class DiscountCode extends AbstractModel {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column(nullable = false, unique = true)
+    String code;  // Mã giảm giá
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    DiscountType type;  // Loại mã giảm giá (phần trăm, giá trị cố định)
+
+    @Column(nullable = false)
+    BigDecimal amount;  // Giá trị giảm (phần trăm hoặc cố định)
+
+    @Column
+    BigDecimal minOrderValue;  // Giá trị đơn hàng tối thiểu để áp dụng mã giảm giá
+
+    @Column(nullable = false)
+    LocalDateTime startDate;  // Ngày bắt đầu
+
+    @Column(nullable = false)
+    LocalDateTime endDate;  // Ngày hết hạn
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    DiscountStatus status;  // Trạng thái của mã giảm giá (active, inactive)
+
+    @Column
+    Long usageLimit;  // Giới hạn số lần sử dụng
+
+    @ManyToOne
+    @JoinColumn(name = "user_group_id")
+    UserGroup userGroup;  // Nhóm khách hàng áp dụng mã giảm giá
+}

@@ -11,4 +11,5 @@ public class CheckoutRequest {
     private Long paymentMethodId;
     private List<CartItem> items;
     private int serviceTypeId;
+    private String discountCode;
 }

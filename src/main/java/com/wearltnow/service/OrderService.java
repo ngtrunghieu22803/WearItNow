@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -43,6 +44,7 @@ public class OrderService {
     UserAddressGroupRepository userAddressGroupRepository;
     CartService cartService;
     ProductInventoryRepository productInventoryRepository;
+    private final DiscountCodeService discountCodeService;
 
 
     @Transactional
@@ -76,6 +78,24 @@ public class OrderService {
         BigDecimal totalAmount = calculateTotalAmount(orderTotal, shippingFee);
 
         setupPaymentForOrder(order, paymentType, totalAmount);
+
+        BigDecimal discountAmount = null;
+        if (checkoutRequest.getDiscountCode() != null && !checkoutRequest.getDiscountCode().isEmpty()) {
+            Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(checkoutRequest.getDiscountCode());
+            if (discountCodeOpt.isPresent()) {
+                DiscountCode discountCode = discountCodeOpt.get();
+                // Kiểm tra tính hợp lệ của mã giảm giá và áp dụng
+                User user = userRepository.findById(checkoutRequest.getUserId()).get();
+                if (discountCodeService.isDiscountValid(discountCode, user)) {
+                    discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
+                    order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
+                } else {
+                    throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+                }
+            }
+        }
+        totalAmount = totalAmount.subtract(discountAmount);
+        order.setDiscountAmount(discountAmount);
         order.setOrderAmount(totalAmount);
 
         handleGhnResponse(ghnResponse, shippingFee, order);
@@ -327,4 +347,28 @@ public class OrderService {
     private BigDecimal calculateTotalAmount(BigDecimal totalOrder, BigDecimal shippingFee) {
         return totalOrder.add(shippingFee);
     }
+
+    public Order getOrderById(Long orderId) {
+        Optional<Order> orderOptional = orderRepository.findById(orderId);
+        if (orderOptional.isPresent()) {
+            return orderOptional.get();
+        } else {
+            throw new AppException(ErrorCode.ORDER_NOTFOUND);
+        }
+    }
+
+    // Phương thức lấy thông tin người dùng từ DB
+    public User getUserById(Long userId) {
+        Optional<User> userOptional = userRepository.findById(userId);
+        if (userOptional.isPresent()) {
+            return userOptional.get();
+        } else {
+            throw new AppException(ErrorCode.USER_NOTFOUND);
+        }
+    }
+    public Order updateOrder(Order order) {
+        // Lưu đơn hàng đã cập nhật
+        return orderRepository.save(order);
+    }
+
 }

@@ -1,0 +1,92 @@
+package com.wearltnow.controller;
+
+import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.request.DiscountCodeRequest;
+import com.wearltnow.dto.response.DiscountCodeResponse;
+import com.wearltnow.exception.AppException;
+import com.wearltnow.exception.ErrorCode;
+import com.wearltnow.model.DiscountCode;
+import com.wearltnow.model.Order;
+import com.wearltnow.model.User;
+import com.wearltnow.repository.UserRepository;
+import com.wearltnow.service.DiscountCodeService;
+import com.wearltnow.service.OrderService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/api/discount-codes")
+public class DiscountCodeController {
+
+    @Autowired
+    private DiscountCodeService discountCodeService;
+
+    @Autowired
+    private OrderService orderService;
+    @Autowired
+    private UserRepository userRepository;
+
+    // API kiểm tra và áp dụng mã giảm giá cho đơn hàng
+    @PostMapping("/apply")
+    public BigDecimal applyDiscountCode(@RequestParam String code, @RequestParam Long orderId, @RequestParam Long userId) {
+        Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(code);
+        if (!discountCodeOpt.isPresent()) {
+            throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+        }
+
+        DiscountCode discountCode = discountCodeOpt.get();
+        User user = orderService.getUserById(userId);
+
+        // Kiểm tra xem mã giảm giá có hợp lệ cho người dùng không
+        if (!discountCodeService.isDiscountValid(discountCode, user)) {
+            throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID_FOR_USER);
+        }
+
+        Order order = orderService.getOrderById(orderId);
+
+        // Áp dụng mã giảm giá vào đơn hàng
+        BigDecimal discountedAmount = discountCodeService.applyDiscount(discountCode, order.getOrderTotal());
+
+        // Lưu số tiền giảm vào order
+        order.setDiscountAmount(discountedAmount);
+
+        // Cập nhật giá trị finalAmount (giá trị cuối cùng sau khi giảm giá)
+        order.setOrderAmount(order.getOrderTotal().subtract(discountedAmount));
+
+        // Lưu đơn hàng đã cập nhật
+        orderService.updateOrder(order);
+
+        return discountedAmount;  // Trả về số tiền giảm
+    }
+
+    @GetMapping("/user/{userId}")
+    public ApiResponse<List<DiscountCode>> getDiscountCodesForUser(@PathVariable Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+
+        // Lấy danh sách mã giảm giá hợp lệ cho người dùng
+        List<DiscountCode> discountCodes = discountCodeService.findDiscountCodesForUser(user);
+
+        return ApiResponse.<List<DiscountCode>>builder()
+                .result(discountCodes)
+                .message("Successfully fetched discount codes for user.")
+                .build();
+    }
+
+    @PostMapping("/create")
+    public ApiResponse<DiscountCodeResponse> createDiscountCode(@RequestBody DiscountCodeRequest discountCodeRequest) {
+
+        DiscountCodeResponse  discountCodeResponse = discountCodeService.createDiscountCode(discountCodeRequest);
+
+        // Trả về response với thông điệp
+        return ApiResponse.<DiscountCodeResponse>builder()
+                .result(discountCodeResponse)
+                .message("Discount code created successfully.")
+                .build();
+    }
+
+}

@@ -1,5 +1,6 @@
 package com.wearltnow.model;
 
+import com.wearltnow.model.enums.Status;
 import lombok.*;
 
 @Data
