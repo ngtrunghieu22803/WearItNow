@@ -83,6 +83,25 @@ public class CartService {
         cartRepository.delete(cart);
     }
 
+    public void removeCartItem(Long userId, Long cartItemId) {
+        // Tìm người dùng theo userId
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+
+        // Tìm giỏ hàng của người dùng
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOTFOUND));
+
+        // Tìm item trong giỏ hàng theo cartItemId
+        CartItem cartItem = cart.getItems().stream()
+                .filter(item -> item.getCartItemId().equals(cartItemId))
+                .findFirst()
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOTFOUND));
+
+        // Xóa item khỏi giỏ hàng
+        cart.getItems().remove(cartItem);
+        cartRepository.save(cart);
+    }
 
     public List<CartItem> getCartItems(Long userId) {
         User user = userRepository.findById(userId)
@@ -94,10 +113,13 @@ public class CartService {
         // Chuyển đổi các item trong cart thành CartItemResponse
         return cart.getItems().stream()
                 .map(item -> new CartItem(
+                        item.getCartItemId(),
                         item.getProductId(),
                         item.getQuantity(),
                         item.getSize(),
                         item.getColor()))
                 .collect(Collectors.toList());
     }
+
+
 }

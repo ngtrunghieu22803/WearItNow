@@ -25,6 +25,8 @@ public class Order extends AbstractModel implements Serializable {
 
     BigDecimal orderTotal;
     BigDecimal shippingFee;
+    BigDecimal discountAmount = BigDecimal.ZERO;
+
     String order_code;
 
     @ManyToOne(optional = true)
