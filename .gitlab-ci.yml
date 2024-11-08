@@ -8,7 +8,6 @@ build:
   variables:
     GIT_STRATEGY: clone  # Tạo repo mới từ đầu
   script:
-    - git pull origin main
     - whoami
     - mvn clean install -DskipTests=true
   tags:
