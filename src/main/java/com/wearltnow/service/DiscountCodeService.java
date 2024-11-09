@@ -12,13 +12,16 @@ import com.wearltnow.model.enums.DiscountStatus;
 import com.wearltnow.model.enums.DiscountType;
 import com.wearltnow.repository.DiscountCodeRepository;
 import com.wearltnow.repository.UserGroupRepository;
+import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +33,8 @@ public class DiscountCodeService {
     private UserGroupRepository userGroupRepository;
     @Autowired
     private DiscountCodeMapper discountCodeMapper;
+    @Autowired
+    private UserRepository userRepository;
 
     // Kiểm tra mã giảm giá có hợp lệ không (theo nhóm khách hàng và thời gian)
     public boolean isDiscountValid(DiscountCode discountCode, User user) {
@@ -48,11 +53,16 @@ public class DiscountCodeService {
 
     // Kiểm tra xem mã giảm giá có thể áp dụng cho nhóm khách hàng của người dùng không
     private boolean isDiscountValidForUser(DiscountCode discountCode, User user) {
+        // Kiểm tra nếu mã giảm giá được gán cho một nhóm người dùng cụ thể
         if (discountCode.getUserGroup() != null) {
-            return discountCode.getUserGroup().equals(user.getUserGroup());
+            // Kiểm tra nếu người dùng thuộc nhóm người dùng yêu cầu và nếu mã giảm giá được gán cho người dùng đó
+            return discountCode.getUserGroup().equals(user.getUserGroup()) &&
+                    discountCode.getUsers().contains(user);
         }
-        return true; // Nếu không có nhóm khách hàng áp dụng, coi như mã giảm giá có thể áp dụng cho tất cả người dùng
+        // Nếu mã giảm giá không có nhóm người dùng cụ thể, chỉ kiểm tra xem mã giảm giá có được gán cho người dùng đó không
+        return discountCode.getUsers().contains(user);
     }
+
 
     // Tìm mã giảm giá theo mã
     public Optional<DiscountCode> findDiscountCodeByCode(String code) {
@@ -69,12 +79,13 @@ public class DiscountCodeService {
         return BigDecimal.ZERO;
     }
 
-    public List<DiscountCode> findDiscountCodesForUser(User user) {
-        // Tìm tất cả các mã giảm giá mà nhóm người dùng có thể áp dụng
+    public List<DiscountCodeResponse> findDiscountCodesForUser(User user) {
         return discountCodeRepository.findAll().stream()
                 .filter(discountCode -> isDiscountValidForUser(discountCode, user))
+                .map(discountCode -> DiscountCodeMapper.INSTANCE.toDTO(discountCode))
                 .collect(Collectors.toList());
     }
+
 
     public DiscountCodeResponse createDiscountCode(DiscountCodeRequest discountCodeRequest) {
 
@@ -101,5 +112,18 @@ public class DiscountCodeService {
 
         // Trả về DTO
         return discountCodeMapper.toDTO(savedDiscountCode);
+    }
+
+    public void addUsersToDiscountCode(Long discountCodeId, List<Long> userIds) {
+        DiscountCode discountCode = discountCodeRepository.findById(discountCodeId)
+                .orElseThrow(() -> new RuntimeException("Discount code not found"));
+
+        Set<User> users = new HashSet<>(userRepository.findAllById(userIds));
+        if (users.size() != userIds.size()) {
+            throw new AppException(ErrorCode.SOME_USER_NOT_FOUND);
+        }
+
+        discountCode.getUsers().addAll(users);
+        discountCodeRepository.save(discountCode);
     }
 }

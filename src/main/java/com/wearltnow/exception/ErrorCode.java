@@ -48,6 +48,7 @@ public enum ErrorCode {
     USER_GROUP_NOTFOUND(1029, "User Group Not Found", HttpStatus.NOT_FOUND),
     USER_GROUP_EXISTS(1030, "User Group Exists", HttpStatus.CONFLICT),
     DISCOUNT_CODE_EXISTS(1031, "Discount Code Exists", HttpStatus.BAD_REQUEST),
+    SOME_USER_NOT_FOUND(1032, "Some user in list not found!!", HttpStatus.NOT_FOUND),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
