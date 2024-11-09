@@ -2,6 +2,7 @@ package com.wearltnow.model;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.annotations.SQLDelete;
 
 import java.util.List;
 
@@ -12,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
+@SQLDelete(sql = "UPDATE suppliers SET deleted = true WHERE supplier_id = ?")
 public class Supplier extends AbstractModel{
 
     @Id
