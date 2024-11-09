@@ -43,7 +43,13 @@ public enum ErrorCode {
     INVENTORY_NOTFOUND(1024, "Not enough item in inventory", HttpStatus.NOT_FOUND),
     CART_NOTFOUND(1025, "Cart Not Found", HttpStatus.NOT_FOUND),
     CART_ITEM_NOTFOUND(1026, "Cart Item Not Found", HttpStatus.NOT_FOUND),
-
+    DISCOUNT_CODE_NOT_VALID_FOR_USER(1027, "Discount code is not valid for this user", HttpStatus.BAD_REQUEST),
+    DISCOUNT_CODE_NOT_VALID(1028, "Discount code is not valid", HttpStatus.BAD_REQUEST),
+    USER_GROUP_NOTFOUND(1029, "User Group Not Found", HttpStatus.NOT_FOUND),
+    USER_GROUP_EXISTS(1030, "User Group Exists", HttpStatus.CONFLICT),
+    DISCOUNT_CODE_EXISTS(1031, "Discount Code Exists", HttpStatus.BAD_REQUEST),
+    SOME_USER_NOT_FOUND(1032, "Some user in list not found!!", HttpStatus.NOT_FOUND),
+    SUPPLIER_NOT_FOUND(1033, "Supplier not found!!", HttpStatus.NOT_FOUND),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;

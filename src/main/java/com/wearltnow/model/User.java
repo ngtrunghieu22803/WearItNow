@@ -41,5 +41,9 @@ public class User extends AbstractModel{
 
     @ManyToMany
     Set<Role> roles;
+
+    @ManyToOne
+    @JoinColumn(name = "user_group_id")
+    UserGroup userGroup;
 }
 

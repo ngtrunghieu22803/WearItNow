@@ -21,15 +21,25 @@ public class CartController {
     public ApiResponse<Void> saveCart(
             @RequestParam Long userId,
             @RequestBody List<CartItem> cartItems) {
-        try {
             cartService.addToCart(userId, cartItems);
             return ApiResponse.<Void>builder()
                     .message(messageUtils.getAttributeMessage("add-to-cart.success"))
                     .build();
-        } catch (Exception e) {
-            return ApiResponse.<Void>builder()
-                    .message(e.getMessage())
-                    .build();
-        }
+    }
+
+    @GetMapping("/get")
+    public ApiResponse<List<CartItem>> getCart(@RequestParam Long userId) {
+        List<CartItem> cartItems = cartService.getCartItems(userId);
+        return ApiResponse.<List<CartItem>>builder()
+                .result(cartItems)
+                .build();
+    }
+
+    @DeleteMapping("/remove/{cartItemId}")
+    public ApiResponse<Void> removeCartItem(@RequestParam Long userId, @PathVariable Long cartItemId) {
+        cartService.removeCartItem(userId, cartItemId);
+        return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("remove-cart-item.success"))
+                .build();
     }
 }

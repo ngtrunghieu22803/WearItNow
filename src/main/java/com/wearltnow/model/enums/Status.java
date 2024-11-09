@@ -1,4 +1,4 @@
-package com.wearltnow.model;
+package com.wearltnow.model.enums;
 
 public enum Status {
     JOIN,

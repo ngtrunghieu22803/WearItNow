@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,8 +37,21 @@ public class ProductInventoryService {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
-        ProductInventory productInventory = productInventoryMapper.toProductInventory(request);
-        productInventory.setProduct(product);
+        // Kiểm tra nếu đã tồn tại ProductInventory với cùng product, color và size
+        Optional<ProductInventory> existingInventoryOpt = productInventoryRepository
+                .findByProductAndColorAndSize(product, request.getColor(), request.getSize());
+
+        ProductInventory productInventory;
+
+        if (existingInventoryOpt.isPresent()) {
+            // Nếu tồn tại, cập nhật số lượng
+            productInventory = existingInventoryOpt.get();
+            productInventory.setQuantity(productInventory.getQuantity() + request.getQuantity());
+        } else {
+            // Nếu không tồn tại, tạo mới
+            productInventory = productInventoryMapper.toProductInventory(request);
+            productInventory.setProduct(product);
+        }
 
         ProductInventory savedInventory = productInventoryRepository.save(productInventory);
         productService.deleteAllProductCache();

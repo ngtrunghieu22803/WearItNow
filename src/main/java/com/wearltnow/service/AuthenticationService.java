@@ -16,8 +16,10 @@ import com.wearltnow.mapper.UserMapper;
 import com.wearltnow.model.InvalidatedToken;
 import com.wearltnow.model.Role;
 import com.wearltnow.model.User;
+import com.wearltnow.model.UserGroup;
 import com.wearltnow.repository.InvalidatedRepository;
 import com.wearltnow.repository.RoleRepository;
+import com.wearltnow.repository.UserGroupRepository;
 import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -50,6 +52,7 @@ public class AuthenticationService {
     EmailService emailService;
     private final OtpStorage otpStorage;
     private final RegisterService registerService;
+    private final UserGroupRepository userGroupRepository;
     @NonFinal
     @Value("${signerKey}")
     protected String signerKey;
@@ -106,6 +109,7 @@ public class AuthenticationService {
         if(userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new AppException(ErrorCode.USER_EXISTED);
         }
+
 
         String otpCode = generateCode();
         emailService.sendOtpEmail(request.getEmail(), otpCode);
@@ -168,7 +172,8 @@ public class AuthenticationService {
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         user.setPassword(passwordEncoder.encode(otpForgotPasswordRequest.getNewPassword()));
-
+        UserGroup userGroup = userGroupRepository.findByName(com.wearltnow.constant.UserGroup.GUEST).get();
+        user.setUserGroup(userGroup);
         userRepository.save(user);
 
         otpStorage.deleteOtp(otpForgotPasswordRequest.getEmail());
