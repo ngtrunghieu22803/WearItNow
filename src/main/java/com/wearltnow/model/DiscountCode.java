@@ -9,6 +9,7 @@ import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "discount_codes")
@@ -52,4 +53,12 @@ public class DiscountCode extends AbstractModel {
     @ManyToOne
     @JoinColumn(name = "user_group_id")
     UserGroup userGroup;  // Nhóm khách hàng áp dụng mã giảm giá
+
+    @ManyToMany
+    @JoinTable(
+            name = "discount_code_users",
+            joinColumns = @JoinColumn(name = "discount_code_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    Set<User> users;
 }

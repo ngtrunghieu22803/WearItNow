@@ -12,6 +12,7 @@ import com.wearltnow.repository.UserRepository;
 import com.wearltnow.service.DiscountCodeService;
 import com.wearltnow.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -64,14 +65,14 @@ public class DiscountCodeController {
     }
 
     @GetMapping("/user/{userId}")
-    public ApiResponse<List<DiscountCode>> getDiscountCodesForUser(@PathVariable Long userId) {
+    public ApiResponse<List<DiscountCodeResponse>> getDiscountCodesForUser(@PathVariable Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
 
         // Lấy danh sách mã giảm giá hợp lệ cho người dùng
-        List<DiscountCode> discountCodes = discountCodeService.findDiscountCodesForUser(user);
+        List<DiscountCodeResponse> discountCodes = discountCodeService.findDiscountCodesForUser(user);
 
-        return ApiResponse.<List<DiscountCode>>builder()
+        return ApiResponse.<List<DiscountCodeResponse>>builder()
                 .result(discountCodes)
                 .message("Successfully fetched discount codes for user.")
                 .build();
@@ -81,7 +82,6 @@ public class DiscountCodeController {
     public ApiResponse<DiscountCodeResponse> createDiscountCode(@RequestBody DiscountCodeRequest discountCodeRequest) {
 
         DiscountCodeResponse  discountCodeResponse = discountCodeService.createDiscountCode(discountCodeRequest);
-
         // Trả về response với thông điệp
         return ApiResponse.<DiscountCodeResponse>builder()
                 .result(discountCodeResponse)
@@ -89,4 +89,19 @@ public class DiscountCodeController {
                 .build();
     }
 
+        @PostMapping("/{discountCodeId}/users")
+        public ApiResponse<String> addUserToDiscountCode(
+                @PathVariable Long discountCodeId,
+                @RequestBody List<Long> userIds) {
+            try {
+                discountCodeService.addUsersToDiscountCode(discountCodeId, userIds);
+                return ApiResponse.<String>builder()
+                        .message("Áp dụng mã giảm giá thành công!!")
+                        .build();
+            } catch (Exception e) {
+                return ApiResponse.<String>builder()
+                        .message(e.getMessage())
+                        .build();
+            }
+        }
 }
