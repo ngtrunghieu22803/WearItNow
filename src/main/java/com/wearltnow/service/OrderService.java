@@ -45,11 +45,11 @@ public class OrderService {
     CartService cartService;
     ProductInventoryRepository productInventoryRepository;
     private final DiscountCodeService discountCodeService;
+    private final DiscountCodeRepository discountCodeRepository;
 
 
     @Transactional
     public OrderResponse createOrder(CheckoutRequest checkoutRequest, AddressRequest addressRequest) {
-
         List<CartItem> cartItems;
         if (checkoutRequest.getUserId() != null) {
             cartItems = cartService.getCartItems(checkoutRequest.getUserId());
@@ -79,21 +79,35 @@ public class OrderService {
 
         setupPaymentForOrder(order, paymentType, totalAmount);
 
-        BigDecimal discountAmount = null;
+        BigDecimal discountAmount = BigDecimal.ZERO;
+
         if (checkoutRequest.getDiscountCode() != null && !checkoutRequest.getDiscountCode().isEmpty()) {
+            discountCodeRepository.findByCode(checkoutRequest.getDiscountCode())
+                    .orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID));
             Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(checkoutRequest.getDiscountCode());
+
             if (discountCodeOpt.isPresent()) {
                 DiscountCode discountCode = discountCodeOpt.get();
-                // Kiểm tra tính hợp lệ của mã giảm giá và áp dụng
-                User user = userRepository.findById(checkoutRequest.getUserId()).get();
-                if (discountCodeService.isDiscountValid(discountCode, user)) {
+                if ("ALL".equals(discountCode.getUserGroup().getName().trim())) {
+                    // Mã giảm giá áp dụng cho tất cả người dùng, không cần kiểm tra nhóm người dùng
                     discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
                     order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
                 } else {
-                    throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+                    if(checkoutRequest.getUserId() == null) {
+                        throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID_FOR_THIS_USER);
+                    }else {
+                        User user = userRepository.findById(checkoutRequest.getUserId()).get();
+                        if (discountCodeService.isDiscountValid(discountCode, user)) {
+                            discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
+                            order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
+                        } else {
+                            throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+                        }
+                    }
                 }
             }
         }
+
         totalAmount = totalAmount.subtract(discountAmount);
         order.setDiscountAmount(discountAmount);
         order.setOrderAmount(totalAmount);
@@ -285,7 +299,6 @@ public class OrderService {
         return orderDetails;
     }
 
-
         private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
             BigDecimal totalOrderAmount = orderDetails.stream()
                     .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
@@ -316,7 +329,6 @@ public class OrderService {
                     return ghnProduct;
                 }).collect(Collectors.toList()));
         ghnOrderRequest.setService_type_id(serviceTypeId);
-        // Sử dụng userAddressGroup để thiết lập địa chỉ gửi hàng
         if (userAddressGroup != null) {
             ghnOrderRequest.setTo_name(userAddressGroup.getToName());
             ghnOrderRequest.setTo_phone(userAddressGroup.getToPhone());
@@ -334,6 +346,7 @@ public class OrderService {
 
         order.setShippingFee(shippingFee);
         order.setOrder_code(ghnResponse.getData().getOrderCode());
+        order.setExpected_delivery_time(ghnResponse.getData().getExpected_delivery_time());
     }
 
     private OrderResponse createOrderResponse(Order order) {
@@ -341,6 +354,8 @@ public class OrderService {
         orderResponse.setOrder_code(order.getOrder_code());
         orderResponse.setTotalOrder(order.getOrderTotal());
         orderResponse.setShippingFee(order.getShippingFee());
+        orderResponse.setExpected_delivery_time(order.getExpected_delivery_time());
+        orderResponse.setDiscount_amount(order.getDiscountAmount());
         return orderResponse;
     }
 
@@ -367,8 +382,6 @@ public class OrderService {
         }
     }
     public Order updateOrder(Order order) {
-        // Lưu đơn hàng đã cập nhật
         return orderRepository.save(order);
     }
-
 }
