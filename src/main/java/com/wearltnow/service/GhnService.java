@@ -3,6 +3,7 @@ package com.wearltnow.service;
 import com.wearltnow.dto.request.GhnOrderRequest;
 import com.wearltnow.dto.response.GhnOrderResponse;
 import com.wearltnow.dto.response.GhnShippingFeeResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.cloudinary.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,7 @@ import org.springframework.web.client.RestTemplate;
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Service
 public class GhnService {
     @Value("${ghn.api.url}")
@@ -37,12 +39,11 @@ public class GhnService {
         // Các thiết lập khác cho orderRequest ...
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.set("Token", accessToken);
+        headers.set("token", accessToken);
         String SHOP_ID = "194821";
         headers.set("ShopId", SHOP_ID);
 
         HttpEntity<GhnOrderRequest> requestEntity = new HttpEntity<>(orderRequest, headers);
-
         // Thực hiện yêu cầu và nhận phản hồi
         ResponseEntity<GhnOrderResponse> responseEntity = restTemplate.postForEntity(createOrderUrl, requestEntity, GhnOrderResponse.class);
 
@@ -52,7 +53,6 @@ public class GhnService {
 
     public BigDecimal getShippingFee(String orderCode) {
         String shippingFeeApiUrl = apiUrl + "/soc";
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Token", accessToken);
@@ -60,9 +60,7 @@ public class GhnService {
 
         JSONObject requestBody = new JSONObject();
         requestBody.put("order_code", orderCode);
-
         HttpEntity<String> requestEntity = new HttpEntity<>(requestBody.toString(), headers);
-
         ResponseEntity<GhnShippingFeeResponse> responseEntity = restTemplate.postForEntity(
                 shippingFeeApiUrl,
                 requestEntity,
@@ -96,11 +94,11 @@ public class GhnService {
         orderRequest.setReturn_address("102 Lê Văn Thọ, Phường 11, Gò Vấp, HCM");
         orderRequest.setReturn_ward_code("");
         orderRequest.setReturn_district_id(null);
-        orderRequest.setWeight(500);
-        orderRequest.setLength(12);
-        orderRequest.setWidth(12);
-        orderRequest.setHeight(12);
-        orderRequest.setInsurance_value(10000);
+        orderRequest.setWeight(200);
+        orderRequest.setLength(1);
+        orderRequest.setWidth(9);
+        orderRequest.setHeight(10);
+        orderRequest.setInsurance_value(1000);
         orderRequest.setService_id(0);
         orderRequest.setPick_station_id(1444);
         orderRequest.setDeliver_station_id(null);

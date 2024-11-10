@@ -38,43 +38,43 @@ public class DiscountCodeService {
 
     // Kiểm tra mã giảm giá có hợp lệ không (theo nhóm khách hàng và thời gian)
     public boolean isDiscountValid(DiscountCode discountCode, User user) {
-        if (discountCode.getStatus() == DiscountStatus.INACTIVE) {
-            return false;  // Nếu mã giảm giá không hoạt động
-        }
-
-        // Kiểm tra ngày hiệu lực của mã giảm giá
         if (LocalDateTime.now().isBefore(discountCode.getStartDate()) || LocalDateTime.now().isAfter(discountCode.getEndDate())) {
-            return false;  // Mã giảm giá đã hết hạn hoặc chưa bắt đầu
-        }
-
-        // Kiểm tra nhóm khách hàng của mã giảm giá và người dùng
-        return isDiscountValidForUser(discountCode, user);
+            return false;
+        } else if(discountCode.getUserGroup() != null && "ALL".equals(discountCode.getUserGroup().getName())){
+                return true;
+        }else
+            return isDiscountValidForUser(discountCode, user);
     }
 
     // Kiểm tra xem mã giảm giá có thể áp dụng cho nhóm khách hàng của người dùng không
     private boolean isDiscountValidForUser(DiscountCode discountCode, User user) {
-        // Kiểm tra nếu mã giảm giá được gán cho một nhóm người dùng cụ thể
+//        if (discountCode.getUserGroup().getName().equals("ALL")) {
+//            return true;
+//        }
+//        // Check if the discount code is assigned to a specific user group
         if (discountCode.getUserGroup() != null) {
-            // Kiểm tra nếu người dùng thuộc nhóm người dùng yêu cầu và nếu mã giảm giá được gán cho người dùng đó
             return discountCode.getUserGroup().equals(user.getUserGroup()) &&
                     discountCode.getUsers().contains(user);
         }
-        // Nếu mã giảm giá không có nhóm người dùng cụ thể, chỉ kiểm tra xem mã giảm giá có được gán cho người dùng đó không
         return discountCode.getUsers().contains(user);
     }
 
-
-    // Tìm mã giảm giá theo mã
     public Optional<DiscountCode> findDiscountCodeByCode(String code) {
         return discountCodeRepository.findByCode(code);
     }
 
     // Áp dụng mã giảm giá vào đơn hàng
-    public BigDecimal applyDiscount(DiscountCode discountCode, BigDecimal orderAmount) {
+    public BigDecimal applyDiscount(DiscountCode discountCode, BigDecimal orderTotal) {
         if (discountCode.getType().equals(DiscountType.PERCENTAGE)) {
-            return orderAmount.subtract(orderAmount.multiply(discountCode.getAmount().divide(BigDecimal.valueOf(100))));
+            BigDecimal discountAmount;
+            BigDecimal percentage = discountCode.getAmount();  // Let's assume discountCode.getAmount() is already in percentage form (e.g., 20 for 20%)
+            discountAmount = orderTotal.multiply(percentage).divide(new BigDecimal(100));  // Apply the percentage directly to the orderTotal
+
+            discountCode.setUsageLimit(discountCode.getUsageLimit() - 1);
+            return discountAmount;
         } else if (discountCode.getType().equals(DiscountType.FIXED)) {
-            return orderAmount.subtract(discountCode.getAmount());
+            discountCode.setUsageLimit(discountCode.getUsageLimit() - 1);
+            return discountCode.getAmount();
         }
         return BigDecimal.ZERO;
     }

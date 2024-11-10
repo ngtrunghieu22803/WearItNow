@@ -123,7 +123,8 @@ public class CartService {
                             item.getSize(),
                             item.getColor(),
                             product.getName(),
-                            product.getPrice()
+                            product.getPrice(),
+                            product.getImage()
                     );
                 })
                 .collect(Collectors.toList());

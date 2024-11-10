@@ -19,4 +19,5 @@ public class CartItemResponse {
     private String color;
     private String name;
     private double price;
+    private String image;
 }
