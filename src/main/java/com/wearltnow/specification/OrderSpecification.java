@@ -25,5 +25,14 @@ public class OrderSpecification {
                 root.join("orderDetails").get("product").get("productId"), productId
         );
     }
+    public static Specification<Order> hasOrderCode(String orderCode) {
+        return (root, query, criteriaBuilder) -> {
+            if (orderCode == null || orderCode.isEmpty()) {
+                return criteriaBuilder.conjunction(); // No filtering applied if orderCode is null or empty
+            }
+            // truy cập vàoddOrrder -> lấy order_code, rồi so sánh với param truyền vào
+            return criteriaBuilder.like(root.get("order_code"), "%" + orderCode + "%");
+        };
+    }
 
 }

@@ -38,9 +38,10 @@ public class OrderController {
     @GetMapping
     public ApiResponse<PageResponse<OrderResponse>> findAllOrders
             (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
-             @RequestParam(value = "size", required = false, defaultValue = "8") int size)  {
+             @RequestParam(value = "size", required = false, defaultValue = "8") int size,
+             @RequestParam(value = "orderCode", required = false) String orderCode)  {
         return ApiResponse.<PageResponse<OrderResponse>>builder()
-                .result(orderService.getAllOrders(page,size))
+                .result(orderService.getAllOrders(page,size,orderCode))
                 .build();
     }
 
