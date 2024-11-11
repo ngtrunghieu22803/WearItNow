@@ -20,5 +20,4 @@ public class ProductSlugCategoryResponse {
     private CategoryResponse category;
 
     List<ProductInventoryResponse> inventories;
-    // private List<String> images;
 }

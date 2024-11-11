@@ -34,6 +34,7 @@ public class Order extends AbstractModel implements Serializable {
     User user;
 
     String status;
+    String expected_delivery_time;
 
     @OneToOne(cascade = CascadeType.PERSIST)
     @JoinColumn(name = "payment_id")

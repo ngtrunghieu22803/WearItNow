@@ -1,5 +1,6 @@
 package com.wearltnow.service;
 
+import com.wearltnow.dto.response.CartItemResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.*;
@@ -103,6 +104,32 @@ public class CartService {
         cartRepository.save(cart);
     }
 
+    public List<CartItemResponse> getCartItemsResonse(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOTFOUND));
+
+        return cart.getItems().stream()
+                .map(item -> {
+                    Product product = productRepository.findById(item.getProductId())
+                            .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+
+                    return new CartItemResponse(
+                            item.getCartItemId(),
+                            item.getProductId(),
+                            item.getQuantity(),
+                            item.getSize(),
+                            item.getColor(),
+                            product.getName(),
+                            product.getPrice(),
+                            product.getImage()
+                    );
+                })
+                .collect(Collectors.toList());
+    }
+
     public List<CartItem> getCartItems(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
@@ -120,6 +147,5 @@ public class CartService {
                         item.getColor()))
                 .collect(Collectors.toList());
     }
-
 
 }

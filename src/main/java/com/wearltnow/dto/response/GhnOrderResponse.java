@@ -46,11 +46,11 @@ public class GhnOrderResponse {
         @JsonProperty("status")
         private String status;
 
-        @JsonProperty("tracking_code")
-        private String trackingCode;
-
         @JsonProperty("order_code") // Thêm ánh xạ cho order_code
         private String orderCode;
+
+        @JsonProperty("expected_delivery_time")
+        private String expected_delivery_time;
 
         // Getter và setter cho các trường
         public String getOrderId() {
@@ -69,13 +69,11 @@ public class GhnOrderResponse {
             this.status = status;
         }
 
-        public String getTrackingCode() {
-            return trackingCode;
+
+        public String getExpected_delivery_time() {
+            return expected_delivery_time;
         }
 
-        public void setTrackingCode(String trackingCode) {
-            this.trackingCode = trackingCode;
-        }
 
         public String getOrderCode() { // Getter cho orderCode
             return orderCode;

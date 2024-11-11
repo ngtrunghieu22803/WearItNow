@@ -12,13 +12,16 @@ import com.wearltnow.model.enums.DiscountStatus;
 import com.wearltnow.model.enums.DiscountType;
 import com.wearltnow.repository.DiscountCodeRepository;
 import com.wearltnow.repository.UserGroupRepository;
+import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,51 +33,59 @@ public class DiscountCodeService {
     private UserGroupRepository userGroupRepository;
     @Autowired
     private DiscountCodeMapper discountCodeMapper;
+    @Autowired
+    private UserRepository userRepository;
 
     // Kiểm tra mã giảm giá có hợp lệ không (theo nhóm khách hàng và thời gian)
     public boolean isDiscountValid(DiscountCode discountCode, User user) {
-        if (discountCode.getStatus() == DiscountStatus.INACTIVE) {
-            return false;  // Nếu mã giảm giá không hoạt động
-        }
-
-        // Kiểm tra ngày hiệu lực của mã giảm giá
         if (LocalDateTime.now().isBefore(discountCode.getStartDate()) || LocalDateTime.now().isAfter(discountCode.getEndDate())) {
-            return false;  // Mã giảm giá đã hết hạn hoặc chưa bắt đầu
-        }
-
-        // Kiểm tra nhóm khách hàng của mã giảm giá và người dùng
-        return isDiscountValidForUser(discountCode, user);
+            return false;
+        } else if(discountCode.getUserGroup() != null && "ALL".equals(discountCode.getUserGroup().getName())){
+                return true;
+        }else
+            return isDiscountValidForUser(discountCode, user);
     }
 
     // Kiểm tra xem mã giảm giá có thể áp dụng cho nhóm khách hàng của người dùng không
     private boolean isDiscountValidForUser(DiscountCode discountCode, User user) {
+//        if (discountCode.getUserGroup().getName().equals("ALL")) {
+//            return true;
+//        }
+//        // Check if the discount code is assigned to a specific user group
         if (discountCode.getUserGroup() != null) {
-            return discountCode.getUserGroup().equals(user.getUserGroup());
+            return discountCode.getUserGroup().equals(user.getUserGroup()) &&
+                    discountCode.getUsers().contains(user);
         }
-        return true; // Nếu không có nhóm khách hàng áp dụng, coi như mã giảm giá có thể áp dụng cho tất cả người dùng
+        return discountCode.getUsers().contains(user);
     }
 
-    // Tìm mã giảm giá theo mã
     public Optional<DiscountCode> findDiscountCodeByCode(String code) {
         return discountCodeRepository.findByCode(code);
     }
 
     // Áp dụng mã giảm giá vào đơn hàng
-    public BigDecimal applyDiscount(DiscountCode discountCode, BigDecimal orderAmount) {
+    public BigDecimal applyDiscount(DiscountCode discountCode, BigDecimal orderTotal) {
         if (discountCode.getType().equals(DiscountType.PERCENTAGE)) {
-            return orderAmount.subtract(orderAmount.multiply(discountCode.getAmount().divide(BigDecimal.valueOf(100))));
+            BigDecimal discountAmount;
+            BigDecimal percentage = discountCode.getAmount();  // Let's assume discountCode.getAmount() is already in percentage form (e.g., 20 for 20%)
+            discountAmount = orderTotal.multiply(percentage).divide(new BigDecimal(100));  // Apply the percentage directly to the orderTotal
+
+            discountCode.setUsageLimit(discountCode.getUsageLimit() - 1);
+            return discountAmount;
         } else if (discountCode.getType().equals(DiscountType.FIXED)) {
-            return orderAmount.subtract(discountCode.getAmount());
+            discountCode.setUsageLimit(discountCode.getUsageLimit() - 1);
+            return discountCode.getAmount();
         }
         return BigDecimal.ZERO;
     }
 
-    public List<DiscountCode> findDiscountCodesForUser(User user) {
-        // Tìm tất cả các mã giảm giá mà nhóm người dùng có thể áp dụng
+    public List<DiscountCodeResponse> findDiscountCodesForUser(User user) {
         return discountCodeRepository.findAll().stream()
                 .filter(discountCode -> isDiscountValidForUser(discountCode, user))
+                .map(discountCode -> DiscountCodeMapper.INSTANCE.toDTO(discountCode))
                 .collect(Collectors.toList());
     }
+
 
     public DiscountCodeResponse createDiscountCode(DiscountCodeRequest discountCodeRequest) {
 
@@ -101,5 +112,18 @@ public class DiscountCodeService {
 
         // Trả về DTO
         return discountCodeMapper.toDTO(savedDiscountCode);
+    }
+
+    public void addUsersToDiscountCode(Long discountCodeId, List<Long> userIds) {
+        DiscountCode discountCode = discountCodeRepository.findById(discountCodeId)
+                .orElseThrow(() -> new RuntimeException("Discount code not found"));
+
+        Set<User> users = new HashSet<>(userRepository.findAllById(userIds));
+        if (users.size() != userIds.size()) {
+            throw new AppException(ErrorCode.SOME_USER_NOT_FOUND);
+        }
+
+        discountCode.getUsers().addAll(users);
+        discountCodeRepository.save(discountCode);
     }
 }

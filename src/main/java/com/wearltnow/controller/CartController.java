@@ -1,6 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.response.CartItemResponse;
 import com.wearltnow.model.CartItem;
 import com.wearltnow.service.CartService;
 import com.wearltnow.util.MessageUtils;
@@ -28,9 +29,9 @@ public class CartController {
     }
 
     @GetMapping("/get")
-    public ApiResponse<List<CartItem>> getCart(@RequestParam Long userId) {
-        List<CartItem> cartItems = cartService.getCartItems(userId);
-        return ApiResponse.<List<CartItem>>builder()
+    public ApiResponse<List<CartItemResponse>> getCart(@RequestParam Long userId) {
+        List<CartItemResponse> cartItems = cartService.getCartItemsResonse(userId);
+        return ApiResponse.<List<CartItemResponse>>builder()
                 .result(cartItems)
                 .build();
     }
