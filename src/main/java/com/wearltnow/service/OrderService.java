@@ -13,6 +13,7 @@ import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.OrderMapper;
 import com.wearltnow.model.*;
 import com.wearltnow.repository.*;
+import com.wearltnow.specification.OrderSpecification;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -176,11 +178,13 @@ public class OrderService {
     }
 
 
-    public PageResponse<OrderResponse> getAllOrders(int page, int size) {
+    public PageResponse<OrderResponse> getAllOrders(int page, int size, String orderCode) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
+        // query filter order_code
+        Specification<Order> specification = Specification.where(OrderSpecification.hasOrderCode(orderCode));
 
-        var pageData = orderRepository.findAll(pageable);
+        var pageData = orderRepository.findAll(specification,pageable);
         return PageResponse.<OrderResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
