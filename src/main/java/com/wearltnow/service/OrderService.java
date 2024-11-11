@@ -288,7 +288,7 @@ public class OrderService {
             orderDetail.setQuantity(cartItem.getQuantity());
             orderDetail.setColor(cartItem.getColor());
             orderDetail.setSize(cartItem.getSize());
-            orderDetail.setOrder(order); // Gán đơn hàng cho OrderDetail
+            orderDetail.setOrder(order);
 
             // Thêm vào danh sách orderDetails
             orderDetails.add(orderDetail);
@@ -359,7 +359,7 @@ public class OrderService {
         orderResponse.setTotalOrder(order.getOrderTotal());
         orderResponse.setShippingFee(order.getShippingFee());
         orderResponse.setExpected_delivery_time(order.getExpected_delivery_time());
-        orderResponse.setDiscount_amount(order.getDiscountAmount());
+        orderResponse.setDiscountAmount(order.getDiscountAmount());
         return orderResponse;
     }
 
