@@ -7,6 +7,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/statistics")
@@ -59,6 +60,26 @@ public class StatisticsController {
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate
     ) {
         StatisticsResponse response = statisticsService.getCustomerStatistics(fromDate, toDate);
+        return ApiResponse.<StatisticsResponse>builder()
+                .result(response)
+                .build();
+    }
+
+    @GetMapping("/new-customers")
+    public ApiResponse<StatisticsResponse> getNewCustomersStatistics(
+            @RequestParam(value = "fromDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
+            @RequestParam(value = "toDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate) {
+
+
+        if (fromDate == null) {
+            fromDate = LocalDate.now();
+        }
+
+        // Nếu toDate là null thì sẽ lấy ngày hiện tại lúc 23:59:59
+        if (toDate == null) {
+            toDate = LocalDate.now();
+        }
+        StatisticsResponse response = statisticsService.countNewCustomers(fromDate, toDate);
         return ApiResponse.<StatisticsResponse>builder()
                 .result(response)
                 .build();

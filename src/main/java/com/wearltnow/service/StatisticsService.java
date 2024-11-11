@@ -63,15 +63,14 @@ public class StatisticsService {
 
     // Thống kê tổng số khách hàng
     public StatisticsResponse getCustomerStatistics(LocalDate fromDate, LocalDate toDate) {
-        Specification<Order> spec = Specification.where(null);
-
-        if (fromDate != null && toDate != null) {
-            spec = spec.and(OrderSpecification.createdBetween(fromDate, toDate));
-        }
-
-        Long totalCustomers = statisticsRepository.countDistinctByUser(spec);
-
+        Long totalCustomers = statisticsRepository.countDistinctUserId(fromDate, toDate);
         return new StatisticsResponse("Tổng khách hàng", totalCustomers);
     }
+
+    public StatisticsResponse countNewCustomers(LocalDate fromDate, LocalDate toDate) {
+        Long newCustomers = statisticsRepository.countNewCustomers(fromDate, toDate);
+        return new StatisticsResponse("Khách hàng mới", newCustomers);
+    }
+
 
 }
