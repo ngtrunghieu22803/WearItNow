@@ -15,7 +15,7 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpecificationExecutor<Product> {
     @Query("SELECT p FROM Product p JOIN p.category c LEFT JOIN c.parentCategory parent "
-            + "WHERE c.slug LIKE %:slug% OR parent.slug LIKE %:slug%")
+            + "WHERE (c.slug LIKE %:slug% OR parent.slug LIKE %:slug%) AND p.deleted = false")
     List<Product> findByCategorySlug(@Param("slug") String slug);
 
     Page<Product> findAllByDeletedFalse(Pageable pageable);
