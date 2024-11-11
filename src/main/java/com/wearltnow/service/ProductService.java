@@ -65,7 +65,7 @@ public class ProductService {
         }
 
         // Continue with fetching from the database if cache is empty
-        Sort sort = Sort.by(Sort.Direction.ASC, "productId");
+        Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
 
