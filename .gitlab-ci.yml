@@ -9,13 +9,11 @@ build:
     GIT_STRATEGY: clone  # Clone repo mới từ đầu
     GIT_DEPTH: 0         # Clone toàn bộ lịch sử
   script:
-    - whoami
     - mvn clean install -DskipTests=true
   tags:
     - ci/cd
   only:
-    - merge_requests
-    - main
+    - tags
   before_script:
   - git submodule update --init --recursive
 
@@ -31,17 +29,15 @@ deploy:
   tags:
     - ci/cd
   only:
-    - merge_requests
-    - main
+    - tags
 
 showlog:
   stage: showlog
   variables:
-    GIT_STRATEGY: fetch  # Fetch các thay đổi từ main
+    GIT_STRATEGY: none  # Fetch các thay đổi từ main
   script:
     - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; tail -n 10000 nohup.out"
   tags:
     - ci/cd
   only:
-    - merge_requests
-    - main
+    - tags
