@@ -124,4 +124,6 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         return userMapper.toUserResponse(userRepository.save(user));
     }
+
+
 }
