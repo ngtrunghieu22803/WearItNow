@@ -20,6 +20,7 @@ public interface CategoryMapper {
 
     @Mapping(source = "parentCategory.categoryId", target = "parentId")
     @Mapping(target = "subCategories", expression = "java(mapSubCategories(category.getSubCategories()))")
+    @Mapping(target = "supplierId", source = "supplier.supplierId")
     CategoryResponse toCategoryResponse(Category category);
 
     @Mapping(source = "parentCategory.categoryId", target = "parentId")
