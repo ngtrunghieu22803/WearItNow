@@ -69,17 +69,28 @@ public class StatisticsController {
     public ApiResponse<StatisticsResponse> getNewCustomersStatistics(
             @RequestParam(value = "fromDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
             @RequestParam(value = "toDate", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate) {
-
-
         if (fromDate == null) {
             fromDate = LocalDate.now();
         }
-
-        // Nếu toDate là null thì sẽ lấy ngày hiện tại lúc 23:59:59
         if (toDate == null) {
             toDate = LocalDate.now();
         }
         StatisticsResponse response = statisticsService.countNewCustomers(fromDate, toDate);
+        return ApiResponse.<StatisticsResponse>builder()
+                .result(response)
+                .build();
+    }
+
+    // StatisticsController.java
+    @GetMapping("/product-quantity")
+    public ApiResponse<StatisticsResponse> getProductQuantityStatistics(
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false)
+            @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate fromDate,
+            @RequestParam(required = false)
+            @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate toDate) {
+
+        StatisticsResponse response = statisticsService.countTotalQuantityByProductId(productId, fromDate, toDate);
         return ApiResponse.<StatisticsResponse>builder()
                 .result(response)
                 .build();

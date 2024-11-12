@@ -72,5 +72,35 @@ public class StatisticsService {
         return new StatisticsResponse("Khách hàng mới", newCustomers);
     }
 
+    // StatisticsService.java
+    public StatisticsResponse countTotalQuantityByProductId(Long productId, LocalDate fromDate, LocalDate toDate) {
+        Specification<Order> spec = Specification.where(null);
 
+        // Nếu không truyền ngày thì mặc định là từ ngày đầu tiên đến ngày cuối cùng có trong dữ liệu
+        if (fromDate == null) {
+            fromDate = statisticsRepository.findEarliestOrderDate().orElse(LocalDate.now());
+        }
+        if (toDate == null) {
+            toDate = statisticsRepository.findLatestOrderDate().orElse(LocalDate.now());
+        }
+
+        // Áp dụng bộ lọc thời gian
+        spec = spec.and(OrderSpecification.createdBetween(fromDate, toDate));
+
+        // Áp dụng bộ lọc theo productId
+        if (productId != null) {
+            spec = spec.and(OrderSpecification.hasProductId(productId));
+        }
+
+        List<Order> orders = statisticsRepository.findAll(spec);
+
+        // Tính tổng số lượng sản phẩm theo productId
+        Long totalQuantity = orders.stream()
+                .flatMap(order -> order.getOrderDetails().stream())  // Lấy orderDetails từ từng order
+                .filter(detail -> detail.getProduct().getProductId().equals(productId))  // Lọc productId
+                .mapToLong(detail -> detail.getQuantity())  // Lấy số lượng từ detail
+                .sum();
+
+        return new StatisticsResponse("Tổng số lượng sản phẩm", totalQuantity);
+    }
 }

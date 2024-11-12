@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 @Repository
 public interface StatisticsRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
@@ -21,5 +22,11 @@ public interface StatisticsRepository extends JpaRepository<Order, Long>, JpaSpe
             "AND (:toDate IS NULL OR FUNCTION('DATE', u.createdAt) <= :toDate) " +
             "AND r.name = 'CUSTOMER'")
     Long countNewCustomers(@Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+    @Query("SELECT MIN(o.createdAt) FROM Order o")
+    Optional<LocalDate> findEarliestOrderDate();
+
+    @Query("SELECT MAX(o.createdAt) FROM Order o")
+    Optional<LocalDate> findLatestOrderDate();
 }
 
