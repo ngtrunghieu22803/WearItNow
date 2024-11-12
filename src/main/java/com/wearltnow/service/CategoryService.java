@@ -7,7 +7,9 @@ import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
 import com.wearltnow.model.Category;
+import com.wearltnow.model.Supplier;
 import com.wearltnow.repository.CategoryRepository;
+import com.wearltnow.repository.SupplierRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -27,6 +29,7 @@ public class CategoryService {
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
     CloudinaryService cloudinaryService;
+    private final SupplierRepository supplierRepository;
 
     public PageResponse<CategoryResponse> getAllCategories(int page, int size) {
         Sort sort = Sort.by(Sort.Direction.ASC, "categoryId");
@@ -55,6 +58,9 @@ public class CategoryService {
                     .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
             category.setParentCategory(parentCategory);
         }
+        Supplier supplier = supplierRepository.findById(request.getSupplierId())
+                        .orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
+        category.setSupplier(supplier);
 
         String imageUrl = cloudinaryService.uploadImage(request.getImage());
         category.setImage(imageUrl);
@@ -76,11 +82,12 @@ public class CategoryService {
         } else {
             category.setParentCategory(null);
         }
-
+        Supplier supplier = supplierRepository.findById(request.getSupplierId())
+                .orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
+        category.setSupplier(supplier);
         String imageUrl = cloudinaryService.uploadImage(request.getImage());
         category.setImage(imageUrl);
 
-        // Lưu danh mục đã cập nhật
         category = categoryRepository.save(category);
         return categoryMapper.toCategoryResponse(category);
     }

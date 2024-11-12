@@ -18,4 +18,5 @@ public class CategoryCreationRequest {
      Boolean status;
      String slug;
      Long parentId;
+     Long supplierId;
 }

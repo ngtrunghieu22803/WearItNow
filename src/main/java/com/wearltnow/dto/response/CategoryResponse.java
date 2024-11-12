@@ -19,4 +19,5 @@ public class CategoryResponse {
     private String slug;
     private Long parentId;
     private List<SubCategoryResponse> subCategories;
+    private Long supplierId;
 }
