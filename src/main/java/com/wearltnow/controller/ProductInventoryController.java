@@ -7,13 +7,23 @@ import com.wearltnow.dto.response.ProductInventoryResponse;
 import com.wearltnow.service.ProductInventoryService;
 import com.wearltnow.util.MessageUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/inventories")
 @RequiredArgsConstructor
+@Slf4j
 public class ProductInventoryController {
     private final ProductInventoryService productInventoryService;
     private final MessageUtils messageUtils;
@@ -63,5 +73,49 @@ public class ProductInventoryController {
         return ApiResponse.<ProductInventoryResponse>builder()
                 .result(response)
                 .build();
+    }
+
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportInventoriesToExcel() {
+        List<ProductInventoryResponse> inventoryList = productInventoryService.getAllInventories();
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Inventories");
+
+            // Tạo header
+            Row headerRow = sheet.createRow(0);
+            headerRow.createCell(0).setCellValue("ID");
+            headerRow.createCell(1).setCellValue("InventoryId");
+            headerRow.createCell(2).setCellValue("Product ID");
+            headerRow.createCell(3).setCellValue("Quantity");
+            headerRow.createCell(4).setCellValue("Size");
+            headerRow.createCell(5).setCellValue("Color");
+
+            // Điền dữ liệu
+            int rowIdx = 1;
+            for (ProductInventoryResponse inventory : inventoryList) {
+                Row row = sheet.createRow(rowIdx++);
+                row.createCell(0).setCellValue(rowIdx - 1);  // ID (row number)
+                row.createCell(1).setCellValue(inventory.getProductInventoryId());
+                row.createCell(2).setCellValue(inventory.getProductId());
+                row.createCell(3).setCellValue(inventory.getQuantity());
+                row.createCell(4).setCellValue(inventory.getSize());
+                row.createCell(5).setCellValue(inventory.getColor());
+            }
+
+            // Ghi dữ liệu vào mảng byte
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            workbook.write(outputStream);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentDispositionFormData("attachment", "Báo cáo tổn kho.xlsx");
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(outputStream.toByteArray());
+        } catch (IOException e) {
+            throw new RuntimeException("Error while exporting inventories to Excel", e);
+        }
     }
 }

@@ -96,4 +96,12 @@ public class ProductInventoryService {
         return productInventoryMapper.toProductInventoryResponse(productInventory);
     }
 
+    public List<ProductInventoryResponse> getAllInventories() {
+        List<ProductInventory> productInventoryList = productInventoryRepository.findAll();
+        return productInventoryList.stream()
+                .map(productInventoryMapper::toProductInventoryResponse)
+                .toList();
+    }
+
+
 }

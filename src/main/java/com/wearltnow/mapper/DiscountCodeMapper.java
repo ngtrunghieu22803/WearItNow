@@ -9,7 +9,6 @@ import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring")
 public interface DiscountCodeMapper {
-
     DiscountCodeMapper INSTANCE = Mappers.getMapper(DiscountCodeMapper.class);
 
     // Ánh xạ từ DiscountCodeRequest sang DiscountCode (Entity)

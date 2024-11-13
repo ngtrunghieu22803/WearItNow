@@ -125,5 +125,10 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
+    public User findAdmin() {
+        // Tìm admin trong cơ sở dữ liệu, giả sử bạn có trường "role" trong bảng "users"
+        return userRepository.findByRoles_Name(PredefinedRole.DIRECTOR_ROLE)
+                .orElseThrow(() -> new AppException(ErrorCode.DIRECTOR_NOTFOUND));
+    }
 
 }

@@ -172,8 +172,6 @@ public class AuthenticationService {
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         user.setPassword(passwordEncoder.encode(otpForgotPasswordRequest.getNewPassword()));
-        UserGroup userGroup = userGroupRepository.findByName(com.wearltnow.constant.UserGroup.GUEST).get();
-        user.setUserGroup(userGroup);
         userRepository.save(user);
 
         otpStorage.deleteOtp(otpForgotPasswordRequest.getEmail());

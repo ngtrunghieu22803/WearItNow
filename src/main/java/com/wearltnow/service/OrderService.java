@@ -46,8 +46,10 @@ public class OrderService {
     UserAddressGroupRepository userAddressGroupRepository;
     CartService cartService;
     ProductInventoryRepository productInventoryRepository;
-    private final DiscountCodeService discountCodeService;
-    private final DiscountCodeRepository discountCodeRepository;
+    DiscountCodeService discountCodeService;
+    DiscountCodeRepository discountCodeRepository;
+    private final NotificationService notificationService;
+    private final UserService userService;
 
 
     @Transactional
@@ -118,6 +120,9 @@ public class OrderService {
         if(checkoutRequest.getUserId() != null)
          cartService.removeCart(checkoutRequest.getUserId());
         // Chuyển đổi và trả về OrderResponse
+        User admin = userService.findAdmin();
+        notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận.");
+
         return createOrderResponse(order);
     }
 
@@ -215,8 +220,7 @@ public class OrderService {
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         product, cartItem.getColor(), cartItem.getSize())
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
-
-        if (productInventory.getQuantity() < cartItem.getQuantity()) {
+            if (productInventory.getQuantity() < cartItem.getQuantity()) {
             throw new AppException(ErrorCode.INSUFFICIENT_INVENTORY);
         }
 
