@@ -28,6 +28,15 @@ public class ProductInventoryController {
     private final ProductInventoryService productInventoryService;
     private final MessageUtils messageUtils;
 
+
+    @GetMapping
+    public ApiResponse<List<ProductInventoryResponse>> getAllInventories() {
+        List<ProductInventoryResponse> responses = productInventoryService.getAllInventories();
+        return ApiResponse.<List<ProductInventoryResponse>>builder()
+                .result(responses)
+                .build();
+    }
+
     // Thêm tồn kho mới cho sản phẩm
     @PostMapping
     public ApiResponse<ProductInventoryResponse> addInventory(@RequestBody ProductInventoryCreationRequest request) {
@@ -74,6 +83,8 @@ public class ProductInventoryController {
                 .result(response)
                 .build();
     }
+
+
 
 
     @GetMapping("/export")
