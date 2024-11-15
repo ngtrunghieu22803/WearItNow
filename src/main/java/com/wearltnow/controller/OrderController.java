@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
@@ -34,16 +36,20 @@ public class OrderController {
                     .message(messageUtils.getAttributeMessage("checkout.success"))
                     .build();
         }
-
     @GetMapping
-    public ApiResponse<PageResponse<OrderResponse>> findAllOrders
-            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
-             @RequestParam(value = "size", required = false, defaultValue = "8") int size,
-             @RequestParam(value = "orderCode", required = false) String orderCode)  {
+    public ApiResponse<PageResponse<OrderResponse>> findAllOrders(
+            @RequestParam(value = "page", required = false, defaultValue = "1") int page,
+            @RequestParam(value = "size", required = false, defaultValue = "8") int size,
+            @RequestParam(value = "orderCode", required = false) String orderCode,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "minTotalAmount", required = false) BigDecimal minTotalAmount,
+            @RequestParam(value = "maxTotalAmount", required = false) BigDecimal maxTotalAmount) {
+
         return ApiResponse.<PageResponse<OrderResponse>>builder()
-                .result(orderService.getAllOrders(page,size,orderCode))
+                .result(orderService.getAllOrders(page, size, orderCode, status, minTotalAmount, maxTotalAmount))
                 .build();
     }
+
 
     @GetMapping("{userId}")
     public ApiResponse<PageResponse<OrderResponse>> findOrdersByUserId
@@ -76,4 +82,5 @@ public class OrderController {
                 .message(messageUtils.getAttributeMessage("update.success"))
                 .build();
     }
+
 }
