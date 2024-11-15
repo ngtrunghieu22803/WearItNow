@@ -52,6 +52,7 @@ public enum ErrorCode {
     SUPPLIER_NOT_FOUND(1033, "Supplier not found!!", HttpStatus.NOT_FOUND),
     DISCOUNT_CODE_NOT_VALID_FOR_THIS_USER(1034, "The discount code is not valid for this user!!", HttpStatus.BAD_REQUEST),
     DIRECTOR_NOTFOUND(1035, "Director Not Found", HttpStatus.NOT_FOUND),
+    ORDER_ACCESS_DENIED(1036, "You have no permission to edit this order", HttpStatus.FORBIDDEN),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;

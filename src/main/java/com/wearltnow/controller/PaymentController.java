@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 @RestController
@@ -65,5 +66,25 @@ public class PaymentController {
         return ApiResponse.<List<PaymentTypes>>builder()
                 .result(paymentService.getPaymentTypes())
                 .build();
+    }
+
+    @PutMapping("/status/{paymentId}")
+    public ApiResponse<String> updatePaymentStatus(@PathVariable Long paymentId,@RequestParam String paymentStatus) {
+        try {
+            // Validate payment status (ví dụ: chỉ cho phép một số trạng thái nhất định)
+            if (!paymentService.isValidPaymentStatus(paymentStatus)) {
+                return ApiResponse.<String>builder()
+                        .message("Invalid Payment Status")
+                        .build();
+            }
+            paymentService.updatePaymentStatus(paymentId, paymentStatus);
+            return ApiResponse.<String>builder()
+                    .message("Successfully updated Payment Status")
+                    .build();
+        } catch (Exception e) {
+            return ApiResponse.<String>builder()
+                    .message(e.getMessage())
+                    .build();
+        }
     }
 }

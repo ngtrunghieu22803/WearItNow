@@ -69,8 +69,30 @@ public class OrderController {
             @PathVariable Long orderId,
             @RequestParam String newStatus) {
         // Gọi service để cập nhật trạng thái đơn hàng
+        if(!orderService.isValidOrderStatus(newStatus)){
+            return ApiResponse.<OrderResponse>builder()
+                    .message("Payment Status Not Valid")
+                    .build();
+        }
         OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);
         // Trả về phản hồi thành công với dữ liệu đơn hàng đã cập nhật
+        return ApiResponse.<OrderResponse>builder()
+                .result(updatedOrder)
+                .message(messageUtils.getAttributeMessage("update.success"))
+                .build();
+    }
+
+    @PutMapping("/{orderId}/client/status")
+    public ApiResponse<OrderResponse> clientUpdateOrderStatus(
+            @PathVariable Long orderId,
+            @RequestParam String newStatus,
+            @RequestParam Long userId) {
+        if(!orderService.isValidOrderStatus(newStatus)){
+            return ApiResponse.<OrderResponse>builder()
+                    .message("Payment Status Not Valid")
+                    .build();
+        }
+        OrderResponse updatedOrder = orderService.clientUpdateOrderStatus(orderId, newStatus, userId);
         return ApiResponse.<OrderResponse>builder()
                 .result(updatedOrder)
                 .message(messageUtils.getAttributeMessage("update.success"))
