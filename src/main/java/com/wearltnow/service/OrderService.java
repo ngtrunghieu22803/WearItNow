@@ -27,6 +27,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -162,24 +163,52 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
+
+
         // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
         if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
         }
-
-        // Cập nhật trạng thái mới cho đơn hàng
         order.setStatus(newStatus);
 
-        // Nếu trạng thái mới là CANCELED, khôi phục lại số lượng hàng trong kho
         if (newStatus.equals(OrderStatus.CANCELED)) {
             order.getOrderDetails().forEach(this::restoreInventory);
         }
-
-        // Lưu thay đổi
         Order updatedOrder = orderRepository.save(order);
 
         // Trả về phản hồi đơn hàng đã cập nhật
         return orderMapper.toOrderResponseDTO(updatedOrder);
+    }
+
+    public OrderResponse clientUpdateOrderStatus(Long orderId, String newStatus, Long clientId) {
+        // Lấy đơn hàng từ cơ sở dữ liệu
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+
+        if (order.getUser() == null || order.getUser().getUserId() == null) {
+            throw new AppException(ErrorCode.ORDER_ACCESS_DENIED);
+        }
+        else {
+            if (!(order.getUser().getUserId().equals(clientId))) {
+                throw new AppException(ErrorCode.ORDER_ACCESS_DENIED);
+            }
+            if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
+                throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+            }
+            order.setStatus(newStatus);
+
+            if (newStatus.equals(OrderStatus.CANCELED)) {
+                order.getOrderDetails().forEach(this::restoreInventory);
+            }
+            Order updatedOrder = orderRepository.save(order);
+            return orderMapper.toOrderResponseDTO(updatedOrder);
+        }
+    }
+
+    public boolean isValidOrderStatus(String orderStatus) {
+        List<String> validStatuses = Arrays.asList(OrderStatus.CONFIRMED,OrderStatus.DELIVERED,
+                OrderStatus.SHIPPED,OrderStatus.CANCELED);
+        return validStatuses.contains(orderStatus.toUpperCase());
     }
 
 

@@ -22,20 +22,20 @@ import java.math.BigDecimal;
 public class OrderController {
 
     OrderService orderService;
-   MessageUtils messageUtils;
+    MessageUtils messageUtils;
 
-        @PostMapping
-        public ApiResponse<OrderResponse> checkout(@RequestBody CheckoutDto checkoutDto) {
-            CheckoutRequest checkoutRequest = checkoutDto.getCheckoutRequest();
-            AddressRequest addressRequest = checkoutDto.getAddressRequest();
+    @PostMapping
+    public ApiResponse<OrderResponse> checkout(@RequestBody CheckoutDto checkoutDto) {
+        CheckoutRequest checkoutRequest = checkoutDto.getCheckoutRequest();
+        AddressRequest addressRequest = checkoutDto.getAddressRequest();
 
-            OrderResponse orderResponse = orderService.createOrder(checkoutRequest,
-                    addressRequest);
-            return ApiResponse.<OrderResponse>builder()
-                    .result(orderResponse)
-                    .message(messageUtils.getAttributeMessage("checkout.success"))
-                    .build();
-        }
+        OrderResponse orderResponse = orderService.createOrder(checkoutRequest,
+                addressRequest);
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderResponse)
+                .message(messageUtils.getAttributeMessage("checkout.success"))
+                .build();
+    }
     @GetMapping
     public ApiResponse<PageResponse<OrderResponse>> findAllOrders(
             @RequestParam(value = "page", required = false, defaultValue = "1") int page,
@@ -70,13 +70,37 @@ public class OrderController {
                 .build();
     }
 
+
+
     @PutMapping("/{orderId}/status")
     public ApiResponse<OrderResponse> updateOrderStatus(
             @PathVariable Long orderId,
             @RequestParam String newStatus) {
         // Gọi service để cập nhật trạng thái đơn hàng
+        if(!orderService.isValidOrderStatus(newStatus)){
+            return ApiResponse.<OrderResponse>builder()
+                    .message("Payment Status Not Valid")
+                    .build();
+        }
         OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);
         // Trả về phản hồi thành công với dữ liệu đơn hàng đã cập nhật
+        return ApiResponse.<OrderResponse>builder()
+                .result(updatedOrder)
+                .message(messageUtils.getAttributeMessage("update.success"))
+                .build();
+    }
+
+    @PutMapping("/{orderId}/client/status")
+    public ApiResponse<OrderResponse> clientUpdateOrderStatus(
+            @PathVariable Long orderId,
+            @RequestParam String newStatus,
+            @RequestParam Long userId) {
+        if(!orderService.isValidOrderStatus(newStatus)){
+            return ApiResponse.<OrderResponse>builder()
+                    .message("Payment Status Not Valid")
+                    .build();
+        }
+        OrderResponse updatedOrder = orderService.clientUpdateOrderStatus(orderId, newStatus, userId);
         return ApiResponse.<OrderResponse>builder()
                 .result(updatedOrder)
                 .message(messageUtils.getAttributeMessage("update.success"))
