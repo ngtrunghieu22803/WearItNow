@@ -178,13 +178,18 @@ public class OrderService {
     }
 
 
-    public PageResponse<OrderResponse> getAllOrders(int page, int size, String orderCode) {
+    public PageResponse<OrderResponse> getAllOrders(int page, int size, String orderCode, String status, BigDecimal minTotalAmount, BigDecimal maxTotalAmount) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-        // query filter order_code
-        Specification<Order> specification = Specification.where(OrderSpecification.hasOrderCode(orderCode));
 
-        var pageData = orderRepository.findAll(specification,pageable);
+        // Tạo Specification với các bộ lọc
+        Specification<Order> specification = Specification.where(OrderSpecification.hasOrderCode(orderCode))
+                .and(OrderSpecification.hasStatus(status))
+                .and(OrderSpecification.hasTotalAmountGreaterThanOrEqual(minTotalAmount))
+                .and(OrderSpecification.hasTotalAmountLessThanOrEqual(maxTotalAmount));
+
+        var pageData = orderRepository.findAll(specification, pageable);
+
         return PageResponse.<OrderResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
@@ -193,6 +198,9 @@ public class OrderService {
                 .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
                 .build();
     }
+
+
+
 
     public PageResponse<OrderResponse> findOrdersByUserId(Long userId, int page, int size) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
@@ -250,7 +258,6 @@ public class OrderService {
             userAddressGroup.setIsActive(true); // Cần đặt thuộc tính này nhưng không lưu vào CSDL
             return userAddressGroup; // Trả về địa chỉ mà không lưu vào CSDL
         }
-
         throw new AppException(ErrorCode.USER_ADDRESS_NOTFOUND);
     }
 
