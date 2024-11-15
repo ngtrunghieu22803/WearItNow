@@ -12,4 +12,5 @@ public class OrderDetailResponse {
     private Integer quantity;
     private String color;
     private String size;
+    private String image;
 }
