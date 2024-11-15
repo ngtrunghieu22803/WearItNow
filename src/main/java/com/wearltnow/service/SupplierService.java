@@ -64,7 +64,7 @@ public class SupplierService {
     }
 
     public void deleteSupplier(Long id){
+        supplierRepository.findBySupplierIdAndDeletedFalse(id).orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
         supplierRepository.deleteById(id);
     }
-
 }
