@@ -63,4 +63,8 @@ public class SupplierService {
         return supplierMapper.toSupplierResponse(supplierRepository.save(supplier));
     }
 
+    public void deleteSupplier(Long id){
+        supplierRepository.deleteById(id);
+    }
+
 }
