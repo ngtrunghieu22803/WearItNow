@@ -1,5 +1,6 @@
 package com.wearltnow.dto.request;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -9,6 +10,8 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class OtpRequest {
+    @NotNull(message = "email.notnull")
     private String email;
+    @NotNull(message = "otp.notnull")
     private String otp;
 }

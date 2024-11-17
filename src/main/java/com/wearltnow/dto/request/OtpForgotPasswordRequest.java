@@ -11,7 +11,9 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class OtpForgotPasswordRequest {
+    @NotNull(message = "email.notnull")
     String email;
+    @NotNull(message = "otp.notnull")
     String otp;
     @NotNull(message = "password.notnull")
     @Size(min = 8, message = "password.invalid")

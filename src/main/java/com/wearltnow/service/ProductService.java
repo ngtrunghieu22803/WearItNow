@@ -1,5 +1,6 @@
 package com.wearltnow.service;
 
+import com.wearltnow.config.RedisConfig;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
@@ -29,12 +30,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.params.ScanParams;
 import redis.clients.jedis.resps.ScanResult;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -49,10 +52,12 @@ public class ProductService {
     CategoryRepository categoryRepository;
     ProductImageRepository productImageRepository;
     BaseRedisServiceImpl<String, String, PageResponse<ProductResponse>> redisService;
+    private final RedisConfig redisConfig;
+    private final RedisTemplate redisTemplate;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
-            Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
+            BigDecimal minPrice, BigDecimal maxPrice, LocalDate createdFrom, LocalDate createdTo,
             String productSize, String color) {
 
         // Construct a unique cache key based on the parameters
@@ -107,11 +112,12 @@ public class ProductService {
 
         // Store the result in cache
         redisService.set(cacheKey, response);
+        redisConfig.setWithDefaultTTL(redisTemplate, cacheKey, response);
         return response;
     }
 
     private String buildCacheKey(int page, int size, String productName, String category,
-                                 Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
+                                 BigDecimal minPrice, BigDecimal maxPrice, LocalDate createdFrom, LocalDate createdTo,
                                  String productSize, String color) {
         return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s",
                 page, size,

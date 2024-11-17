@@ -1,5 +1,6 @@
 package com.wearltnow.dto.request;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.multipart.MultipartFile;
@@ -13,11 +14,16 @@ import java.util.List;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductCreationRequest {
+    @NotNull(message = "product-name.notnull")
     String name;
+
+    @NotNull(message = "product-price.notnull")
     BigDecimal price;
-    String description;
+
+    @NotNull(message = "product-category-id.notnull")
     Long categoryId;
 
+    String description;
     // Trường để upload ảnh chính cho sản phẩm
     MultipartFile image;
 

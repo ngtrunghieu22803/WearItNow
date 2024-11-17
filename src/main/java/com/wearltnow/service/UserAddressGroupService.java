@@ -1,6 +1,7 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
 import com.wearltnow.dto.response.UserAddressGroupResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
@@ -53,10 +54,14 @@ public class UserAddressGroupService {
         return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroup);
     }
 
-    public UserAddressGroupResponse update(Long id, UserAddressGroupCreationRequest updatedAddressRequest) {
+    public UserAddressGroupResponse update(Long id, UserAddressGroupUpdationRequest updatedAddressRequest) {
         userAddressGroupRepository.findById(id).orElseThrow(
                 () -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND)
         );
+        boolean userExists = userRepository.existsById(updatedAddressRequest.getUserId());
+        if (!userExists) {
+            throw new AppException(ErrorCode.USER_NOTFOUND);  // ErrorCode.USER_NOT_FOUND có thể là mã lỗi khi không tìm thấy người dùng
+        }
             return userAddressGroupRepository.findById(id)
                 .map(existingAddress -> {
                     userAddressGroupMapper.updateUserAddressGroup(existingAddress, updatedAddressRequest);
