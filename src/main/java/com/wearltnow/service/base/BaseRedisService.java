@@ -31,4 +31,6 @@ public interface BaseRedisService<K, F, V> {
     void delete(K key, F field);
 
     void delete(K key, List<F> fields);
+
+    void saveDataWithTTL(String key, Object value, long ttlInSeconds);
 }

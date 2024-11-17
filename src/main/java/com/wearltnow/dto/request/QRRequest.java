@@ -14,6 +14,6 @@ public class QRRequest {
     private String accountName = "NGUYEN TRUNG HIEU";
     private String acqId = "970422";
     private String template = "uRwEfpr";
-    private String addInfo; // sẽ được gán từ orderId
-    private String amount; // sẽ được gán từ totalAmount
+    private String addInfo;
+    private String amount;
 }

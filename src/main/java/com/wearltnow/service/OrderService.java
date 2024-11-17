@@ -51,6 +51,7 @@ public class OrderService {
     DiscountCodeRepository discountCodeRepository;
     private final NotificationService notificationService;
     private final UserService userService;
+    private final ProductService productService;
 
 
     @Transactional
@@ -251,6 +252,7 @@ public class OrderService {
     }
 
     private void updateInventory(CartItem cartItem) {
+        productService.deleteAllProductCache();
         Product product = productRepository.findById(cartItem.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
         // Tìm ProductInventory dựa vào productInventoryId
@@ -266,6 +268,7 @@ public class OrderService {
     }
 
     private void restoreInventory(OrderDetail orderDetail) {
+        productService.deleteAllProductCache();
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         orderDetail.getProduct(), orderDetail.getColor(), orderDetail.getSize())
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
