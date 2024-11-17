@@ -23,12 +23,12 @@ public class ProductSpecification {
                 criteriaBuilder.equal(root.get("category").get("categoryId"), categoryId);
     }
 
-    public static Specification<Product> priceGreaterThanOrEqualTo(BigDecimal minPrice) {
+    public static Specification<Product> priceGreaterThanOrEqualTo(Double minPrice) {
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.greaterThanOrEqualTo(root.get("price"), minPrice);
     }
 
-    public static Specification<Product> priceLessThanOrEqualTo(BigDecimal maxPrice) {
+    public static Specification<Product> priceLessThanOrEqualTo(Double maxPrice) {
         return (root, query, criteriaBuilder) ->
                 criteriaBuilder.lessThanOrEqualTo(root.get("price"), maxPrice);
     }

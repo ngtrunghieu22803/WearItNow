@@ -27,6 +27,8 @@ public class CartService {
     private ProductInventoryService productInventoryService;
     @Autowired
     private ProductInventoryRepository productInventoryRepository;
+    @Autowired
+    private ProductService productService;
 
     public void addToCart(Long userId, List<CartItem> cartItems) {
         User user = userRepository.findById(userId)
@@ -116,6 +118,9 @@ public class CartService {
                     Product product = productRepository.findById(item.getProductId())
                             .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
+                    // Lấy giá từ phương thức getProductPrice để kiểm tra giá từ bảng ProductPrice hoặc giá mặc định từ Product
+                    Double price = productService.getProductPrice(item.getProductId());
+
                     return new CartItemResponse(
                             item.getCartItemId(),
                             item.getProductId(),
@@ -123,12 +128,14 @@ public class CartService {
                             item.getSize(),
                             item.getColor(),
                             product.getName(),
-                            product.getPrice(),
+                            price, // Trả về giá lấy từ getProductPrice
                             product.getImage()
                     );
                 })
                 .collect(Collectors.toList());
     }
+
+
 
     public List<CartItem> getCartItems(Long userId) {
         User user = userRepository.findById(userId)

@@ -1,6 +1,7 @@
 package com.wearltnow.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -17,7 +18,7 @@ import java.util.List;
 public class ProductResponse {
     Long productId;
     String name;
-    BigDecimal price;
+    Double price;
     String image;
     String description;
     CategoryResponse category;

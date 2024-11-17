@@ -12,19 +12,19 @@ import com.wearltnow.mapper.ProductMapper;
 import com.wearltnow.model.Category;
 import com.wearltnow.model.Product;
 import com.wearltnow.model.ProductImage;
+import com.wearltnow.model.ProductPrice;
 import com.wearltnow.repository.CategoryRepository;
 import com.wearltnow.repository.ProductImageRepository;
 import com.wearltnow.repository.ProductRepository;
-import com.wearltnow.service.base.BaseRedisService;
 import com.wearltnow.service.base.BaseRedisServiceImpl;
 import com.wearltnow.specification.ProductSpecification;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -52,12 +52,14 @@ public class ProductService {
     CategoryRepository categoryRepository;
     ProductImageRepository productImageRepository;
     BaseRedisServiceImpl<String, String, PageResponse<ProductResponse>> redisService;
-    private final RedisConfig redisConfig;
-    private final RedisTemplate redisTemplate;
+    RedisConfig redisConfig;
+    RedisTemplate redisTemplate;
+    @PersistenceContext
+    EntityManager entityManager;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
-            BigDecimal minPrice, BigDecimal maxPrice, LocalDate createdFrom, LocalDate createdTo,
+            Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
             String productSize, String color) {
 
         // Construct a unique cache key based on the parameters
@@ -107,7 +109,13 @@ public class ProductService {
                 .pageSize(pageData.getSize())
                 .totalPages(pageData.getTotalPages())
                 .totalElements(pageData.getTotalElements())
-                .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
+                .data(pageData.getContent().stream()
+                        .map(product -> {
+                            ProductResponse productResponse = productMapper.toProductResponse(product);
+                            productResponse.setPrice(getProductPrice(product.getProductId()));
+                            return productResponse;
+                        })
+                        .toList())
                 .build();
 
         // Store the result in cache
@@ -117,7 +125,7 @@ public class ProductService {
     }
 
     private String buildCacheKey(int page, int size, String productName, String category,
-                                 BigDecimal minPrice, BigDecimal maxPrice, LocalDate createdFrom, LocalDate createdTo,
+                                 Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
                                  String productSize, String color) {
         return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s",
                 page, size,
@@ -132,12 +140,18 @@ public class ProductService {
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
-        return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductSlugCategoryResponse).toList();
+        return productRepository.findByCategorySlug(slug).stream().map(product -> {
+            ProductSlugCategoryResponse productResponse = productMapper.toProductSlugCategoryResponse(product);
+            productResponse.setPrice(getProductPrice(product.getProductId()));
+            return productResponse;
+        }).toList();
     }
     public ProductResponse getOneProduct(Long id)  {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
-        return productMapper.toProductResponse(product);
+        ProductResponse response =  productMapper.toProductResponse(product);
+        response.setPrice(getProductPrice(product.getProductId()));
+        return response;
     }
 
      public ProductResponse createProduct(ProductCreationRequest request) {
@@ -284,6 +298,34 @@ public class ProductService {
             if (jedis != null) {
                 jedis.close();  // Đảm bảo đóng kết nối
             }
+        }
+    }
+    public Double getProductPrice(Long productId) {
+        // Tìm sản phẩm từ bảng products
+        Product product = entityManager.find(Product.class, productId);
+        if (product == null) {
+            throw new IllegalArgumentException("Product not found");
+        }
+
+        // Tìm bảng giá áp dụng cho sản phẩm tại cửa hàng
+        String query = "SELECT pp FROM ProductPrice pp " +
+                "JOIN pp.price p " +
+                "WHERE pp.product.id = :productId " +
+                "AND p.startDate <= :now " +
+                "AND p.endDate >= :now";
+        List<ProductPrice> productPrices = entityManager.createQuery(query, ProductPrice.class)
+                .setParameter("productId", productId)
+                .setParameter("now", LocalDate.now())
+                .getResultList();
+        if (!productPrices.isEmpty()) {
+            ProductPrice productPrice = productPrices.get(0);
+
+            // Kiểm tra xem giá của bảng giá có null không, nếu có thì trả về giá mặc định của sản phẩm
+            return productPrice.getPrice() != null ? productPrice.getPriceValue() : product.getPrice();
+        } else {
+            log.info(product.getPrice().toString());
+            // Nếu không có bảng giá áp dụng, trả về giá mặc định của sản phẩm
+            return product.getPrice() != null ? product.getPrice() : 0.0;  // Trả về giá mặc định nếu không có giá
         }
     }
 }

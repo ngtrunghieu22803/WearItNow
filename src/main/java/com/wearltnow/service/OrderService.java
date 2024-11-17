@@ -324,10 +324,13 @@ public class OrderService {
             Product product = productRepository.findById(cartItem.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
+            // Lấy giá từ bảng giá
+            Double price = productService.getProductPrice(cartItem.getProductId()); // Sử dụng phương thức getProductPrice để lấy giá từ bảng giá
+
             // Tạo đối tượng OrderDetail
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setProduct(product);
-            orderDetail.setPrice(BigDecimal.valueOf(product.getPrice()));
+            orderDetail.setPrice(BigDecimal.valueOf(price)); // Đặt giá từ bảng giá
             orderDetail.setQuantity(cartItem.getQuantity());
             orderDetail.setColor(cartItem.getColor());
             orderDetail.setSize(cartItem.getSize());
@@ -346,7 +349,8 @@ public class OrderService {
         return orderDetails;
     }
 
-        private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
+
+    private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
             BigDecimal totalOrderAmount = orderDetails.stream()
                     .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
