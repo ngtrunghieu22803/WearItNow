@@ -84,7 +84,6 @@ public class ProductService {
                 Long categoryId = Long.parseLong(category);
                 specification = specification.and(ProductSpecification.inCategory(categoryId));
             } catch (NumberFormatException e) {
-                // Handle exception as needed
             }
         }
         if (color != null) {
@@ -323,8 +322,6 @@ public class ProductService {
             // Kiểm tra xem giá của bảng giá có null không, nếu có thì trả về giá mặc định của sản phẩm
             return productPrice.getPrice() != null ? productPrice.getPriceValue() : product.getPrice();
         } else {
-            log.info(product.getPrice().toString());
-            // Nếu không có bảng giá áp dụng, trả về giá mặc định của sản phẩm
             return product.getPrice() != null ? product.getPrice() : 0.0;  // Trả về giá mặc định nếu không có giá
         }
     }
