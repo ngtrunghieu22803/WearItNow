@@ -36,8 +36,8 @@ public class ProductController {
             @RequestParam(value = "size", required = false, defaultValue = "8") int size,
             @RequestParam(value = "productName", required = false) String productName,
             @RequestParam(value = "categoryId", required = false) Long categoryId,
-            @RequestParam(value = "minPrice", required = false) BigDecimal minPrice,
-            @RequestParam(value = "maxPrice", required = false) BigDecimal maxPrice,
+            @RequestParam(value = "minPrice", required = false) Double minPrice,
+            @RequestParam(value = "maxPrice", required = false) Double maxPrice,
             @RequestParam(value = "color", required = false) String color,
             @RequestParam(value = "productSize", required = false) String productSize,    // Thêm size
             @RequestParam(value = "from", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate from,
