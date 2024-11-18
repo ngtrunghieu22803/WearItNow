@@ -165,7 +165,6 @@ public class OrderService {
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
 
-
         // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
         if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
@@ -269,13 +268,27 @@ public class OrderService {
 
     private void restoreInventory(OrderDetail orderDetail) {
         productService.deleteAllProductCache();
+
+        // Kiểm tra xem ProductInventory đã tồn tại chưa
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         orderDetail.getProduct(), orderDetail.getColor(), orderDetail.getSize())
-                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+                .orElseGet(() -> {
+                    // Nếu chưa tồn tại, tạo mới ProductInventory
+                    ProductInventory newInventory = new ProductInventory();
+                    newInventory.setProduct(orderDetail.getProduct());
+                    newInventory.setColor(orderDetail.getColor());
+                    newInventory.setSize(orderDetail.getSize());
+                    newInventory.setQuantity(0);
+                    return newInventory;
+                });
 
+        // Cập nhật số lượng sản phẩm trong kho
         productInventory.setQuantity(productInventory.getQuantity() + orderDetail.getQuantity());
+
+        // Lưu lại vào cơ sở dữ liệu
         productInventoryRepository.save(productInventory);
     }
+
 
     private UserAddressGroup getUserAddressGroup(Long userId, AddressRequest addressRequest) {
         // Nếu có userId, lấy địa chỉ từ CSDL
