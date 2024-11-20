@@ -1,7 +1,10 @@
 package com.wearltnow.service;
 
+import com.wearltnow.dto.response.ProductStatsResponse;
 import com.wearltnow.dto.response.StatisticsResponse;
 import com.wearltnow.model.Order;
+import com.wearltnow.model.OrderDetail;
+import com.wearltnow.repository.OrderDetailRepository;
 import com.wearltnow.repository.StatisticsRepository;
 import com.wearltnow.specification.OrderSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,15 +13,22 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class StatisticsService {
     private final StatisticsRepository statisticsRepository;
+    private final OrderDetailRepository orderDetailRepository;
 
     @Autowired
-    public StatisticsService(StatisticsRepository statisticsRepository) {
+    public StatisticsService(StatisticsRepository statisticsRepository, OrderDetailRepository orderDetailRepository) {
         this.statisticsRepository = statisticsRepository;
+        this.orderDetailRepository = orderDetailRepository;
     }
 
     // Thống kê tổng số đơn hàng có thể lọc theo ngày, khách hàng và sản phẩm
@@ -103,4 +113,58 @@ public class StatisticsService {
 
         return new StatisticsResponse("Tổng số lượng sản phẩm", totalQuantity);
     }
+
+    public List<ProductStatsResponse> getAllTopProducts(LocalDate startDate, LocalDate endDate) {
+        LocalDateTime start = (startDate != null) ? startDate.atStartOfDay() : null;
+        LocalDateTime end = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
+        if (startDate == null && endDate == null) {
+            return orderDetailRepository.findProductSalesStats();
+        }
+        return orderDetailRepository.findProductSalesStatsByDateRange(start, end);
+    }
+
+    public List<StatisticsResponse> countTotalQuantityByCategories(LocalDate fromDate, LocalDate toDate) {
+        Specification<Order> spec = Specification.where(null);
+
+        // Nếu không truyền ngày thì mặc định là từ ngày đầu tiên đến ngày cuối cùng có trong dữ liệu
+        if (fromDate == null) {
+            fromDate = statisticsRepository.findEarliestOrderDate().orElse(LocalDate.now());
+        }
+        if (toDate == null) {
+            toDate = statisticsRepository.findLatestOrderDate().orElse(LocalDate.now());
+        }
+
+        // Áp dụng bộ lọc thời gian
+        spec = spec.and(OrderSpecification.createdBetween(fromDate, toDate));
+
+        // Lấy tất cả đơn hàng trong khoảng thời gian đã chọn
+        List<Order> orders = statisticsRepository.findAll(spec);
+
+        // Tạo một map để chứa thống kê theo từng danh mục
+        Map<Long, Long> categorySalesMap = new HashMap<>();
+
+        // Duyệt qua các đơn hàng để tính tổng số lượng theo danh mục
+        for (Order order : orders) {
+            for (OrderDetail detail : order.getOrderDetails()) {
+                Long categoryId = detail.getProduct().getCategory().getCategoryId();
+                categorySalesMap.put(categoryId, categorySalesMap.getOrDefault(categoryId, 0L) + detail.getQuantity());
+            }
+        }
+
+        // Tạo danh sách StatisticsResponse với tên danh mục thay vì categoryId
+        List<StatisticsResponse> categoryStats = categorySalesMap.entrySet().stream()
+                .map(entry -> {
+                    // Lấy tên danh mục từ categoryId
+                    String categoryName = statisticsRepository.findCategoryNameById(entry.getKey())
+                            .orElse("Danh mục không xác định");
+                    return new StatisticsResponse(categoryName, entry.getValue());
+                })
+                .collect(Collectors.toList());
+
+        return categoryStats;
+    }
+
+
+
+
 }
