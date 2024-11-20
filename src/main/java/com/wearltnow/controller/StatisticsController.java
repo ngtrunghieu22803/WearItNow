@@ -1,6 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.response.ProductStatsResponse;
 import com.wearltnow.dto.response.StatisticsResponse;
 import com.wearltnow.service.StatisticsService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -8,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/statistics")
@@ -94,5 +97,32 @@ public class StatisticsController {
         return ApiResponse.<StatisticsResponse>builder()
                 .result(response)
                 .build();
+    }
+
+    @GetMapping("/top-products")
+    public ApiResponse<List<ProductStatsResponse>> getTopProducts(
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to) {
+
+        if (from == null && to == null) {
+            return ApiResponse.<List<ProductStatsResponse>>builder()
+                    .result(statisticsService.getAllTopProducts(null, null))
+                    .build();
+        }
+
+        // Nếu có tham số từ (from) và đến (to), sử dụng chúng
+        return ApiResponse.<List<ProductStatsResponse>>builder()
+                .result(statisticsService.getAllTopProducts(from, to))
+                .build();
+    }
+    @GetMapping("/quantity-by-categories")
+    public List<StatisticsResponse> getTotalQuantityByCategories(
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+
+        // Gọi service để lấy thống kê tổng số lượng bán ra cho từng danh mục
+        return statisticsService.countTotalQuantityByCategories(fromDate, toDate);
     }
 }

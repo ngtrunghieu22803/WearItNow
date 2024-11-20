@@ -28,5 +28,8 @@ public interface StatisticsRepository extends JpaRepository<Order, Long>, JpaSpe
 
     @Query("SELECT MAX(o.createdAt) FROM Order o")
     Optional<LocalDate> findLatestOrderDate();
+
+    @Query("SELECT c.name FROM Category c WHERE c.categoryId = :categoryId")
+    Optional<String> findCategoryNameById(@Param("categoryId") Long categoryId);
 }
 

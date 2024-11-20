@@ -165,8 +165,10 @@ public class OrderService {
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
 
-        // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
         if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+        }
+        if (order.getStatus().equals(OrderStatus.CANCELED)) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
         }
         order.setStatus(newStatus);
