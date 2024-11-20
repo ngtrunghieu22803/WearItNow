@@ -4,6 +4,7 @@ stages:
   - showlog
 build:
   stage: build
+  timeout: 2h
   variables:
     GIT_STRATEGY: clone 
     GIT_DEPTH: 0         
