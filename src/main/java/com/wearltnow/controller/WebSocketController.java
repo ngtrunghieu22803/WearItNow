@@ -15,13 +15,10 @@ public class WebSocketController {
         this.messagingTemplate = messagingTemplate;
     }
 
-    // Client gửi tin nhắn tới endpoint "/app/send-message"
     @MessageMapping("/send-message")
     public void sendMessageToAdmin(@RequestBody MessageRequest messageRequest) {
-        String adminTopic = "/topic/admin"; // Admin sẽ subscribe vào topic này
+        String adminTopic = "/topic/admin";
 
-        // Xử lý tin nhắn (ví dụ: lưu vào database, xác thực, v.v.)
-        // Sau đó gửi tin nhắn tới admin qua WebSocket
         messagingTemplate.convertAndSend(adminTopic, messageRequest.getMessage());
     }
 }

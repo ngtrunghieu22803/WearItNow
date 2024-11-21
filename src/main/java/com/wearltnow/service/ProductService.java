@@ -9,11 +9,9 @@ import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductMapper;
-import com.wearltnow.model.Category;
-import com.wearltnow.model.Product;
-import com.wearltnow.model.ProductImage;
-import com.wearltnow.model.ProductPrice;
+import com.wearltnow.model.*;
 import com.wearltnow.repository.CategoryRepository;
+import com.wearltnow.repository.OrderDetailRepository;
 import com.wearltnow.repository.ProductImageRepository;
 import com.wearltnow.repository.ProductRepository;
 import com.wearltnow.service.base.BaseRedisServiceImpl;
@@ -40,6 +38,7 @@ import redis.clients.jedis.resps.ScanResult;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -56,6 +55,7 @@ public class ProductService {
     RedisTemplate redisTemplate;
     @PersistenceContext
     EntityManager entityManager;
+    private final OrderDetailRepository orderDetailRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
@@ -268,6 +268,40 @@ public class ProductService {
         productRepository.deleteById(id);
         deleteAllProductCache();
     }
+
+
+    public List<ProductResponse> getTopSellingProducts(int limit) {
+        // Lấy tất cả chi tiết đơn hàng
+        List<OrderDetail> orderDetails = orderDetailRepository.findAll();
+
+        // Tính tổng số lượng bán của mỗi sản phẩm
+        Map<Long, Integer> productSales = orderDetails.stream()
+                .collect(Collectors.groupingBy(
+                        order -> order.getProduct().getProductId(),
+                        Collectors.summingInt(OrderDetail::getQuantity)
+                ));
+
+        // Lấy danh sách các sản phẩm bán chạy theo số lượng
+        List<Long> topSellingProductIds = productSales.entrySet().stream()
+                .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+                .limit(limit)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        // Lấy thông tin sản phẩm từ ProductRepository
+        List<Product> products = productRepository.findAllById(topSellingProductIds);
+
+        // Chuyển đổi từ Product sang ProductResponse sử dụng ProductMapper
+        return products.stream()
+                .map(product -> {
+                    ProductResponse productResponse = productMapper.toProductResponse(product);
+                    productResponse.setPrice(getProductPrice(product.getProductId()));
+                    return productResponse;
+                })
+                .collect(Collectors.toList());
+
+    }
+
 
     public void deleteAllProductCache() {
         Jedis jedis = null;

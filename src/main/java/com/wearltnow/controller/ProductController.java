@@ -86,4 +86,11 @@ public class ProductController {
         return ApiResponse.<Void>builder()
                 .build();
     }
+
+    @GetMapping("/top-selling-products")
+    public ApiResponse<List<ProductResponse>> getTopSellingProducts(@RequestParam(defaultValue = "4") int limit) {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.getTopSellingProducts(limit))
+                .build();
+    }
 }
