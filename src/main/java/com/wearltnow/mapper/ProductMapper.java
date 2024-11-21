@@ -22,7 +22,7 @@ public interface ProductMapper {
             @Mapping(target = "images", source = "productImages"),
             @Mapping(target = "inventories", source = "productInventories"),
             @Mapping(target = "category", source = "category"),
-            @Mapping(target = "price", ignore = true) // Gọi phương thức lấy giá từ ProductService
+            @Mapping(target = "price", ignore = true)
     })
     ProductResponse toProductResponse(Product product);
 

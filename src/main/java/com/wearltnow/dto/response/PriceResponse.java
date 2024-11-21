@@ -11,6 +11,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class PriceResponse {
+    Long id;
     String code;
     String name;
     LocalDate startDate;
