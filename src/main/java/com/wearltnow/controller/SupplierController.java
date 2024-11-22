@@ -31,7 +31,7 @@ public class SupplierController {
     @GetMapping()
     ApiResponse<PageResponse<SupplierResponse>> getAllSuplliers
             (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
-             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
+             @RequestParam(value = "size", required = false, defaultValue = "8 ") int size) {
         return ApiResponse.<PageResponse<SupplierResponse>>builder()
                 .result(supplierService.getAllSuppliers(page,size))
                 .build();
