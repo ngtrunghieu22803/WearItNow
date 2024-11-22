@@ -29,7 +29,7 @@ public class SupplierController {
     }
 
     @GetMapping()
-    ApiResponse<PageResponse<SupplierResponse>> getAllUsers
+    ApiResponse<PageResponse<SupplierResponse>> getAllSuplliers
             (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
              @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
         return ApiResponse.<PageResponse<SupplierResponse>>builder()
@@ -38,16 +38,24 @@ public class SupplierController {
     }
 
     @GetMapping("/{id}")
-    ApiResponse<SupplierResponse> getUser(@PathVariable("id") Long id) {
+    ApiResponse<SupplierResponse> getSuplliers(@PathVariable("id") Long id) {
         return ApiResponse.<SupplierResponse>builder()
                 .result(supplierService.getSupplierById(id))
                 .build();
     }
 
     @PutMapping("/{id}")
-    ApiResponse<SupplierResponse> updateUser(@RequestBody @Valid SupplierUpdateRequest request, @PathVariable("id") Long id) {
+    ApiResponse<SupplierResponse> updateSuplliers(@RequestBody @Valid SupplierUpdateRequest request, @PathVariable("id") Long id) {
         return ApiResponse.<SupplierResponse>builder()
                 .result(supplierService.updateSupplier(id, request))
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
+    ApiResponse<SupplierResponse> deleteSuplliers(@PathVariable("id") Long id) {
+        supplierService.deleteSupplier(id);
+        return ApiResponse.<SupplierResponse>builder()
+                .message("Deleted supplier")
                 .build();
     }
 }

@@ -1,6 +1,7 @@
 package com.wearltnow.mapper;
 
 import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
 import com.wearltnow.dto.response.UserAddressGroupResponse;
 import com.wearltnow.model.UserAddressGroup;
 import org.mapstruct.Mapper;
@@ -19,5 +20,5 @@ public interface UserAddressGroupMapper {
     UserAddressGroupResponse toUserAddressGroupResponse(UserAddressGroup userAddressGroup);
     List<UserAddressGroupResponse> toUserAddressGroupResponseList(List<UserAddressGroup> userAddressGroups);
     @Mapping(target = "user.userId", source = "userId") // Nếu bạn muốn đưa userId vào response
-    void updateUserAddressGroup(@MappingTarget UserAddressGroup userAddressGroup, UserAddressGroupCreationRequest request);
+    void updateUserAddressGroup(@MappingTarget UserAddressGroup userAddressGroup, UserAddressGroupUpdationRequest request);
 }

@@ -19,12 +19,15 @@ import org.cloudinary.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -61,6 +64,7 @@ public class PaymentService {
         payment.setAmount(order.getOrderAmount());
         payment.setPaymentStatus(PaymentStatus.WAITING);
         payment.setCreatedAt(LocalDateTime.now());
+        payment.setPaymentType(paymentType);
         payment.setOrder(order);
 
         // Lưu thanh toán và lấy paymentId
@@ -207,5 +211,24 @@ public class PaymentService {
 
     public List<PaymentTypes> getPaymentTypes() {
         return paymentTypeRepository.findAll();
+    }
+
+    public boolean updatePaymentStatus(Long paymentId, String paymentStatus) {
+        // Tìm thanh toán theo ID
+        Optional<Payment> paymentOptional = paymentRepository.findById(paymentId);
+
+        if (paymentOptional.isPresent()) {
+            Payment payment = paymentOptional.get();
+            payment.setPaymentStatus(paymentStatus); // Cập nhật trạng thái
+            paymentRepository.save(payment); // Lưu lại trong DB
+            return true;
+        }
+        return false; // Không tìm thấy thanh toán
+    }
+
+    public boolean isValidPaymentStatus(String paymentStatus) {
+        List<String> validStatuses = Arrays.asList(PaymentStatus.PAID, PaymentStatus.UNPAID,
+                PaymentStatus.PAIDBYCASH, PaymentStatus.PAIDBYCREDITCARD);
+        return validStatuses.contains(paymentStatus.toUpperCase());
     }
 }

@@ -1,12 +1,19 @@
 package com.wearltnow.dto.request;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
 public class AddressRequest {
-    private String toName;          // Tên người nhận
-    private String toPhone;         // Số điện thoại người nhận
-    private String toWardCode;      // Mã phường/xã
-    private String toAddress;       // Địa chỉ chi tiết
+    @NotNull(message = "to-name.notNull")
+    private String toName;
+    @NotNull(message = "to-phone.notNull")
+    private String toPhone;
+    @NotNull(message = "to-ward-code.notNull")
+    private String toWardCode;
+    @NotNull(message = "to-address.notNull")
+    private String toAddress;
+    @NotNull(message = "to-district-id.notNull")
     private int toDistrictId;
+
 }

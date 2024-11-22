@@ -1,5 +1,6 @@
 package com.wearltnow.service;
 
+import com.wearltnow.config.RedisConfig;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.ProductCreationRequest;
 import com.wearltnow.dto.request.ProductUpdateRequest;
@@ -8,35 +9,36 @@ import com.wearltnow.dto.response.ProductSlugCategoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductMapper;
-import com.wearltnow.model.Category;
-import com.wearltnow.model.Product;
-import com.wearltnow.model.ProductImage;
+import com.wearltnow.model.*;
 import com.wearltnow.repository.CategoryRepository;
+import com.wearltnow.repository.OrderDetailRepository;
 import com.wearltnow.repository.ProductImageRepository;
 import com.wearltnow.repository.ProductRepository;
-import com.wearltnow.service.base.BaseRedisService;
 import com.wearltnow.service.base.BaseRedisServiceImpl;
 import com.wearltnow.specification.ProductSpecification;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.params.ScanParams;
 import redis.clients.jedis.resps.ScanResult;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -49,6 +51,11 @@ public class ProductService {
     CategoryRepository categoryRepository;
     ProductImageRepository productImageRepository;
     BaseRedisServiceImpl<String, String, PageResponse<ProductResponse>> redisService;
+    RedisConfig redisConfig;
+    RedisTemplate redisTemplate;
+    @PersistenceContext
+    EntityManager entityManager;
+    private final OrderDetailRepository orderDetailRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
@@ -65,7 +72,7 @@ public class ProductService {
         }
 
         // Continue with fetching from the database if cache is empty
-        Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
+        Sort sort = Sort.by(Sort.Direction.ASC, "productId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
 
@@ -77,7 +84,6 @@ public class ProductService {
                 Long categoryId = Long.parseLong(category);
                 specification = specification.and(ProductSpecification.inCategory(categoryId));
             } catch (NumberFormatException e) {
-                // Handle exception as needed
             }
         }
         if (color != null) {
@@ -102,11 +108,18 @@ public class ProductService {
                 .pageSize(pageData.getSize())
                 .totalPages(pageData.getTotalPages())
                 .totalElements(pageData.getTotalElements())
-                .data(pageData.getContent().stream().map(productMapper::toProductResponse).toList())
+                .data(pageData.getContent().stream()
+                        .map(product -> {
+                            ProductResponse productResponse = productMapper.toProductResponse(product);
+                            productResponse.setPrice(getProductPrice(product.getProductId()));
+                            return productResponse;
+                        })
+                        .toList())
                 .build();
 
         // Store the result in cache
         redisService.set(cacheKey, response);
+        redisConfig.setWithDefaultTTL(redisTemplate, cacheKey, response);
         return response;
     }
 
@@ -126,12 +139,18 @@ public class ProductService {
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
-        return productRepository.findByCategorySlug(slug).stream().map(productMapper::toProductSlugCategoryResponse).toList();
+        return productRepository.findByCategorySlug(slug).stream().map(product -> {
+            ProductSlugCategoryResponse productResponse = productMapper.toProductSlugCategoryResponse(product);
+            productResponse.setPrice(getProductPrice(product.getProductId()));
+            return productResponse;
+        }).toList();
     }
     public ProductResponse getOneProduct(Long id)  {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
-        return productMapper.toProductResponse(product);
+        ProductResponse response =  productMapper.toProductResponse(product);
+        response.setPrice(getProductPrice(product.getProductId()));
+        return response;
     }
 
      public ProductResponse createProduct(ProductCreationRequest request) {
@@ -250,6 +269,40 @@ public class ProductService {
         deleteAllProductCache();
     }
 
+
+    public List<ProductResponse> getTopSellingProducts(int limit) {
+        // Lấy tất cả chi tiết đơn hàng
+        List<OrderDetail> orderDetails = orderDetailRepository.findAll();
+
+        // Tính tổng số lượng bán của mỗi sản phẩm
+        Map<Long, Integer> productSales = orderDetails.stream()
+                .collect(Collectors.groupingBy(
+                        order -> order.getProduct().getProductId(),
+                        Collectors.summingInt(OrderDetail::getQuantity)
+                ));
+
+        // Lấy danh sách các sản phẩm bán chạy theo số lượng
+        List<Long> topSellingProductIds = productSales.entrySet().stream()
+                .sorted((entry1, entry2) -> entry2.getValue().compareTo(entry1.getValue()))
+                .limit(limit)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+
+        // Lấy thông tin sản phẩm từ ProductRepository
+        List<Product> products = productRepository.findAllById(topSellingProductIds);
+
+        // Chuyển đổi từ Product sang ProductResponse sử dụng ProductMapper
+        return products.stream()
+                .map(product -> {
+                    ProductResponse productResponse = productMapper.toProductResponse(product);
+                    productResponse.setPrice(getProductPrice(product.getProductId()));
+                    return productResponse;
+                })
+                .collect(Collectors.toList());
+
+    }
+
+
     public void deleteAllProductCache() {
         Jedis jedis = null;
         try {
@@ -278,6 +331,32 @@ public class ProductService {
             if (jedis != null) {
                 jedis.close();  // Đảm bảo đóng kết nối
             }
+        }
+    }
+    public Double getProductPrice(Long productId) {
+        // Tìm sản phẩm từ bảng products
+        Product product = entityManager.find(Product.class, productId);
+        if (product == null) {
+            throw new IllegalArgumentException("Product not found");
+        }
+
+        // Tìm bảng giá áp dụng cho sản phẩm tại cửa hàng
+        String query = "SELECT pp FROM ProductPrice pp " +
+                "JOIN pp.price p " +
+                "WHERE pp.product.id = :productId " +
+                "AND p.startDate <= :now " +
+                "AND p.endDate >= :now";
+        List<ProductPrice> productPrices = entityManager.createQuery(query, ProductPrice.class)
+                .setParameter("productId", productId)
+                .setParameter("now", LocalDate.now())
+                .getResultList();
+        if (!productPrices.isEmpty()) {
+            ProductPrice productPrice = productPrices.get(0);
+
+            // Kiểm tra xem giá của bảng giá có null không, nếu có thì trả về giá mặc định của sản phẩm
+            return productPrice.getPrice() != null ? productPrice.getPriceValue() : product.getPrice();
+        } else {
+            return product.getPrice() != null ? product.getPrice() : 0.0;  // Trả về giá mặc định nếu không có giá
         }
     }
 }

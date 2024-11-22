@@ -125,5 +125,8 @@ public class UserService {
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
-
+    public User findAdmin() {
+        return userRepository.findByRoles_Name(PredefinedRole.DIRECTOR_ROLE)
+                .orElseThrow(() -> new AppException(ErrorCode.DIRECTOR_NOTFOUND));
+    }
 }

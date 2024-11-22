@@ -3,7 +3,9 @@ package com.wearltnow.specification;
 import com.wearltnow.model.Product;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class ProductSpecification {
 
@@ -42,7 +44,19 @@ public class ProductSpecification {
     }
 
     public static Specification<Product> createdDateBetween(LocalDate from, LocalDate to) {
-        return (root, query, criteriaBuilder) ->
-                criteriaBuilder.between(root.get("created_at"), from, to);
+        return (root, query, criteriaBuilder) -> {
+            // Xử lý thời gian mặc định
+            LocalDateTime fromDateTime = (from != null)
+                    ? from.atStartOfDay()
+                    : LocalDate.now().atStartOfDay();
+
+            LocalDateTime toDateTime = (to != null)
+                    ? to.atTime(23, 59, 59)
+                    : LocalDate.now().atTime(23, 59, 59);
+
+            // Trả về Specification
+            return criteriaBuilder.between(root.get("createdAt"), fromDateTime, toDateTime);
+        };
     }
+
 }

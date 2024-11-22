@@ -95,6 +95,10 @@
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
         </dependency>
         <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-oauth2-client</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-crypto</artifactId>
             <version>5.8.0</version> <!-- Điều chỉnh phiên bản phù hợp với dự án của bạn -->
@@ -141,6 +145,11 @@
             <version>4.4.1</version>
             <type>jar</type>
         </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.3</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -152,7 +161,11 @@
             <artifactId>spring-boot-starter-websocket</artifactId>
             <version>3.3.5</version>
         </dependency>
-
+        <dependency>
+            <groupId>org.modelmapper</groupId>
+            <artifactId>modelmapper</artifactId>
+            <version>3.1.0</version> <!-- Kiểm tra phiên bản mới nhất -->
+        </dependency>
     </dependencies>
 
     <build>
@@ -182,7 +195,6 @@
                     </execution>
                 </executions>
             </plugin>
-
         </plugins>
 
     </build>

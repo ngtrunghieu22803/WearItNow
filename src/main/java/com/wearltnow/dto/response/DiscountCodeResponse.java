@@ -23,4 +23,5 @@ public class DiscountCodeResponse {
     LocalDateTime endDate;
     Long userGroupId;
     DiscountStatus status;
+    BigDecimal minOrderValue;
 }

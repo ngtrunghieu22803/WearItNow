@@ -14,13 +14,16 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderResponse {
     private Long orderId;
+    private Long paymentId;
     private Long userId;
     private String order_code;
     private BigDecimal totalOrder;
-    private BigDecimal discount_amount;
+    private BigDecimal discountAmount;
     private BigDecimal shippingFee;
     private BigDecimal totalAmount;
     private String status;
+    private String payment_status;
     private String expected_delivery_time;
     private List<OrderDetailResponse> orderDetails;
+
 }

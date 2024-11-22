@@ -13,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,13 +27,15 @@ public class ProductCommentService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final ProductCommentMapper productCommentMapper;
+    private final DateTimeFormatter dateTimeFormatter;
 
     public ProductCommentService(ProductCommentRepository productCommentRepository, ProductRepository productRepository,
-                                 UserRepository userRepository, ProductCommentMapper productCommentMapper) {
+                                 UserRepository userRepository, ProductCommentMapper productCommentMapper, DateTimeFormatter dateTimeFormatter) {
         this.productCommentRepository = productCommentRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.productCommentMapper = productCommentMapper;
+        this.dateTimeFormatter = dateTimeFormatter;
     }
 
     // Phương thức thiết lập parentId cho bình luận
@@ -101,13 +105,33 @@ public class ProductCommentService {
     // Hàm đệ quy để thêm các bình luận con vào bình luận cha
     private void addChildrenToParent(ProductCommentResponse parent, Map<Long, List<ProductCommentResponse>> commentMap) {
         List<ProductCommentResponse> children = commentMap.get(parent.getCommentId());
+
         if (children != null) {
+            // Set the children of the parent comment
             parent.setComments(children);
+
             for (ProductCommentResponse child : children) {
-                addChildrenToParent(child, commentMap); // Gọi đệ quy
+                // If createdAt is a LocalDateTime, convert it to Instant
+                if (child.getCreatedAt() != null) {
+                    // Convert LocalDateTime to Instant using the system's default timezone
+                    Instant createdAtInstant = child.getCreatedAt()
+                            .atZone(ZoneId.systemDefault()) // Convert to ZonedDateTime with system default timezone
+                            .toInstant(); // Convert to Instant
+
+                    // Format the Instant using the DateTimeFormatter
+                    String formattedCreatedAt = dateTimeFormatter.format(createdAtInstant);
+
+                    // Set the formatted createdAt string (not Instant) in the response
+                    child.setCreated(formattedCreatedAt); // Set as formatted string, not Instant
+                }
+
+                // Recursively add children to parent
+                addChildrenToParent(child, commentMap);
             }
         }
     }
+
+
 
 
     @Transactional(readOnly = true)
@@ -150,7 +174,8 @@ public class ProductCommentService {
                 null, // Không cần parentId cho toàn bộ danh sách
                 null, // Không cần createdAt cho toàn bộ danh sách
                 rootComments != null ? rootComments : List.of(), // Trả về danh sách bình luận cha nếu có
-                averageRate != null ? averageRate : 0.0 // Trả về giá trị trung bình hoặc 0 nếu không có
+                averageRate != null ? averageRate : 0.0, // Trả về giá trị trung bình hoặc 0 nếu không có
+                null
         );
     }
 

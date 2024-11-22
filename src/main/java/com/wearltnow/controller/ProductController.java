@@ -16,7 +16,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j
@@ -38,11 +40,10 @@ public class ProductController {
             @RequestParam(value = "maxPrice", required = false) Double maxPrice,
             @RequestParam(value = "color", required = false) String color,
             @RequestParam(value = "productSize", required = false) String productSize,    // Thêm size
-            @RequestParam(value = "createdFrom", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdFrom,
-            @RequestParam(value = "createdTo", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate createdTo) {
-
+            @RequestParam(value = "from", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate from,
+            @RequestParam(value = "to", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate to) {
         PageResponse<ProductResponse> pageResponse = productService.findAllByDeletedFalse(
-                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, createdFrom, createdTo,productSize,color);
+                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, from , to,productSize,color);
         return ApiResponse.<PageResponse<ProductResponse>>builder()
                 .result(pageResponse)
                 .build();
@@ -83,6 +84,13 @@ public class ProductController {
     ApiResponse<Void> deleteProduct(@PathVariable("id") Long id) {
         productService.deleteProduct(id);
         return ApiResponse.<Void>builder()
+                .build();
+    }
+
+    @GetMapping("/top-selling-products")
+    public ApiResponse<List<ProductResponse>> getTopSellingProducts(@RequestParam(defaultValue = "4") int limit) {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.getTopSellingProducts(limit))
                 .build();
     }
 }

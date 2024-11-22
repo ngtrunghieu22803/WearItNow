@@ -14,10 +14,12 @@ public interface OrderMapper {
     @Mapping(source = "status", target = "status")
     @Mapping(source = "orderDetails", target = "orderDetails")
     @Mapping(source = "orderTotal", target = "totalOrder") // ánh xạ orderAmount thành totalAmount
-    @Mapping(source = "shippingFee", target = "shippingFee")
+    @Mapping(source = "payment.paymentStatus", target = "payment_status")
+    @Mapping(source = "payment.paymentId", target = "paymentId")
     OrderResponse toOrderResponseDTO(Order order);
 
     @Mapping(source = "product.productId", target = "productId")
     @Mapping(source = "product.name", target = "name")
+    @Mapping(source = "product.image", target = "image")
     OrderDetailResponse toOrderDetailResponse(OrderDetail orderDetail);
 }
