@@ -64,7 +64,7 @@ public class PaymentService {
         payment.setAmount(order.getOrderAmount());
         payment.setPaymentStatus(PaymentStatus.WAITING);
         payment.setCreatedAt(LocalDateTime.now());
-        payment.setPaymentType(paymentType);
+        payment.setPaymentType(paymentTypes);
         payment.setOrder(order);
 
         // Lưu thanh toán và lấy paymentId
