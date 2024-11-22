@@ -254,7 +254,7 @@ public class OrderService {
 
     private void updateInventory(CartItem cartItem) {
         productService.deleteAllProductCache();
-        Product product = productRepository.findById(cartItem.getProductId())
+        Product product = productRepository.findByProductIdAndDeletedFalse(cartItem.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
         // Tìm ProductInventory dựa vào productInventoryId
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
@@ -312,7 +312,6 @@ public class OrderService {
         throw new AppException(ErrorCode.USER_ADDRESS_NOTFOUND);
     }
 
-
     private PaymentTypes getPaymentType(Long paymentMethodId) {
         return paymentTypeRepository.findById(paymentMethodId)
                 .orElseThrow(() -> new RuntimeException("Payment type not found"));
@@ -336,7 +335,7 @@ public class OrderService {
             updateInventory(cartItem); // Cập nhật tồn kho
 
             // Tìm sản phẩm trong cơ sở dữ liệu
-            Product product = productRepository.findById(cartItem.getProductId())
+            Product product = productRepository.findByProductIdAndDeletedFalse(cartItem.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
             // Lấy giá từ bảng giá
