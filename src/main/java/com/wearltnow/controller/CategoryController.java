@@ -30,11 +30,12 @@ public class CategoryController {
     @GetMapping
     public ApiResponse<PageResponse<CategoryResponse>> getAllCategories(
             @RequestParam(value = "page",required = false,defaultValue = "1") int page, // Default page is 0
-            @RequestParam(value = "size", required = false,defaultValue = "6") int size) { // Default size is 4
+            @RequestParam(value = "size", required = false,defaultValue = "6") int size,
+            @RequestParam(value = "name", required = false) String name,
+            @RequestParam(value = "supplierName", required = false) String supplierName) { // Default size is 4
 
         return ApiResponse.<PageResponse<CategoryResponse>>builder()
-                .code(1000)
-                .result(categoryService.getAllCategories(page,size))
+                .result(categoryService.getAllCategories(page,size,name,supplierName))
                 .build();
     }
 
@@ -73,6 +74,14 @@ public class CategoryController {
         return ApiResponse.<List<CategoryResponse>>builder()
                 .code(1000) // Thêm mã phản hồi
                 .result(categories)
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> deleteCategory(@PathVariable Long id) {
+        categoryService.delete(id);
+        return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("delete.success"))
                 .build();
     }
 }
