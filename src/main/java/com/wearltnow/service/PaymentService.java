@@ -50,10 +50,12 @@ public class PaymentService {
     // Phương thức mới để tạo thanh toán từ PaymentRequest
     public PaymentResponse createPayment(PaymentRequest paymentRequest) {
         // Lấy thông tin đơn hàng từ orderId trong PaymentRequest
-        Order order = orderRepository.findById(paymentRequest.getOrderId())
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+
 
         // Tạo và lưu thông tin thanh toán
+        Order order = orderRepository.findById(paymentRequest.getOrderId())
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_TYPE_NOTFOUND));
+
         Payment payment = new Payment();
         payment.setAmount(order.getOrderAmount());
         payment.setPaymentStatus(PaymentStatus.WAITING);
