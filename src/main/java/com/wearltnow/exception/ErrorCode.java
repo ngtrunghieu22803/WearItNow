@@ -60,6 +60,7 @@ public enum ErrorCode {
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
+
     private final int code;
     private final String message;
     private final HttpStatusCode statusCode;

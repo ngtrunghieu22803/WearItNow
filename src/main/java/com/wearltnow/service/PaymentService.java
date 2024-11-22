@@ -57,8 +57,9 @@ public class PaymentService {
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
         // Tạo và lưu thông tin thanh toán
-        PaymentTypes paymentType = paymentTypeRepository.findById(2L)
+        PaymentTypes paymentTypes = paymentTypeRepository.findById(2L)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_TYPE_NOTFOUND));
+
         Payment payment = new Payment();
         payment.setAmount(order.getOrderAmount());
         payment.setPaymentStatus(PaymentStatus.WAITING);
