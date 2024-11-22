@@ -1,6 +1,7 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
 import com.wearltnow.dto.response.UserAddressGroupResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
@@ -32,8 +33,6 @@ public class UserAddressGroupService {
     }
 
 
-
-
     // Lưu địa chỉ mới
     public UserAddressGroupResponse create(UserAddressGroupCreationRequest request) {
         if (request.getUserId() == null) {
@@ -53,16 +52,32 @@ public class UserAddressGroupService {
         return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroup);
     }
 
-    public UserAddressGroupResponse update(Long id, UserAddressGroupCreationRequest updatedAddressRequest) {
+    public UserAddressGroupResponse update(Long id, UserAddressGroupUpdationRequest updatedAddressRequest) {
         userAddressGroupRepository.findById(id).orElseThrow(
                 () -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND)
         );
-            return userAddressGroupRepository.findById(id)
+        boolean userExists = userRepository.existsById(updatedAddressRequest.getUserId());
+        if (!userExists) {
+            throw new AppException(ErrorCode.USER_NOTFOUND);  // ErrorCode.USER_NOT_FOUND có thể là mã lỗi khi không tìm thấy người dùng
+        }
+        return userAddressGroupRepository.findById(id)
                 .map(existingAddress -> {
+                    // Cập nhật tất cả các bản ghi khác với isActive = false
+                    userAddressGroupRepository.updateAllIsActiveFalseExcept(id);
+
+                    // Cập nhật các thuộc tính khác của UserAddressGroup
                     userAddressGroupMapper.updateUserAddressGroup(existingAddress, updatedAddressRequest);
-                    return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroupRepository.save(existingAddress));
+
+                    // Đảm bảo isActive của bản ghi hiện tại là true
+                    existingAddress.setIsActive(true);
+
+                    // Lưu và trả về đối tượng đã cập nhật
+                    return userAddressGroupMapper.toUserAddressGroupResponse(
+                            userAddressGroupRepository.save(existingAddress)
+                    );
                 })
                 .orElseThrow(() -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND));
+
     }
 
     public UserAddressGroup updateStatus(Long id, Boolean status) {

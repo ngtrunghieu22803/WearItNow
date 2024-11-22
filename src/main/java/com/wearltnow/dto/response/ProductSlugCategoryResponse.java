@@ -13,7 +13,7 @@ import java.util.List;
 public class ProductSlugCategoryResponse {
     private Long productId;
     private String name;
-    private BigDecimal price;
+    private Double price;
     private String image;
     private String description;
     private Boolean isActive;

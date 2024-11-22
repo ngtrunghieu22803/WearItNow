@@ -2,6 +2,7 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
 import com.wearltnow.dto.response.UserAddressGroupResponse;
 import com.wearltnow.mapper.UserAddressGroupMapper;
 import com.wearltnow.model.UserAddressGroup;
@@ -45,7 +46,7 @@ public class UserAddressGroupController {
     // Cập nhật địa chỉ
     @PutMapping("/{id}")
     public ApiResponse<UserAddressGroupResponse> updateAddress(@PathVariable Long id,
-                                                               @RequestBody UserAddressGroupCreationRequest request) {
+                                                               @RequestBody UserAddressGroupUpdationRequest request) {
         return ApiResponse.<UserAddressGroupResponse>builder()
                 .result(userAddressGroupService.update(id, request))
                 .build();

@@ -13,6 +13,7 @@ import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.OrderMapper;
 import com.wearltnow.model.*;
 import com.wearltnow.repository.*;
+import com.wearltnow.specification.OrderSpecification;
 import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -21,10 +22,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -44,8 +47,11 @@ public class OrderService {
     UserAddressGroupRepository userAddressGroupRepository;
     CartService cartService;
     ProductInventoryRepository productInventoryRepository;
-    private final DiscountCodeService discountCodeService;
-    private final DiscountCodeRepository discountCodeRepository;
+    DiscountCodeService discountCodeService;
+    DiscountCodeRepository discountCodeRepository;
+    private final NotificationService notificationService;
+    private final UserService userService;
+    private final ProductService productService;
 
 
     @Transactional
@@ -116,6 +122,9 @@ public class OrderService {
         if(checkoutRequest.getUserId() != null)
          cartService.removeCart(checkoutRequest.getUserId());
         // Chuyển đổi và trả về OrderResponse
+        User admin = userService.findAdmin();
+        notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận.");
+
         return createOrderResponse(order);
     }
 
@@ -155,32 +164,68 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
-        // Kiểm tra nếu trạng thái là CANCELED và không thể hủy
+
         if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
         }
-
-        // Cập nhật trạng thái mới cho đơn hàng
+        if (order.getStatus().equals(OrderStatus.CANCELED)) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+        }
         order.setStatus(newStatus);
 
-        // Nếu trạng thái mới là CANCELED, khôi phục lại số lượng hàng trong kho
         if (newStatus.equals(OrderStatus.CANCELED)) {
             order.getOrderDetails().forEach(this::restoreInventory);
         }
-
-        // Lưu thay đổi
         Order updatedOrder = orderRepository.save(order);
 
         // Trả về phản hồi đơn hàng đã cập nhật
         return orderMapper.toOrderResponseDTO(updatedOrder);
     }
 
+    public OrderResponse clientUpdateOrderStatus(Long orderId, String newStatus, Long clientId) {
+        // Lấy đơn hàng từ cơ sở dữ liệu
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
-    public PageResponse<OrderResponse> getAllOrders(int page, int size) {
+        if (order.getUser() == null || order.getUser().getUserId() == null) {
+            throw new AppException(ErrorCode.ORDER_ACCESS_DENIED);
+        }
+        else {
+            if (!(order.getUser().getUserId().equals(clientId))) {
+                throw new AppException(ErrorCode.ORDER_ACCESS_DENIED);
+            }
+            if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
+                throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+            }
+            order.setStatus(newStatus);
+
+            if (newStatus.equals(OrderStatus.CANCELED)) {
+                order.getOrderDetails().forEach(this::restoreInventory);
+            }
+            Order updatedOrder = orderRepository.save(order);
+            return orderMapper.toOrderResponseDTO(updatedOrder);
+        }
+    }
+
+    public boolean isValidOrderStatus(String orderStatus) {
+        List<String> validStatuses = Arrays.asList(OrderStatus.CONFIRMED,OrderStatus.DELIVERED,
+                OrderStatus.SHIPPED,OrderStatus.CANCELED);
+        return validStatuses.contains(orderStatus.toUpperCase());
+    }
+
+
+    public PageResponse<OrderResponse> getAllOrders(int page, int size, String orderCode, String status, BigDecimal minTotalAmount, BigDecimal maxTotalAmount) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
 
-        var pageData = orderRepository.findAll(pageable);
+        // Tạo Specification với các bộ lọc
+        Specification<Order> specification = Specification.where(OrderSpecification.hasOrderCode(orderCode))
+                .and(OrderSpecification.hasStatus(status))
+                .and(OrderSpecification.hasTotalAmountGreaterThanOrEqual(minTotalAmount))
+                .and(OrderSpecification.hasTotalAmountLessThanOrEqual(maxTotalAmount));
+
+        var pageData = orderRepository.findAll(specification, pageable);
+
         return PageResponse.<OrderResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
@@ -189,6 +234,9 @@ public class OrderService {
                 .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
                 .build();
     }
+
+
+
 
     public PageResponse<OrderResponse> findOrdersByUserId(Long userId, int page, int size) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
@@ -205,14 +253,14 @@ public class OrderService {
     }
 
     private void updateInventory(CartItem cartItem) {
+        productService.deleteAllProductCache();
         Product product = productRepository.findById(cartItem.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
         // Tìm ProductInventory dựa vào productInventoryId
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         product, cartItem.getColor(), cartItem.getSize())
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
-
-        if (productInventory.getQuantity() < cartItem.getQuantity()) {
+            if (productInventory.getQuantity() < cartItem.getQuantity()) {
             throw new AppException(ErrorCode.INSUFFICIENT_INVENTORY);
         }
 
@@ -221,13 +269,28 @@ public class OrderService {
     }
 
     private void restoreInventory(OrderDetail orderDetail) {
+        productService.deleteAllProductCache();
+
+        // Kiểm tra xem ProductInventory đã tồn tại chưa
         ProductInventory productInventory = productInventoryRepository.findByProductAndColorAndSize(
                         orderDetail.getProduct(), orderDetail.getColor(), orderDetail.getSize())
-                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
+                .orElseGet(() -> {
+                    // Nếu chưa tồn tại, tạo mới ProductInventory
+                    ProductInventory newInventory = new ProductInventory();
+                    newInventory.setProduct(orderDetail.getProduct());
+                    newInventory.setColor(orderDetail.getColor());
+                    newInventory.setSize(orderDetail.getSize());
+                    newInventory.setQuantity(0);
+                    return newInventory;
+                });
 
+        // Cập nhật số lượng sản phẩm trong kho
         productInventory.setQuantity(productInventory.getQuantity() + orderDetail.getQuantity());
+
+        // Lưu lại vào cơ sở dữ liệu
         productInventoryRepository.save(productInventory);
     }
+
 
     private UserAddressGroup getUserAddressGroup(Long userId, AddressRequest addressRequest) {
         // Nếu có userId, lấy địa chỉ từ CSDL
@@ -246,7 +309,6 @@ public class OrderService {
             userAddressGroup.setIsActive(true); // Cần đặt thuộc tính này nhưng không lưu vào CSDL
             return userAddressGroup; // Trả về địa chỉ mà không lưu vào CSDL
         }
-
         throw new AppException(ErrorCode.USER_ADDRESS_NOTFOUND);
     }
 
@@ -277,14 +339,17 @@ public class OrderService {
             Product product = productRepository.findById(cartItem.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
+            // Lấy giá từ bảng giá
+            Double price = productService.getProductPrice(cartItem.getProductId()); // Sử dụng phương thức getProductPrice để lấy giá từ bảng giá
+
             // Tạo đối tượng OrderDetail
             OrderDetail orderDetail = new OrderDetail();
             orderDetail.setProduct(product);
-            orderDetail.setPrice(BigDecimal.valueOf(product.getPrice()));
+            orderDetail.setPrice(BigDecimal.valueOf(price)); // Đặt giá từ bảng giá
             orderDetail.setQuantity(cartItem.getQuantity());
             orderDetail.setColor(cartItem.getColor());
             orderDetail.setSize(cartItem.getSize());
-            orderDetail.setOrder(order); // Gán đơn hàng cho OrderDetail
+            orderDetail.setOrder(order);
 
             // Thêm vào danh sách orderDetails
             orderDetails.add(orderDetail);
@@ -299,7 +364,8 @@ public class OrderService {
         return orderDetails;
     }
 
-        private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
+
+    private BigDecimal calculateTotalAmount(List<OrderDetail> orderDetails) {
             BigDecimal totalOrderAmount = orderDetails.stream()
                     .map(detail -> detail.getPrice().multiply(BigDecimal.valueOf(detail.getQuantity())))
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -355,7 +421,7 @@ public class OrderService {
         orderResponse.setTotalOrder(order.getOrderTotal());
         orderResponse.setShippingFee(order.getShippingFee());
         orderResponse.setExpected_delivery_time(order.getExpected_delivery_time());
-        orderResponse.setDiscount_amount(order.getDiscountAmount());
+        orderResponse.setDiscountAmount(order.getDiscountAmount());
         return orderResponse;
     }
 

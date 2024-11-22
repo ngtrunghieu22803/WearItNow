@@ -1,0 +1,90 @@
+package com.wearltnow.service;
+
+import com.wearltnow.dto.response.NotificationResponse;
+import com.wearltnow.dto.response.RoleResponse;
+import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.exception.AppException;
+import com.wearltnow.exception.ErrorCode;
+import com.wearltnow.model.Notification;
+import com.wearltnow.model.User;
+import com.wearltnow.repository.NotificationRepository;
+import com.wearltnow.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+    private final UserRepository userRepository;
+    private final SimpMessagingTemplate messagingTemplate;
+
+    public void sendOrderConfirmationNotification(Long adminId, String message) {
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new AppException(ErrorCode.DIRECTOR_NOTFOUND));
+        Notification notification = new Notification();
+        notification.setUser(admin);
+        notification.setMessage(message);
+        notification.setType("order_confirmation");
+
+        notificationRepository.save(notification);
+        messagingTemplate.convertAndSend("/topic/admin-orders", message);
+    }
+
+    // Thêm thông báo mới
+    public Notification addNotification(Notification notification) {
+        return notificationRepository.save(notification);
+    }
+
+    // Lấy tất cả thông báo cho một người dùng cụ thể
+    public List<NotificationResponse> getAllNotificationsForUser(Long userId) {
+        List<Notification> notifications = notificationRepository.findByUser_UserId(userId);
+
+        return notifications.stream()
+                .map(this::convertToNotificationResponse)
+                .collect(Collectors.toList());
+    }
+
+    private NotificationResponse convertToNotificationResponse(Notification notification) {
+        UserResponse userResponse = convertToUserResponse(notification.getUser());
+
+        return NotificationResponse.builder()
+                .id(notification.getId())
+                .message(notification.getMessage())
+                .type(notification.getType())
+                .user(userResponse)
+                .build();
+    }
+
+    private UserResponse convertToUserResponse(User user) {
+        Set<RoleResponse> roleResponses = user.getRoles().stream()
+                .map(role -> RoleResponse.builder()
+                        .name(role.getName())
+                        .build())
+                .collect(Collectors.toSet());
+
+        return UserResponse.builder()
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .lastname(user.getLastname())
+                .firstname(user.getFirstname())
+                .phone(user.getPhone())
+                .email(user.getEmail())
+                .gender(user.getGender())
+                .dob(user.getDob())
+                .roles(roleResponses)
+                .build();
+    }
+
+
+    // Xóa thông báo theo ID
+    public void deleteNotification(Long id) {
+        notificationRepository.deleteById(id);
+    }
+}
