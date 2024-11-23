@@ -19,7 +19,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@SQLDelete(sql = "UPDATE discounts SET deleted = true WHERE discounts_id = ?")
+@SQLDelete(sql = "UPDATE discount_codes SET deleted = true WHERE id = ?")
 public class DiscountCode extends AbstractModel {
 
     @Id
