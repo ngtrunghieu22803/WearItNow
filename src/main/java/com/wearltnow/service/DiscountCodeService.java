@@ -145,5 +145,8 @@ public class DiscountCodeService {
         discountCodeRepository.save(discountCode);
     }
 
-
+    public void delete(Long id){
+        discountCodeRepository.delete(discountCodeRepository.findById(id).
+                orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_CODE_NOT_FOUND)));
+    }
 }
