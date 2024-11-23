@@ -51,6 +51,25 @@ public class NotificationService {
                 .collect(Collectors.toList());
     }
 
+    public NotificationResponse updateNotification(Long id, Notification updatedNotification) {
+        // Tìm thông báo theo ID, nếu không có sẽ throw exception
+        Notification existingNotification = notificationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.NOTIFICATION_NOT_FOUND));
+
+        // Cập nhật thông tin
+        existingNotification.setMessage(updatedNotification.getMessage());
+        existingNotification.setType(updatedNotification.getType());
+        existingNotification.setStatus(updatedNotification.getStatus());
+        if (updatedNotification.getUser() != null) {
+            existingNotification.setUser(updatedNotification.getUser());
+        }
+        Notification savedNotification = notificationRepository.save(existingNotification);
+
+        // Chuyển đổi sang NotificationResponse và trả về
+        return convertToNotificationResponse(savedNotification);
+    }
+
+
     private NotificationResponse convertToNotificationResponse(Notification notification) {
         UserResponse userResponse = convertToUserResponse(notification.getUser());
 
@@ -59,6 +78,7 @@ public class NotificationService {
                 .message(notification.getMessage())
                 .type(notification.getType())
                 .user(userResponse)
+                .status(notification.getStatus())
                 .build();
     }
 

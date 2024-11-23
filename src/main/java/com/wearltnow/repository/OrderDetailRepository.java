@@ -19,7 +19,7 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> 
             @Param("startDate") LocalDateTime startDate,
             @Param("endDate") LocalDateTime endDate);
 
-    @Query("SELECT new com.wearltnow.dto.response.ProductStatsResponse(od.product.name, SUM(od.quantity), SUM(CAST(od.quantity * od.product.price AS double))) " +
+    @Query("SELECT new com.wearltnow.dto.response.ProductStatsResponse(od.product.name, SUM(od.quantity), SUM(CAST(od.quantity * od.price AS double))) " +
             "FROM OrderDetail od " +
             "GROUP BY od.product.name " +
             "ORDER BY SUM(od.quantity) DESC")

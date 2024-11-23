@@ -35,6 +35,14 @@ public class UserAddressGroupController {
                 .result(addressGroups)
                 .build();
     }
+    // Lấy địa chỉ đang active
+    @GetMapping("is-active/{userId}")
+    public ApiResponse<UserAddressGroupResponse> getAddressGroupByIdAndIsActive(@PathVariable Long userId) {
+        UserAddressGroupResponse addressGroups = userAddressGroupService.findByUserIdAndIsActive(userId);
+        return ApiResponse.<UserAddressGroupResponse>builder()
+                .result(addressGroups)
+                .build();
+    }
 
     @PostMapping
     public ApiResponse<UserAddressGroupResponse> createAddress(@RequestBody UserAddressGroupCreationRequest userAddressGroup) {

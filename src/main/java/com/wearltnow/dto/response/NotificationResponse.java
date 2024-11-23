@@ -15,5 +15,7 @@ public class NotificationResponse {
 
     private String type;
 
+    private String status;
+
     private UserResponse user;
 }

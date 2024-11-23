@@ -9,13 +9,17 @@ import com.wearltnow.mapper.UserAddressGroupMapper;
 import com.wearltnow.model.UserAddressGroup;
 import com.wearltnow.repository.UserAddressGroupRepository;
 import com.wearltnow.repository.UserRepository;
+import com.wearltnow.specification.UserAddressGroupSpecification;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class UserAddressGroupService {
 
     @Autowired
@@ -25,21 +29,21 @@ public class UserAddressGroupService {
     @Autowired
     private UserRepository userRepository;
 
-    // Lấy tất cả địa chỉ
-    public List<UserAddressGroupResponse> findAll() {
-        return userAddressGroupRepository.findAll().stream()
+    public List<UserAddressGroupResponse> findAll(boolean isActive) {
+        Specification<UserAddressGroup> spec = Specification.where(UserAddressGroupSpecification.isNotDeleted());
+        if(isActive){
+            spec = spec.and(UserAddressGroupSpecification.isActive());
+        }
+        return userAddressGroupRepository.findAll(spec).stream()
                 .map(userAddressGroupMapper::toUserAddressGroupResponse)
                 .collect(Collectors.toList());
     }
 
 
-    // Lưu địa chỉ mới
     public UserAddressGroupResponse create(UserAddressGroupCreationRequest request) {
         if (request.getUserId() == null) {
             throw new AppException(ErrorCode.USER_NOTFOUND);
         }
-
-        // Tìm tất cả bản ghi với userId và isActive là true
         List<UserAddressGroup> existingActiveGroups = userAddressGroupRepository.findAllByUser_UserIdAndIsActiveTrue(request.getUserId());
         for (UserAddressGroup activeGroup : existingActiveGroups) {
             activeGroup.setIsActive(false);
@@ -47,7 +51,7 @@ public class UserAddressGroupService {
         }
 
         UserAddressGroup userAddressGroup = userAddressGroupMapper.toUserAddressGroup(request);
-        userAddressGroup.setIsActive(true); // Đảm bảo giá trị isActive là true
+        userAddressGroup.setIsActive(true);
         userAddressGroup = userAddressGroupRepository.save(userAddressGroup);
         return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroup);
     }
@@ -58,20 +62,17 @@ public class UserAddressGroupService {
         );
         boolean userExists = userRepository.existsById(updatedAddressRequest.getUserId());
         if (!userExists) {
-            throw new AppException(ErrorCode.USER_NOTFOUND);  // ErrorCode.USER_NOT_FOUND có thể là mã lỗi khi không tìm thấy người dùng
+            throw new AppException(ErrorCode.USER_NOTFOUND);
         }
         return userAddressGroupRepository.findById(id)
                 .map(existingAddress -> {
-                    // Cập nhật tất cả các bản ghi khác với isActive = false
-                    userAddressGroupRepository.updateAllIsActiveFalseExcept(id);
-
-                    // Cập nhật các thuộc tính khác của UserAddressGroup
+                    List<UserAddressGroup> existingActiveGroups = userAddressGroupRepository.findAllByUser_UserIdAndIsActiveTrue(existingAddress.getUser().getUserId());
+                    for (UserAddressGroup activeGroup : existingActiveGroups) {
+                        activeGroup.setIsActive(false);
+                        userAddressGroupRepository.save(activeGroup);
+                    }
                     userAddressGroupMapper.updateUserAddressGroup(existingAddress, updatedAddressRequest);
-
-                    // Đảm bảo isActive của bản ghi hiện tại là true
                     existingAddress.setIsActive(true);
-
-                    // Lưu và trả về đối tượng đã cập nhật
                     return userAddressGroupMapper.toUserAddressGroupResponse(
                             userAddressGroupRepository.save(existingAddress)
                     );
@@ -113,5 +114,9 @@ public class UserAddressGroupService {
         return userAddressGroupMapper.toUserAddressGroupResponseList(userAddressGroups);
     }
 
-
+    public UserAddressGroupResponse findByUserIdAndIsActive(Long id) {
+        UserAddressGroup userAddressGroup = userAddressGroupRepository.findByUserUserIdAndIsActive(id, true)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_ADDRESS_NOTFOUND));
+        return userAddressGroupMapper.toUserAddressGroupResponse(userAddressGroup);
+    }
 }
