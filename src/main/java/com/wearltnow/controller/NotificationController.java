@@ -51,4 +51,15 @@ public class NotificationController {
                 .message("Notification sent to admin!")
                 .build();
     }
+
+    @PutMapping("/{id}")
+    public ApiResponse<NotificationResponse> updateNotification(
+            @PathVariable Long id,
+            @RequestBody Notification updatedNotification) {
+        NotificationResponse response = notificationService.updateNotification(id, updatedNotification);
+        return ApiResponse.<NotificationResponse>builder()
+                .result(response)
+                .build();
+    }
+
 }
