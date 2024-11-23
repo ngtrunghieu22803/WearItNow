@@ -34,7 +34,8 @@ public interface CategoryMapper {
             return Collections.emptyList();
         }
         return subCategories.stream()
-                .map(this::toSubCategoryResponse) // Sử dụng toSubCategoryResponse để ánh xạ đúng
+                .filter(subCategory -> subCategory.getDeleted() == null || !subCategory.getDeleted()) // Lọc chưa bị xóa
+                .map(this::toSubCategoryResponse) // Sử dụng toSubCategoryResponse để ánh xạ
                 .collect(Collectors.toList());
     }
 }

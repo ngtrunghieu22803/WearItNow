@@ -123,7 +123,9 @@ public class OrderService {
          cartService.removeCart(checkoutRequest.getUserId());
         // Chuyển đổi và trả về OrderResponse
         User admin = userService.findAdmin();
-        notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận.");
+        notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận: " +
+                order.getOrder_code());
+
 
         return createOrderResponse(order);
     }

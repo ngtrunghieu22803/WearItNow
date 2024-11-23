@@ -115,5 +115,12 @@ public class DiscountCodeController {
             }
         }
 
+        @DeleteMapping("{id}")
+    public ApiResponse<Void> deleteDiscountCode(@PathVariable Long id) {
+        discountCodeService.delete(id);
+        return ApiResponse.<Void>builder()
+                .message("delete discount code successfully.")
+                .build();
+        }
 
 }
