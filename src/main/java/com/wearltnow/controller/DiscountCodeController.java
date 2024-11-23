@@ -31,7 +31,6 @@ public class DiscountCodeController {
     @Autowired
     private UserRepository userRepository;
 
-    // API kiểm tra và áp dụng mã giảm giá cho đơn hàng
     @PostMapping("/apply")
     public BigDecimal applyDiscountCode(@RequestParam String code, @RequestParam Long orderId, @RequestParam Long userId) {
         Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(code);
