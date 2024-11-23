@@ -1,8 +1,10 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.DiscountCodeRequest;
 import com.wearltnow.dto.response.DiscountCodeResponse;
+import com.wearltnow.dto.response.SupplierResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.DiscountCode;
@@ -31,6 +33,15 @@ public class DiscountCodeController {
     @Autowired
     private UserRepository userRepository;
 
+    @GetMapping
+    public ApiResponse<PageResponse<DiscountCodeResponse>> getAllDiscounts
+            (@RequestParam(value = "page", required = false, defaultValue = "1") int page,
+             @RequestParam(value = "size", required = false, defaultValue = "8") int size) {
+        return ApiResponse.<PageResponse<DiscountCodeResponse>>builder()
+                .result(discountCodeService.getAllDiscount(page, size))
+                .build();
+    }
+    // API kiểm tra và áp dụng mã giảm giá cho đơn hàng
     @PostMapping("/apply")
     public BigDecimal applyDiscountCode(@RequestParam String code, @RequestParam Long orderId, @RequestParam Long userId) {
         Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(code);
@@ -103,4 +114,6 @@ public class DiscountCodeController {
                         .build();
             }
         }
+
+
 }

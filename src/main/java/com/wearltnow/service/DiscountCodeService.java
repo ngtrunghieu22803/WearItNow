@@ -1,7 +1,9 @@
 package com.wearltnow.service;
 
+import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.DiscountCodeRequest;
 import com.wearltnow.dto.response.DiscountCodeResponse;
+import com.wearltnow.dto.response.SupplierResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.DiscountCodeMapper;
@@ -14,6 +16,9 @@ import com.wearltnow.repository.DiscountCodeRepository;
 import com.wearltnow.repository.UserGroupRepository;
 import com.wearltnow.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -36,6 +41,19 @@ public class DiscountCodeService {
     @Autowired
     private UserRepository userRepository;
 
+    public PageResponse<DiscountCodeResponse> getAllDiscount(int page, int size){
+        Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
+        Pageable pageable = PageRequest.of(page - 1, size, sort);
+
+        var pageData = discountCodeRepository.findAllByDeletedFalse(pageable);
+        return PageResponse.<DiscountCodeResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream().map(discountCodeMapper::toDTO).toList())
+                .build();
+    }
     // Kiểm tra mã giảm giá có hợp lệ không (theo nhóm khách hàng và thời gian)
     public boolean isDiscountValid(DiscountCode discountCode, User user) {
         if (LocalDateTime.now().isBefore(discountCode.getStartDate()) || LocalDateTime.now().isAfter(discountCode.getEndDate())) {
@@ -126,4 +144,6 @@ public class DiscountCodeService {
         discountCode.getUsers().addAll(users);
         discountCodeRepository.save(discountCode);
     }
+
+
 }
