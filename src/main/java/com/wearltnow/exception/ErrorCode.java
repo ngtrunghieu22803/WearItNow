@@ -51,12 +51,13 @@ public enum ErrorCode {
     SOME_USER_NOT_FOUND(1032, "Some user in list not found!!", HttpStatus.NOT_FOUND),
     SUPPLIER_NOT_FOUND(1033, "Supplier not found!!", HttpStatus.NOT_FOUND),
     DISCOUNT_CODE_NOT_VALID_FOR_THIS_USER(1034, "The discount code is not valid for this user!!", HttpStatus.BAD_REQUEST),
-    DIRECTOR_NOTFOUND(1035, "Không tìm thấy giám đốc", HttpStatus.NOT_FOUND),
-    ORDER_ACCESS_DENIED(1036, "Bạn không có quyền chỉnh sửa đơn đặt hàng này", HttpStatus.FORBIDDEN),
-    PRODUCT_PRICE_NOT_FOUND(1037, "Không tìm thấy giá sản phẩm", HttpStatus.NOT_FOUND),
-    PRICE_NOT_FOUND(1038, "Giá không tìm thấy", HttpStatus.NOT_FOUND),
-    ORDER_ALREADY_CANCELED(1039, "Đơn hàng đã bị hủy", HttpStatus.CONFLICT),
-    PAYMENT_TYPE_NOTFOUND(1040, "Payment Type Not Found", HttpStatus.NOT_FOUND),
+    DIRECTOR_NOTFOUND(1035, "Director Not Found", HttpStatus.NOT_FOUND),
+    ORDER_ACCESS_DENIED(1036, "You have no permission to edit this order", HttpStatus.FORBIDDEN),
+    PRODUCT_PRICE_NOT_FOUND(1037, "Product Price Not Found", HttpStatus.NOT_FOUND),
+    PRICE_NOT_FOUND(1038, "Price Not Found", HttpStatus.NOT_FOUND),
+    ORDER_ALREADY_CANCELED(1039, "Order already cancelled", HttpStatus.CONFLICT),
+    PAYMENT_TYPE_NOTFOUND(1040,   "Payment type not found", HttpStatus.NOT_FOUND),
+
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;
 

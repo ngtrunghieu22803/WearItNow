@@ -7,9 +7,12 @@ import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
 import com.wearltnow.model.Category;
+import com.wearltnow.model.Product;
 import com.wearltnow.model.Supplier;
 import com.wearltnow.repository.CategoryRepository;
 import com.wearltnow.repository.SupplierRepository;
+import com.wearltnow.specification.CategorySpecification;
+import com.wearltnow.specification.ProductSpecification;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -31,11 +35,17 @@ public class CategoryService {
     CloudinaryService cloudinaryService;
     private final SupplierRepository supplierRepository;
 
-    public PageResponse<CategoryResponse> getAllCategories(int page, int size) {
+    public PageResponse<CategoryResponse> getAllCategories(int page, int size, String categoryName, String supplierName) {
         Sort sort = Sort.by(Sort.Direction.ASC, "categoryId");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-
-        var pageData = categoryRepository.findAllByDeletedFalse(pageable);
+        Specification<Category> specification = Specification.where(CategorySpecification.isNotDeleted());
+        if (categoryName != null) {
+            specification = specification.and(CategorySpecification.hasName(categoryName));
+        }
+        if(supplierName != null){
+            specification = specification.and(CategorySpecification.hasSupplier(supplierName));
+        }
+        var pageData = categoryRepository.findAll(specification,pageable);
         return PageResponse.<CategoryResponse>builder()
                 .currentPage(page)
                 .pageSize(pageData.getSize())
@@ -90,6 +100,10 @@ public class CategoryService {
 
         category = categoryRepository.save(category);
         return categoryMapper.toCategoryResponse(category);
+    }
+
+    public void delete(Long categoryId){
+        categoryRepository.deleteById(categoryId);
     }
 
 }

@@ -20,5 +20,4 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     Page<Product> findAllByDeletedFalse(Pageable pageable);
     Optional<Product> findByProductIdAndDeletedFalse(Long productId);
-
 }

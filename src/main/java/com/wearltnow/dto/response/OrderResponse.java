@@ -14,6 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderResponse {
     private Long orderId;
+    private Long paymentId;
     private Long userId;
     private String order_code;
     private BigDecimal totalOrder;

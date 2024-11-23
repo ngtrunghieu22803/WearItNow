@@ -1,5 +1,6 @@
 package com.wearltnow.dto.response;
 
+import com.wearltnow.model.Supplier;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -19,5 +20,5 @@ public class CategoryResponse {
     private String slug;
     private Long parentId;
     private List<SubCategoryResponse> subCategories;
-    private Long supplierId;
+    private SupplierResponse supplier;
 }
