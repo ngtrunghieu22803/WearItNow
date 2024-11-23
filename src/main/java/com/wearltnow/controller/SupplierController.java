@@ -52,7 +52,7 @@ public class SupplierController {
     }
 
     @DeleteMapping("/{id}")
-    ApiResponse<SupplierResponse> deleteSuplliers(@PathVariable("id") Long id) {
+    ApiResponse<SupplierResponse> deleteSuplier(@PathVariable("id") Long id) {
         supplierService.deleteSupplier(id);
         return ApiResponse.<SupplierResponse>builder()
                 .message("Deleted supplier")
