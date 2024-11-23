@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
@@ -24,6 +25,7 @@ public class OrderResponse {
     private String status;
     private String payment_status;
     private String expected_delivery_time;
+    private LocalDateTime createdAt;
     private List<OrderDetailResponse> orderDetails;
 
 }

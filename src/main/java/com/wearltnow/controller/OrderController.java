@@ -79,7 +79,7 @@ public class OrderController {
         // Gọi service để cập nhật trạng thái đơn hàng
         if(!orderService.isValidOrderStatus(newStatus)){
             return ApiResponse.<OrderResponse>builder()
-                    .message("Payment Status Not Valid")
+                    .message("Order Status Not Valid")
                     .build();
         }
         OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);
