@@ -1,9 +1,9 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.request.ProductInventoryCreationRequest;
-import com.wearltnow.dto.request.ProductInventoryUpdationRequest;
-import com.wearltnow.dto.response.ProductInventoryResponse;
+import com.wearltnow.dto.request.product.ProductInventoryCreationRequest;
+import com.wearltnow.dto.request.product.ProductInventoryUpdationRequest;
+import com.wearltnow.dto.response.product.ProductInventoryResponse;
 import com.wearltnow.service.ProductInventoryService;
 import com.wearltnow.util.MessageUtils;
 import lombok.RequiredArgsConstructor;

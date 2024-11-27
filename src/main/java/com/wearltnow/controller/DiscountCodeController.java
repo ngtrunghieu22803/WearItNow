@@ -2,9 +2,8 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.DiscountCodeRequest;
-import com.wearltnow.dto.response.DiscountCodeResponse;
-import com.wearltnow.dto.response.SupplierResponse;
+import com.wearltnow.dto.request.discount.DiscountCodeRequest;
+import com.wearltnow.dto.response.discount.DiscountCodeResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.DiscountCode;
@@ -14,7 +13,6 @@ import com.wearltnow.repository.UserRepository;
 import com.wearltnow.service.DiscountCodeService;
 import com.wearltnow.service.OrderService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;

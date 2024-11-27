@@ -2,9 +2,9 @@ package com.wearltnow.controller;
 
 import com.wearltnow.constant.PaymentStatus;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.request.PaymentRequest;
-import com.wearltnow.dto.response.PaymentResponse;
-import com.wearltnow.dto.response.PaymentStatusResponse;
+import com.wearltnow.dto.request.payment.PaymentRequest;
+import com.wearltnow.dto.response.payment.PaymentResponse;
+import com.wearltnow.dto.response.payment.PaymentStatusResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.model.PaymentTypes;
 import com.wearltnow.service.PaymentService;
@@ -14,7 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
 
 @RestController

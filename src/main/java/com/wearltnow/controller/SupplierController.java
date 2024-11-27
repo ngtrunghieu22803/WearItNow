@@ -2,11 +2,9 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.SupplierCreationRequest;
-import com.wearltnow.dto.request.SupplierUpdateRequest;
-import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.SupplierResponse;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.request.supplier.SupplierCreationRequest;
+import com.wearltnow.dto.request.supplier.SupplierUpdateRequest;
+import com.wearltnow.dto.response.supplier.SupplierResponse;
 import com.wearltnow.service.SupplierService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;

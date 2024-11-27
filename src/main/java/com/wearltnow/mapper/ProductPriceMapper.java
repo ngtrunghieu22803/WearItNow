@@ -1,7 +1,7 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.ProductPriceRequest;
-import com.wearltnow.dto.response.ProductPriceResponse;
+import com.wearltnow.dto.request.price.ProductPriceRequest;
+import com.wearltnow.dto.response.price.ProductPriceResponse;
 import com.wearltnow.model.ProductPrice;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

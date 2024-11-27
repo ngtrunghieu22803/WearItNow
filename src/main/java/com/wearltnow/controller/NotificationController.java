@@ -1,7 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.NotificationResponse;
+import com.wearltnow.dto.response.notify.NotificationResponse;
 import com.wearltnow.model.Notification;
 import com.wearltnow.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;

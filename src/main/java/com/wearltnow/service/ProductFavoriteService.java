@@ -1,5 +1,5 @@
 package com.wearltnow.service;
-import com.wearltnow.dto.response.ProductFavoriteResponse;
+import com.wearltnow.dto.response.product.ProductFavoriteResponse;
 import com.wearltnow.mapper.ProductFavoriteMapper;
 import com.wearltnow.model.ProductFavorite;
 import com.wearltnow.model.User;

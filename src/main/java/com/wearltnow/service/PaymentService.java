@@ -1,10 +1,10 @@
 package com.wearltnow.service;
 
 import com.wearltnow.constant.PaymentStatus;
-import com.wearltnow.dto.request.PaymentRequest;
-import com.wearltnow.dto.request.QRRequest;
-import com.wearltnow.dto.response.PaymentResponse;
-import com.wearltnow.dto.response.PaymentStatusResponse;
+import com.wearltnow.dto.request.payment.PaymentRequest;
+import com.wearltnow.dto.request.payment.QRRequest;
+import com.wearltnow.dto.response.payment.PaymentResponse;
+import com.wearltnow.dto.response.payment.PaymentStatusResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.Order;
@@ -19,7 +19,6 @@ import org.cloudinary.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;

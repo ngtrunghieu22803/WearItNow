@@ -1,15 +1,14 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.ProductStatsResponse;
-import com.wearltnow.dto.response.StatisticsResponse;
+import com.wearltnow.dto.response.statistic.ProductLeastSellResponse;
+import com.wearltnow.dto.response.statistic.ProductStatsResponse;
+import com.wearltnow.dto.response.statistic.StatisticsResponse;
 import com.wearltnow.service.StatisticsService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @RestController
@@ -124,5 +123,13 @@ public class StatisticsController {
 
         // Gọi service để lấy thống kê tổng số lượng bán ra cho từng danh mục
         return statisticsService.countTotalQuantityByCategories(fromDate, toDate);
+    }
+
+    @GetMapping("/least-selling")
+    public ApiResponse<List<ProductLeastSellResponse>> getLeastSellingProducts() {
+        List<ProductLeastSellResponse> products = statisticsService.getLeastSellingProductsInStock();
+        return ApiResponse.<List<ProductLeastSellResponse>>builder()
+                .result(products)
+                .build();
     }
 }

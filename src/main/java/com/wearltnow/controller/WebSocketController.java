@@ -1,7 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.config.WebSocketEventListener;
-import com.wearltnow.dto.request.MessageRequest;
+import com.wearltnow.dto.request.message.MessageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;

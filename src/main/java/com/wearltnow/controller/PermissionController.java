@@ -1,8 +1,8 @@
 package com.wearltnow.controller;
 
-import com.wearltnow.dto.request.PermissionRequest;
+import com.wearltnow.dto.request.auth.PermissionRequest;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.PermissionResponse;
+import com.wearltnow.dto.response.auth.PermissionResponse;
 import com.wearltnow.service.PermissionService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

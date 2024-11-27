@@ -1,7 +1,8 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.response.ProductStatsResponse;
-import com.wearltnow.dto.response.StatisticsResponse;
+import com.wearltnow.dto.response.statistic.ProductLeastSellResponse;
+import com.wearltnow.dto.response.statistic.ProductStatsResponse;
+import com.wearltnow.dto.response.statistic.StatisticsResponse;
 import com.wearltnow.model.Order;
 import com.wearltnow.model.OrderDetail;
 import com.wearltnow.repository.OrderDetailRepository;
@@ -164,7 +165,11 @@ public class StatisticsService {
         return categoryStats;
     }
 
-
+    // find những sản phẩm chua ban dc hoac ban e
+    public List<ProductLeastSellResponse> getLeastSellingProductsInStock() {
+        LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
+        return orderDetailRepository.findLeastSellingProductsInStock(thirtyDaysAgo);
+    }
 
 
 }
