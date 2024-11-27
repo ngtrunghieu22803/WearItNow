@@ -1,8 +1,6 @@
 stages:
   - build
   - deploy
-  - showlog
-
 build:
   stage: build
   timeout: 2h
@@ -15,7 +13,6 @@ build:
     - ci/cd
   only:
     - tags
-
 deploy:
   stage: deploy
   variables:
@@ -23,7 +20,7 @@ deploy:
   script:
     - echo "1" | sudo -S cp target/wearItnow-0.0.1-SNAPSHOT.war /home/quan/datas/wearltnow
     - echo "1" | sudo -S chown -R wearltnow. /home/quan/datas/wearltnow
-    - PID=\$(pgrep -f 'wearItnow-0.0.1-SNAPSHOT.war') && [ -n "\$PID" ] && sudo kill -9 \$PID || echo "No process found to kill"
+    - echo "1" | sudo -S sh -c "kill -9 \$(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print \$2}')"
     - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; nohup java -jar wearItnow-0.0.1-SNAPSHOT.war 2>&1 &"
   tags:
     - ci/cd
