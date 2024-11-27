@@ -1,8 +1,8 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
-import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
-import com.wearltnow.dto.response.UserAddressGroupResponse;
+import com.wearltnow.dto.request.user.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.user.UserAddressGroupUpdationRequest;
+import com.wearltnow.dto.response.user.UserAddressGroupResponse;
 import com.wearltnow.model.UserAddressGroup;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

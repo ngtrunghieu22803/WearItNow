@@ -1,10 +1,8 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.DiscountCodeRequest;
-import com.wearltnow.dto.response.DiscountCodeResponse;
-import com.wearltnow.dto.response.SupplierResponse;
+import com.wearltnow.dto.request.discount.DiscountCodeRequest;
+import com.wearltnow.dto.response.discount.DiscountCodeResponse;
 import com.wearltnow.model.DiscountCode;
-import com.wearltnow.model.Supplier;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;

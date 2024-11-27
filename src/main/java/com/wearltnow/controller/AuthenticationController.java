@@ -1,10 +1,10 @@
 package com.wearltnow.controller;
 
 import com.nimbusds.jose.JOSEException;
-import com.wearltnow.dto.request.*;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.AuthenticationResponse;
-import com.wearltnow.dto.response.IntrospectResponse;
+import com.wearltnow.dto.request.auth.*;
+import com.wearltnow.dto.response.auth.AuthenticationResponse;
+import com.wearltnow.dto.response.auth.IntrospectResponse;
 import com.wearltnow.service.AuthenticationService;
 import com.wearltnow.service.OtpStorage;
 import com.wearltnow.util.MessageUtils;

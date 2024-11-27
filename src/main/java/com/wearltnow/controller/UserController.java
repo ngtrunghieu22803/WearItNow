@@ -1,12 +1,11 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.UserCreationRequest;
-import com.wearltnow.dto.request.UserUpdatePasswordRequest;
-import com.wearltnow.dto.request.UserUpdateRequest;
+import com.wearltnow.dto.request.user.UserCreationRequest;
+import com.wearltnow.dto.request.user.UserUpdatePasswordRequest;
+import com.wearltnow.dto.request.user.UserUpdateRequest;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.ProductResponse;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -14,8 +13,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @Slf4j
 @RestController

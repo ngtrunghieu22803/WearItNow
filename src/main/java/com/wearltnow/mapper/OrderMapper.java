@@ -1,7 +1,7 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.response.OrderDetailResponse;
-import com.wearltnow.dto.response.OrderResponse;
+import com.wearltnow.dto.response.order.OrderDetailResponse;
+import com.wearltnow.dto.response.order.OrderResponse;
 import com.wearltnow.model.Order;
 import com.wearltnow.model.OrderDetail;
 import org.mapstruct.*;

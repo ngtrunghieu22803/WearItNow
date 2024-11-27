@@ -1,8 +1,8 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.request.GhnOrderRequest;
-import com.wearltnow.dto.response.GhnOrderResponse;
-import com.wearltnow.dto.response.GhnShippingFeeResponse;
+import com.wearltnow.dto.request.ghn.GhnOrderRequest;
+import com.wearltnow.dto.response.ghn.GhnOrderResponse;
+import com.wearltnow.dto.response.ghn.GhnShippingFeeResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.cloudinary.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,23 +1,20 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.CategoryCreationRequest;
-import com.wearltnow.dto.response.CategoryResponse;
+import com.wearltnow.dto.request.category.CategoryCreationRequest;
+import com.wearltnow.dto.response.category.CategoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.CategoryMapper;
 import com.wearltnow.model.Category;
-import com.wearltnow.model.Product;
 import com.wearltnow.model.Supplier;
 import com.wearltnow.repository.CategoryRepository;
 import com.wearltnow.repository.SupplierRepository;
 import com.wearltnow.specification.CategorySpecification;
-import com.wearltnow.specification.ProductSpecification;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

@@ -1,9 +1,9 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.request.RoleRequest;
-import com.wearltnow.dto.request.UserRoleRequest;
-import com.wearltnow.dto.response.RoleResponse;
-import com.wearltnow.dto.response.UserRoleResponse;
+import com.wearltnow.dto.request.auth.RoleRequest;
+import com.wearltnow.dto.request.auth.UserRoleRequest;
+import com.wearltnow.dto.response.auth.RoleResponse;
+import com.wearltnow.dto.response.auth.UserRoleResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.RoleMapper;

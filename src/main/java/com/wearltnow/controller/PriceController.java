@@ -1,7 +1,7 @@
 package com.wearltnow.controller;
 
-import com.wearltnow.dto.request.PriceRequest;
-import com.wearltnow.dto.response.PriceResponse;
+import com.wearltnow.dto.request.price.PriceRequest;
+import com.wearltnow.dto.response.price.PriceResponse;
 import com.wearltnow.service.PriceService;
 import com.wearltnow.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;

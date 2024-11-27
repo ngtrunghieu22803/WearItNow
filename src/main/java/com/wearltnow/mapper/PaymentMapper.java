@@ -1,11 +1,8 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.PaymentRequest;
-import com.wearltnow.dto.response.PaymentResponse;
+import com.wearltnow.dto.request.payment.PaymentRequest;
 import com.wearltnow.model.Payment;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring")
 public interface PaymentMapper {

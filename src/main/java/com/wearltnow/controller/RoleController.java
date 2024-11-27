@@ -1,10 +1,10 @@
 package com.wearltnow.controller;
 
-import com.wearltnow.dto.request.RoleRequest;
-import com.wearltnow.dto.request.UserRoleRequest;
+import com.wearltnow.dto.request.auth.RoleRequest;
+import com.wearltnow.dto.request.auth.UserRoleRequest;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.RoleResponse;
-import com.wearltnow.dto.response.UserRoleResponse;
+import com.wearltnow.dto.response.auth.RoleResponse;
+import com.wearltnow.dto.response.auth.UserRoleResponse;
 import com.wearltnow.service.RoleService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;

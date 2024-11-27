@@ -1,9 +1,9 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.request.UserAddressGroupCreationRequest;
-import com.wearltnow.dto.request.UserAddressGroupUpdationRequest;
-import com.wearltnow.dto.response.UserAddressGroupResponse;
+import com.wearltnow.dto.request.user.UserAddressGroupCreationRequest;
+import com.wearltnow.dto.request.user.UserAddressGroupUpdationRequest;
+import com.wearltnow.dto.response.user.UserAddressGroupResponse;
 import com.wearltnow.mapper.UserAddressGroupMapper;
 import com.wearltnow.model.UserAddressGroup;
 import com.wearltnow.service.UserAddressGroupService;

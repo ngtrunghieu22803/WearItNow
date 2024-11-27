@@ -2,8 +2,8 @@ package com.wearltnow.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.wearltnow.dto.request.UserCreationRequest;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.request.user.UserCreationRequest;
+import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.service.UserService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;

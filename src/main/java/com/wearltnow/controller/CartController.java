@@ -1,7 +1,7 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.CartItemResponse;
+import com.wearltnow.dto.response.cart.CartItemResponse;
 import com.wearltnow.model.CartItem;
 import com.wearltnow.service.CartService;
 import com.wearltnow.util.MessageUtils;

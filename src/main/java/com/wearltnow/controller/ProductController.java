@@ -2,10 +2,10 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.ProductCreationRequest;
-import com.wearltnow.dto.request.ProductUpdateRequest;
-import com.wearltnow.dto.response.ProductResponse;
-import com.wearltnow.dto.response.ProductSlugCategoryResponse;
+import com.wearltnow.dto.request.product.ProductCreationRequest;
+import com.wearltnow.dto.request.product.ProductUpdateRequest;
+import com.wearltnow.dto.response.product.ProductResponse;
+import com.wearltnow.dto.response.product.ProductSlugCategoryResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -16,9 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Slf4j

@@ -2,10 +2,10 @@ package com.wearltnow.service;
 
 import com.wearltnow.config.RedisConfig;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.ProductCreationRequest;
-import com.wearltnow.dto.request.ProductUpdateRequest;
-import com.wearltnow.dto.response.ProductResponse;
-import com.wearltnow.dto.response.ProductSlugCategoryResponse;
+import com.wearltnow.dto.request.product.ProductCreationRequest;
+import com.wearltnow.dto.request.product.ProductUpdateRequest;
+import com.wearltnow.dto.response.product.ProductResponse;
+import com.wearltnow.dto.response.product.ProductSlugCategoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductMapper;
@@ -35,7 +35,6 @@ import redis.clients.jedis.Jedis;
 import redis.clients.jedis.params.ScanParams;
 import redis.clients.jedis.resps.ScanResult;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
