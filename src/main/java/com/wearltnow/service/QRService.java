@@ -1,7 +1,7 @@
 package com.wearltnow.service;
 
 import com.luciad.imageio.webp.WebPWriteParam;
-import com.wearltnow.dto.request.QRRequest;
+import com.wearltnow.dto.request.payment.QRRequest;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;

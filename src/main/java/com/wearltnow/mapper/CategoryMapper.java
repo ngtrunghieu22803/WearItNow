@@ -1,8 +1,8 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.CategoryCreationRequest;
-import com.wearltnow.dto.response.CategoryResponse;
-import com.wearltnow.dto.response.SubCategoryResponse;
+import com.wearltnow.dto.request.category.CategoryCreationRequest;
+import com.wearltnow.dto.response.category.CategoryResponse;
+import com.wearltnow.dto.response.category.SubCategoryResponse;
 import com.wearltnow.model.Category;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -34,7 +34,8 @@ public interface CategoryMapper {
             return Collections.emptyList();
         }
         return subCategories.stream()
-                .map(this::toSubCategoryResponse) // Sử dụng toSubCategoryResponse để ánh xạ đúng
+                .filter(subCategory -> subCategory.getDeleted() == null || !subCategory.getDeleted()) // Lọc chưa bị xóa
+                .map(this::toSubCategoryResponse) // Sử dụng toSubCategoryResponse để ánh xạ
                 .collect(Collectors.toList());
     }
 }

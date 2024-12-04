@@ -1,17 +1,13 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.request.ProductCommentRequest;
-import com.wearltnow.dto.response.ProductCommentResponse;
-import com.wearltnow.dto.response.UserResponse;
-import com.wearltnow.model.User;
+import com.wearltnow.dto.request.product.ProductCommentRequest;
+import com.wearltnow.dto.response.product.ProductCommentResponse;
 import com.wearltnow.service.ProductCommentService;
 import com.wearltnow.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/comments")

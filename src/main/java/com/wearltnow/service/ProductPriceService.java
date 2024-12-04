@@ -1,7 +1,7 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.request.ProductPriceRequest;
-import com.wearltnow.dto.response.ProductPriceResponse;
+import com.wearltnow.dto.request.price.ProductPriceRequest;
+import com.wearltnow.dto.response.price.ProductPriceResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductPriceMapper;

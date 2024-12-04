@@ -1,15 +1,13 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.ProductCreationRequest;
-import com.wearltnow.dto.request.ProductUpdateRequest;
-import com.wearltnow.dto.response.ProductResponse;
-import com.wearltnow.dto.response.ProductSlugCategoryResponse;
+import com.wearltnow.dto.request.product.ProductCreationRequest;
+import com.wearltnow.dto.request.product.ProductUpdateRequest;
+import com.wearltnow.dto.response.product.ProductResponse;
+import com.wearltnow.dto.response.product.ProductSlugCategoryResponse;
 import com.wearltnow.model.Product;
-import com.wearltnow.service.CloudinaryService;
 import com.wearltnow.service.ProductService;
 import org.mapstruct.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.multipart.MultipartFile;
 
 @Mapper(componentModel = "spring")
 public interface ProductMapper {

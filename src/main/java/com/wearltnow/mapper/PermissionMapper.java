@@ -1,7 +1,7 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.PermissionRequest;
-import com.wearltnow.dto.response.PermissionResponse;
+import com.wearltnow.dto.request.auth.PermissionRequest;
+import com.wearltnow.dto.response.auth.PermissionResponse;
 import com.wearltnow.model.Permission;
 import org.mapstruct.Mapper;
 

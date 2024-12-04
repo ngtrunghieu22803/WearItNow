@@ -1,20 +1,15 @@
 package com.wearltnow.controller;
 
-import com.cloudinary.Api;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.ProductFavoriteResponse;
+import com.wearltnow.dto.response.product.ProductFavoriteResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.Product;
-import com.wearltnow.model.ProductFavorite;
 import com.wearltnow.model.User;
 import com.wearltnow.repository.ProductRepository;
 import com.wearltnow.repository.UserRepository;
 import com.wearltnow.service.ProductFavoriteService;
-import com.wearltnow.service.ProductService;
-import com.wearltnow.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

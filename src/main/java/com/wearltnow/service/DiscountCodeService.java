@@ -1,9 +1,8 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.DiscountCodeRequest;
-import com.wearltnow.dto.response.DiscountCodeResponse;
-import com.wearltnow.dto.response.SupplierResponse;
+import com.wearltnow.dto.request.discount.DiscountCodeRequest;
+import com.wearltnow.dto.response.discount.DiscountCodeResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.DiscountCodeMapper;
@@ -145,5 +144,8 @@ public class DiscountCodeService {
         discountCodeRepository.save(discountCode);
     }
 
-
+    public void delete(Long id){
+        discountCodeRepository.delete(discountCodeRepository.findById(id).
+                orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_CODE_NOT_FOUND)));
+    }
 }

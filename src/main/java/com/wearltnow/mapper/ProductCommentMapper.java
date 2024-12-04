@@ -1,6 +1,6 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.response.ProductCommentResponse;
+import com.wearltnow.dto.response.product.ProductCommentResponse;
 import com.wearltnow.model.Product;
 import com.wearltnow.model.ProductComment;
 import com.wearltnow.model.User;

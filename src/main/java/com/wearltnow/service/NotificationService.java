@@ -1,8 +1,8 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.response.NotificationResponse;
-import com.wearltnow.dto.response.RoleResponse;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.response.notify.NotificationResponse;
+import com.wearltnow.dto.response.auth.RoleResponse;
+import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.Notification;

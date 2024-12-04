@@ -1,16 +1,13 @@
 package com.wearltnow.service;
 
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.SupplierCreationRequest;
-import com.wearltnow.dto.request.SupplierUpdateRequest;
-import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.SupplierResponse;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.request.supplier.SupplierCreationRequest;
+import com.wearltnow.dto.request.supplier.SupplierUpdateRequest;
+import com.wearltnow.dto.response.supplier.SupplierResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.SupplierMapper;
 import com.wearltnow.model.Supplier;
-import com.wearltnow.model.User;
 import com.wearltnow.repository.SupplierRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +16,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import java.util.HashSet;
 
 @Service
 @RequiredArgsConstructor

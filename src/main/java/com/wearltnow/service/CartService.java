@@ -1,6 +1,6 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.response.CartItemResponse;
+import com.wearltnow.dto.response.cart.CartItemResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.*;

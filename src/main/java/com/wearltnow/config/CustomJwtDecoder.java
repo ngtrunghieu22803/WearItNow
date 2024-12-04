@@ -13,7 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 
-import com.wearltnow.dto.request.IntrospectRequest;
+import com.wearltnow.dto.request.auth.IntrospectRequest;
 import com.wearltnow.service.AuthenticationService;
 import com.nimbusds.jose.JOSEException;
 

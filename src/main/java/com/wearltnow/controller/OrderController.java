@@ -2,10 +2,10 @@ package com.wearltnow.controller;
 
 import com.wearltnow.dto.ApiResponse;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.AddressRequest;
-import com.wearltnow.dto.request.CheckoutDto;
-import com.wearltnow.dto.request.CheckoutRequest;
-import com.wearltnow.dto.response.OrderResponse;
+import com.wearltnow.dto.request.user.AddressRequest;
+import com.wearltnow.dto.request.order.CheckoutDto;
+import com.wearltnow.dto.request.order.CheckoutRequest;
+import com.wearltnow.dto.response.order.OrderResponse;
 import com.wearltnow.service.OrderService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -79,7 +79,7 @@ public class OrderController {
         // Gọi service để cập nhật trạng thái đơn hàng
         if(!orderService.isValidOrderStatus(newStatus)){
             return ApiResponse.<OrderResponse>builder()
-                    .message("Payment Status Not Valid")
+                    .message("Order Status Not Valid")
                     .build();
         }
         OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);

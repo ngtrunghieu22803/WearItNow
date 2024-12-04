@@ -1,8 +1,6 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.response.ProductCommentResponse;
-import com.wearltnow.dto.response.ProductFavoriteResponse;
-import com.wearltnow.model.ProductComment;
+import com.wearltnow.dto.response.product.ProductFavoriteResponse;
 import com.wearltnow.model.ProductFavorite;
 import org.mapstruct.Mapper;
 

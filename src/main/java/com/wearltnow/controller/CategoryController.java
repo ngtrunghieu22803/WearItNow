@@ -1,10 +1,9 @@
 package com.wearltnow.controller;
 
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.CategoryCreationRequest;
+import com.wearltnow.dto.request.category.CategoryCreationRequest;
 import com.wearltnow.dto.ApiResponse;
-import com.wearltnow.dto.response.CategoryResponse;
-import com.wearltnow.dto.response.ProductResponse;
+import com.wearltnow.dto.response.category.CategoryResponse;
 import com.wearltnow.service.CategoryService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;

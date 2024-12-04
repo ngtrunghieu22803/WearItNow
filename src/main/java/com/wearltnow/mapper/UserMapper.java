@@ -1,9 +1,9 @@
 package com.wearltnow.mapper;
 
-import com.wearltnow.dto.request.RegisterRequest;
-import com.wearltnow.dto.request.UserCreationRequest;
-import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.request.auth.RegisterRequest;
+import com.wearltnow.dto.request.user.UserCreationRequest;
+import com.wearltnow.dto.request.user.UserUpdateRequest;
+import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.model.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

@@ -1,9 +1,9 @@
 package com.wearltnow.service;
 
 
-import com.wearltnow.dto.request.ProductInventoryCreationRequest;
-import com.wearltnow.dto.request.ProductInventoryUpdationRequest;
-import com.wearltnow.dto.response.ProductInventoryResponse;
+import com.wearltnow.dto.request.product.ProductInventoryCreationRequest;
+import com.wearltnow.dto.request.product.ProductInventoryUpdationRequest;
+import com.wearltnow.dto.response.product.ProductInventoryResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.mapper.ProductInventoryMapper;
 import com.wearltnow.model.Product;

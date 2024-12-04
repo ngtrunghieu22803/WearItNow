@@ -2,10 +2,10 @@ package com.wearltnow.service;
 
 import com.wearltnow.constant.PredefinedRole;
 import com.wearltnow.dto.PageResponse;
-import com.wearltnow.dto.request.UserCreationRequest;
-import com.wearltnow.dto.request.UserUpdatePasswordRequest;
-import com.wearltnow.dto.request.UserUpdateRequest;
-import com.wearltnow.dto.response.UserResponse;
+import com.wearltnow.dto.request.user.UserCreationRequest;
+import com.wearltnow.dto.request.user.UserUpdatePasswordRequest;
+import com.wearltnow.dto.request.user.UserUpdateRequest;
+import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.UserMapper;

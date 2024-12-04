@@ -1,7 +1,7 @@
 package com.wearltnow.service;
 
-import com.wearltnow.dto.request.ProductCommentRequest;
-import com.wearltnow.dto.response.ProductCommentResponse;
+import com.wearltnow.dto.request.product.ProductCommentRequest;
+import com.wearltnow.dto.response.product.ProductCommentResponse;
 import com.wearltnow.mapper.ProductCommentMapper;
 import com.wearltnow.model.Product;
 import com.wearltnow.model.ProductComment;
@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
