@@ -25,15 +25,18 @@ public class PaymentController {
     private final MessageUtils messageUtils;
 
     @PostMapping("/createQR")
-    public ApiResponse<PaymentResponse> createPayment(@RequestBody PaymentRequest paymentRequest) {
-        PaymentResponse response = paymentService.createPayment(paymentRequest);
-        System.out.println("Payment created with ID: " + response.getPaymentId());
+    public ApiResponse<PaymentResponse> createQR(@RequestBody PaymentRequest paymentRequest) {
+        PaymentResponse response = paymentService.createPayment(paymentRequest.getOrderId());
+        System.out.println("QR code generated for Payment ID: " + response.getPaymentId());
+
         paymentService.startPaymentCheck(response.getPaymentId());
 
+        // Trả về API response
         return ApiResponse.<PaymentResponse>builder()
                 .result(response)
                 .build();
     }
+
 
     @GetMapping("/{paymentId}/status")
     public ApiResponse<PaymentStatusResponse> checkPaymentStatus(@PathVariable Long paymentId) {

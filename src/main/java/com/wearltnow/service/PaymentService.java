@@ -46,50 +46,41 @@ public class PaymentService {
     //phan stop checkPay
     private ScheduledFuture<?> scheduledFuture;
     @Autowired
+
     private PaymentTypeRepository paymentTypeRepository;
 
 
     // Phương thức mới để tạo thanh toán từ PaymentRequest
-    public PaymentResponse createPayment(PaymentRequest paymentRequest) {
-        // Lấy thông tin đơn hàng từ orderId trong PaymentRequest
-        Order order = orderRepository.findById(paymentRequest.getOrderId())
+    public PaymentResponse createPayment(Long orderId) {
+        // Lấy thông tin đơn hàng từ orderId
+        Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
-        // Tạo và lưu thông tin thanh toán
-        PaymentTypes paymentTypes = paymentTypeRepository.findById(2L)
-                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_TYPE_NOTFOUND));
+        // Lấy thông tin thanh toán từ đơn hàng
+        Payment payment = order.getPayment();
 
-        Payment payment = new Payment();
-        payment.setAmount(order.getOrderAmount());
-        payment.setPaymentStatus(PaymentStatus.WAITING);
-        payment.setCreatedAt(LocalDateTime.now());
-        payment.setPaymentType(paymentTypes);
-        payment.setOrder(order);
-
-        // Lưu thanh toán và lấy paymentId
-        payment = paymentRepository.save(payment);
-
+        // Tạo QRRequest từ thông tin thanh toán
         QRRequest qrRequest = new QRRequest();
         qrRequest.setPaymentId(payment.getPaymentId());
-        qrRequest.setTotalAmount(order.getOrderAmount());
+        qrRequest.setTotalAmount(payment.getAmount());
         qrRequest.setAddInfo(String.valueOf(payment.getPaymentId()));
 
+        // Tạo QR code
         String qrCode = qrService.createQrCode(qrRequest);
-        String webP = qrService.convertPngToWebp(qrCode);
 
+        // Tính thời gian đếm ngược 15 phút
         LocalDateTime expirationTime = LocalDateTime.now().plusMinutes(15);
         long remainingSeconds = Duration.between(LocalDateTime.now(), expirationTime).getSeconds();
-
         long minutes = remainingSeconds / 60;
         long seconds = remainingSeconds % 60;
 
-        // Tạo PaymentResponse và trả về dữ liệu
+        // Tạo PaymentResponse và trả về
         PaymentResponse paymentResponse = new PaymentResponse();
         paymentResponse.setPaymentId(payment.getPaymentId());
         paymentResponse.setAmount(payment.getAmount());
         paymentResponse.setPaymentStatus(payment.getPaymentStatus());
         paymentResponse.setCreatedAt(payment.getCreatedAt());
-        paymentResponse.setQrCode(webP);
+        paymentResponse.setQrCode(qrCode);
         paymentResponse.setCountdownTime(String.format("%02d:%02d", minutes, seconds));
 
         return paymentResponse;
@@ -107,7 +98,7 @@ public class PaymentService {
         }
 
         long duration = java.time.Duration.between(paymentCreatedAt, currentTime).getSeconds();
-        long remainingSeconds = (15 * 60) - duration; // 15 phút (900 giây) trừ đi thời gian đã trôi qua
+        long remainingSeconds = (15 * 60) - duration;
 
         String countdownTime;
         if (remainingSeconds <= 0) {
