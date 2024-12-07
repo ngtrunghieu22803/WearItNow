@@ -12,4 +12,5 @@ import java.util.Optional;
 public interface ProductInventoryRepository  extends JpaRepository<ProductInventory, Long> {
     Optional<ProductInventory> findByProductAndColorAndSize(Product product, String color, String size);
     List<ProductInventory> findByProduct(Product product);
+    List<ProductInventory> findByQuantityLessThan(int quantity);
 }

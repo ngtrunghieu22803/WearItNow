@@ -59,6 +59,7 @@ public enum ErrorCode {
     PAYMENT_TYPE_NOTFOUND(1040,   "Payment type not found", HttpStatus.NOT_FOUND),
     NOTIFICATION_NOT_FOUND(1041, "Notifie not found", HttpStatus.NOT_FOUND),
     DISCOUNT_CODE_NOT_FOUND(1042, "Discount code not found", HttpStatus.NOT_FOUND),
+    ORDER_STATUS_NOT_VALID(1043, "Order status not valid", HttpStatus.BAD_REQUEST),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;

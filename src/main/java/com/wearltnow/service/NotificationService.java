@@ -1,5 +1,6 @@
 package com.wearltnow.service;
 
+import com.wearltnow.constant.NotificationTypes;
 import com.wearltnow.dto.response.notify.NotificationResponse;
 import com.wearltnow.dto.response.auth.RoleResponse;
 import com.wearltnow.dto.response.user.UserResponse;
@@ -25,13 +26,25 @@ public class NotificationService {
     private final UserRepository userRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
+    public void sendLowStockNotifyToAdmin(Long adminId, String message) {
+        User admin = userRepository.findById(adminId)
+                .orElseThrow(() -> new AppException(ErrorCode.DIRECTOR_NOTFOUND));
+        Notification notification = new Notification();
+        notification.setUser(admin);
+        notification.setMessage(message);
+        notification.setType(NotificationTypes.LOW_STOCK);
+
+        notificationRepository.save(notification);
+        messagingTemplate.convertAndSend("/topic/admin-orders", message);
+    }
+
     public void sendOrderConfirmationNotification(Long adminId, String message) {
         User admin = userRepository.findById(adminId)
                 .orElseThrow(() -> new AppException(ErrorCode.DIRECTOR_NOTFOUND));
         Notification notification = new Notification();
         notification.setUser(admin);
         notification.setMessage(message);
-        notification.setType("order_confirmation");
+        notification.setType(NotificationTypes.ORDER_CONFIRM);
 
         notificationRepository.save(notification);
         messagingTemplate.convertAndSend("/topic/admin-orders", message);
@@ -44,6 +57,7 @@ public class NotificationService {
 
     // Lấy tất cả thông báo cho một người dùng cụ thể
     public List<NotificationResponse> getAllNotificationsForUser(Long userId) {
+
         List<Notification> notifications = notificationRepository.findByUser_UserId(userId);
 
         return notifications.stream()
