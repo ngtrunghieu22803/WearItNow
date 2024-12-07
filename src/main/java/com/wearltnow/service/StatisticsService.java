@@ -2,9 +2,11 @@ package com.wearltnow.service;
 
 import com.wearltnow.dto.response.statistic.ProductLeastSellResponse;
 import com.wearltnow.dto.response.statistic.ProductStatsResponse;
+import com.wearltnow.dto.response.statistic.RevenueAndProfitResponse;
 import com.wearltnow.dto.response.statistic.StatisticsResponse;
 import com.wearltnow.model.Order;
 import com.wearltnow.model.OrderDetail;
+import com.wearltnow.model.ProductInventory;
 import com.wearltnow.repository.OrderDetailRepository;
 import com.wearltnow.repository.StatisticsRepository;
 import com.wearltnow.specification.OrderSpecification;
@@ -69,7 +71,20 @@ public class StatisticsService {
                 .map(Order::getOrderAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new StatisticsResponse("Tổng doanh thu" ,totalRevenue);
+        BigDecimal totalPurchaseCost = orders.stream()
+                .flatMap(order -> order.getOrderDetails().stream())
+                .map(detail -> {
+                    BigDecimal purchasePrice = detail.getProduct().getProductInventories().stream()
+                            .map(ProductInventory::getPurchasePrice)
+                            .findFirst()
+                            .orElse(BigDecimal.ZERO);
+                    return purchasePrice.multiply(BigDecimal.valueOf(detail.getQuantity()));
+                })
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalProfit = totalRevenue.subtract(totalPurchaseCost);
+        RevenueAndProfitResponse revenueAndProfitResponse = new RevenueAndProfitResponse(totalRevenue, totalProfit);
+
+        return new StatisticsResponse("Tổng doanh thu" , revenueAndProfitResponse);
     }
 
     // Thống kê tổng số khách hàng
@@ -170,6 +185,4 @@ public class StatisticsService {
         LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
         return orderDetailRepository.findLeastSellingProductsInStock(thirtyDaysAgo);
     }
-
-
 }
