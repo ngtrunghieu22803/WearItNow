@@ -36,8 +36,4 @@ public interface OrderDetailRepository extends JpaRepository<OrderDetail, Long> 
             "GROUP BY p.productId, p.name " +
             "ORDER BY COALESCE(CAST(SUM(od.quantity) AS long), 0L) ASC")
     List<ProductLeastSellResponse> findLeastSellingProductsInStock(@Param("thirtyDaysAgo") LocalDateTime thirtyDaysAgo);
-
-
-
-
 }

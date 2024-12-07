@@ -3,6 +3,8 @@ package com.wearltnow.dto.response.product;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.math.BigDecimal;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -14,4 +16,6 @@ public class ProductInventoryResponse {
     String color;
     String size;
     Integer quantity;
+    BigDecimal purchasePrice;
+    BigDecimal totalPrice;
 }
