@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "product_inventories")
@@ -20,6 +21,9 @@ public class ProductInventory extends AbstractModel implements Serializable {
     String color;
     String size;
     Integer quantity;
+
+    @Column(name = "purchase_price", nullable = false)
+    BigDecimal purchasePrice;
 
     @ManyToOne
     @JoinColumn(name = "product_id", nullable = false)

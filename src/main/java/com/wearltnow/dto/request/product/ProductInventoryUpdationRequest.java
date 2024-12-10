@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,4 +19,7 @@ public class ProductInventoryUpdationRequest {
 
     @NotNull(message = "product-inventory-quantity.notnull")
     private Integer quantity;
+
+    @NotNull(message = "product-inventory-purchase-price.notnull")
+    private BigDecimal purchasePrice;
 }

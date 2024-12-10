@@ -56,80 +56,84 @@ public class OrderService {
 
     @Transactional
     public OrderResponse createOrder(CheckoutRequest checkoutRequest, AddressRequest addressRequest) {
-        List<CartItem> cartItems;
-        if (checkoutRequest.getUserId() != null) {
-            cartItems = cartService.getCartItems(checkoutRequest.getUserId());
-        } else {
-            cartItems = checkoutRequest.getItems();
-        }
+        try{
 
-        // Kiểm tra và lấy thông tin địa chỉ
-        UserAddressGroup userAddressGroup = getUserAddressGroup(checkoutRequest.getUserId(), addressRequest);
+            List<CartItem> cartItems;
+            if (checkoutRequest.getUserId() != null) {
+                cartItems = cartService.getCartItems(checkoutRequest.getUserId());
+            } else {
+                cartItems = checkoutRequest.getItems();
+            }
 
-        // Lấy thông tin phương thức thanh toán
-        PaymentTypes paymentType = getPaymentType(checkoutRequest.getPaymentMethodId());
+            // Kiểm tra và lấy thông tin địa chỉ
+            UserAddressGroup userAddressGroup = getUserAddressGroup(checkoutRequest.getUserId(), addressRequest);
 
-        // Tạo và thiết lập đơn hàng
-        Order order = initializeOrder(checkoutRequest.getUserId());
+            // Lấy thông tin phương thức thanh toán
+            PaymentTypes paymentType = getPaymentType(checkoutRequest.getPaymentMethodId());
 
-        // Tạo danh sách OrderDetail từ cartItems
-        List<OrderDetail> orderDetails = createOrderDetails(cartItems, order);
+            // Tạo và thiết lập đơn hàng
+            Order order = initializeOrder(checkoutRequest.getUserId());
 
-        // Tính tổng số tiền của đơn hàng
-        BigDecimal orderTotal = calculateTotalAmount(orderDetails);
-        order.setOrderTotal(orderTotal);
+            // Tạo danh sách OrderDetail từ cartItems
+            List<OrderDetail> orderDetails = createOrderDetails(cartItems, order);
 
-        GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, orderTotal, checkoutRequest.getServiceTypeId());
-        BigDecimal shippingFee = ghnService.getShippingFee(ghnResponse.getData().getOrderCode());
-        BigDecimal totalAmount = calculateTotalAmount(orderTotal, shippingFee);
+            // Tính tổng số tiền của đơn hàng
+            BigDecimal orderTotal = calculateTotalAmount(orderDetails);
+            order.setOrderTotal(orderTotal);
 
-        setupPaymentForOrder(order, paymentType, totalAmount);
+            GhnOrderResponse ghnResponse = sendOrderToGhn(orderDetails, userAddressGroup, orderTotal, checkoutRequest.getServiceTypeId());
+            BigDecimal shippingFee = ghnService.getShippingFee(ghnResponse.getData().getOrderCode());
+            BigDecimal totalAmount = calculateTotalAmount(orderTotal, shippingFee);
 
-        BigDecimal discountAmount = BigDecimal.ZERO;
+            setupPaymentForOrder(order, paymentType, totalAmount);
 
-        if (checkoutRequest.getDiscountCode() != null && !checkoutRequest.getDiscountCode().isEmpty()) {
-            discountCodeRepository.findByCode(checkoutRequest.getDiscountCode())
-                    .orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID));
-            Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(checkoutRequest.getDiscountCode());
+            BigDecimal discountAmount = BigDecimal.ZERO;
 
-            if (discountCodeOpt.isPresent()) {
-                DiscountCode discountCode = discountCodeOpt.get();
-                if ("ALL".equals(discountCode.getUserGroup().getName().trim())) {
-                    // Mã giảm giá áp dụng cho tất cả người dùng, không cần kiểm tra nhóm người dùng
-                    discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
-                    order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
-                } else {
-                    if(checkoutRequest.getUserId() == null) {
-                        throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID_FOR_THIS_USER);
-                    }else {
-                        User user = userRepository.findById(checkoutRequest.getUserId()).get();
-                        if (discountCodeService.isDiscountValid(discountCode, user)) {
-                            discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
-                            order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
-                        } else {
-                            throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+            if (checkoutRequest.getDiscountCode() != null && !checkoutRequest.getDiscountCode().isEmpty()) {
+                discountCodeRepository.findByCode(checkoutRequest.getDiscountCode())
+                        .orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID));
+                Optional<DiscountCode> discountCodeOpt = discountCodeService.findDiscountCodeByCode(checkoutRequest.getDiscountCode());
+
+                if (discountCodeOpt.isPresent()) {
+                    DiscountCode discountCode = discountCodeOpt.get();
+                    if ("ALL".equals(discountCode.getUserGroup().getName().trim())) {
+                        // Mã giảm giá áp dụng cho tất cả người dùng, không cần kiểm tra nhóm người dùng
+                        discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
+                        order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
+                    } else {
+                        if(checkoutRequest.getUserId() == null) {
+                            throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID_FOR_THIS_USER);
+                        }else {
+                            User user = userRepository.findById(checkoutRequest.getUserId()).get();
+                            if (discountCodeService.isDiscountValid(discountCode, user)) {
+                                discountAmount = discountCodeService.applyDiscount(discountCode, orderTotal);
+                                order.setDiscountAmount(discountAmount);  // Cập nhật số tiền giảm vào order
+                            } else {
+                                throw new AppException(ErrorCode.DISCOUNT_CODE_NOT_VALID);
+                            }
                         }
                     }
                 }
             }
+
+            totalAmount = totalAmount.subtract(discountAmount);
+            order.setDiscountAmount(discountAmount);
+            order.setOrderAmount(totalAmount);
+
+            handleGhnResponse(ghnResponse, shippingFee, order);
+            if(checkoutRequest.getUserId() != null)
+                cartService.removeCart(checkoutRequest.getUserId());
+            // Chuyển đổi và trả về OrderResponse
+            User admin = userService.findAdmin();
+            notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận: " +
+                    order.getOrder_code());
+            return createOrderResponse(order);
+        } catch (AppException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error occurred during order creation: " + e.getMessage(), e);
         }
-
-        totalAmount = totalAmount.subtract(discountAmount);
-        order.setDiscountAmount(discountAmount);
-        order.setOrderAmount(totalAmount);
-
-        handleGhnResponse(ghnResponse, shippingFee, order);
-        if(checkoutRequest.getUserId() != null)
-         cartService.removeCart(checkoutRequest.getUserId());
-        // Chuyển đổi và trả về OrderResponse
-        User admin = userService.findAdmin();
-        notificationService.sendOrderConfirmationNotification(admin.getUserId(), "Có đơn hàng mới cần xác nhận: " +
-                order.getOrder_code());
-
-
-        return createOrderResponse(order);
     }
-
 
     public OrderResponse confirmOrder(Long orderId) {
         // Lấy đơn hàng từ cơ sở dữ liệu
@@ -236,8 +240,6 @@ public class OrderService {
                 .data(pageData.getContent().stream().map(orderMapper::toOrderResponseDTO).toList())
                 .build();
     }
-
-
 
 
     public PageResponse<OrderResponse> findOrdersByUserId(Long userId, int page, int size) {
