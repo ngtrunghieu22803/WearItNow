@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByUser_UserId(Long userId);
+    List<Notification> findByMessage(String message);
+
 }

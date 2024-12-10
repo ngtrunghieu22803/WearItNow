@@ -26,10 +26,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -170,7 +167,6 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
 
-
         if (newStatus.equals(OrderStatus.CANCELED) && order.getStatus().equals(OrderStatus.CONFIRMED)) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
         }
@@ -213,12 +209,19 @@ public class OrderService {
         }
     }
 
-    public boolean isValidOrderStatus(String orderStatus) {
-        List<String> validStatuses = Arrays.asList(OrderStatus.CONFIRMED,OrderStatus.DELIVERED,
-                OrderStatus.SHIPPED,OrderStatus.CANCELED);
-        return validStatuses.contains(orderStatus.toUpperCase());
+    public boolean isValidOrderStatus(String currentStatus, String newStatus) {
+        Map<String, Integer> statusOrder = new HashMap<>();
+        statusOrder.put(OrderStatus.CONFIRMED, 1);
+        statusOrder.put(OrderStatus.SHIPPED, 2);
+        statusOrder.put(OrderStatus.DELIVERED, 3);
+        statusOrder.put(OrderStatus.CANCELED, 4);
+        Integer currentStatusOrder = statusOrder.get(currentStatus.toUpperCase());
+        Integer newStatusOrder = statusOrder.get(newStatus.toUpperCase());
+        if (currentStatusOrder == null || newStatusOrder == null) {
+            return false;
+        }
+        return newStatusOrder > currentStatusOrder;
     }
-
 
     public PageResponse<OrderResponse> getAllOrders(int page, int size, String orderCode, String status, BigDecimal minTotalAmount, BigDecimal maxTotalAmount) {
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");

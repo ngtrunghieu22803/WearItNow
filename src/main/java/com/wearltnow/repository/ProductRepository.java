@@ -17,7 +17,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @Query("SELECT p FROM Product p JOIN p.category c LEFT JOIN c.parentCategory parent "
             + "WHERE (c.slug LIKE %:slug% OR parent.slug LIKE %:slug%) AND p.deleted = false")
     List<Product> findByCategorySlug(@Param("slug") String slug);
-
     Page<Product> findAllByDeletedFalse(Pageable pageable);
     Optional<Product> findByProductIdAndDeletedFalse(Long productId);
 }
