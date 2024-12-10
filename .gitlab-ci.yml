@@ -3,7 +3,6 @@ stages:
   - deploy
 build:
   stage: build
-  timeout-minutes: 120
   variables:
     GIT_STRATEGY: clone 
     GIT_DEPTH: 0         
