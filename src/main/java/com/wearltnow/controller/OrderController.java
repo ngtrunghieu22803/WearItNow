@@ -6,6 +6,9 @@ import com.wearltnow.dto.request.user.AddressRequest;
 import com.wearltnow.dto.request.order.CheckoutDto;
 import com.wearltnow.dto.request.order.CheckoutRequest;
 import com.wearltnow.dto.response.order.OrderResponse;
+import com.wearltnow.exception.AppException;
+import com.wearltnow.exception.ErrorCode;
+import com.wearltnow.model.Order;
 import com.wearltnow.service.OrderService;
 import com.wearltnow.util.MessageUtils;
 import lombok.AccessLevel;
@@ -70,17 +73,14 @@ public class OrderController {
                 .build();
     }
 
-
-
     @PutMapping("/{orderId}/status")
     public ApiResponse<OrderResponse> updateOrderStatus(
             @PathVariable Long orderId,
             @RequestParam String newStatus) {
         // Gọi service để cập nhật trạng thái đơn hàng
-        if(!orderService.isValidOrderStatus(newStatus)){
-            return ApiResponse.<OrderResponse>builder()
-                    .message("Order Status Not Valid")
-                    .build();
+        Order order = orderService.getOrderById(orderId);
+        if(!orderService.isValidOrderStatus(order.getStatus(),newStatus)){
+            throw new AppException(ErrorCode.ORDER_STATUS_NOT_VALID);
         }
         OrderResponse updatedOrder = orderService.updateOrderStatus(orderId, newStatus);
         // Trả về phản hồi thành công với dữ liệu đơn hàng đã cập nhật
@@ -95,10 +95,9 @@ public class OrderController {
             @PathVariable Long orderId,
             @RequestParam String newStatus,
             @RequestParam Long userId) {
-        if(!orderService.isValidOrderStatus(newStatus)){
-            return ApiResponse.<OrderResponse>builder()
-                    .message("Payment Status Not Valid")
-                    .build();
+        Order order = orderService.getOrderById(orderId);
+        if(!orderService.isValidOrderStatus(order.getStatus(),newStatus)){
+            throw new AppException(ErrorCode.ORDER_STATUS_NOT_VALID);
         }
         OrderResponse updatedOrder = orderService.clientUpdateOrderStatus(orderId, newStatus, userId);
         return ApiResponse.<OrderResponse>builder()
