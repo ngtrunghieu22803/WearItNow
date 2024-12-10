@@ -379,7 +379,7 @@ public class OrderService {
         }
 
     private void setupPaymentForOrder(Order order, PaymentTypes paymentType, BigDecimal totalAmount) {
-        String paymentStatus = paymentType.getPaymentTypeId() == 1 ? PaymentStatus.UNPAID : PaymentStatus.PAID;
+        String paymentStatus = paymentType.getPaymentTypeId() == 1 ? PaymentStatus.UNPAID : PaymentStatus.WAITING;
         Payment payment = Payment.builder()
                 .order(order)
                 .paymentType(paymentType)
