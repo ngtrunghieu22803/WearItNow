@@ -27,14 +27,16 @@ public class ProductCommentService {
     private final UserRepository userRepository;
     private final ProductCommentMapper productCommentMapper;
     private final DateTimeFormatter dateTimeFormatter;
+    private final ProductService productService;
 
     public ProductCommentService(ProductCommentRepository productCommentRepository, ProductRepository productRepository,
-                                 UserRepository userRepository, ProductCommentMapper productCommentMapper, DateTimeFormatter dateTimeFormatter) {
+                                 UserRepository userRepository, ProductCommentMapper productCommentMapper, DateTimeFormatter dateTimeFormatter, ProductService productService) {
         this.productCommentRepository = productCommentRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
         this.productCommentMapper = productCommentMapper;
         this.dateTimeFormatter = dateTimeFormatter;
+        this.productService = productService;
     }
 
     // Phương thức thiết lập parentId cho bình luận
@@ -68,8 +70,7 @@ public class ProductCommentService {
 
         // Lưu vào cơ sở dữ liệu
         ProductComment savedProductComment = productCommentRepository.save(productComment);
-
-        // Chuyển đổi sang response và trả về
+        productService.deleteAllProductCache();
         return productCommentMapper.toResponse(savedProductComment);
     }
 

@@ -40,9 +40,11 @@ public class ProductController {
             @RequestParam(value = "color", required = false) String color,
             @RequestParam(value = "productSize", required = false) String productSize,    // Thêm size
             @RequestParam(value = "from", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate from,
-            @RequestParam(value = "to", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate to) {
+            @RequestParam(value = "to", required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate to,
+            @RequestParam(value = "sortBy", required = false) String sortBy,
+            @RequestParam(value = "sortDirection", required = false) String sortDirection) {
         PageResponse<ProductResponse> pageResponse = productService.findAllByDeletedFalse(
-                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, from , to,productSize,color);
+                page, size, productName, String.valueOf(categoryId), minPrice, maxPrice, from , to,productSize,color,sortBy,sortDirection);
         return ApiResponse.<PageResponse<ProductResponse>>builder()
                 .result(pageResponse)
                 .build();

@@ -10,10 +10,7 @@ import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.ProductMapper;
 import com.wearltnow.model.*;
-import com.wearltnow.repository.CategoryRepository;
-import com.wearltnow.repository.OrderDetailRepository;
-import com.wearltnow.repository.ProductImageRepository;
-import com.wearltnow.repository.ProductRepository;
+import com.wearltnow.repository.*;
 import com.wearltnow.service.base.BaseRedisServiceImpl;
 import com.wearltnow.specification.ProductSpecification;
 import jakarta.persistence.EntityManager;
@@ -56,14 +53,16 @@ public class ProductService {
     @PersistenceContext
     EntityManager entityManager;
     private final OrderDetailRepository orderDetailRepository;
+    private final ProductCommentRepository productCommentRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
             Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
-            String productSize, String color) {
+            String productSize, String color,String sortBy,String sortDirection) {
 
         // Construct a unique cache key based on the parameters
-        String cacheKey = buildCacheKey(page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo, productSize, color);
+        String cacheKey = buildCacheKey(page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo,
+                productSize, color, sortBy, sortDirection);
 
         // Try to retrieve from cache
         PageResponse<ProductResponse> cachedResponse = redisService.get(cacheKey);
@@ -71,8 +70,12 @@ public class ProductService {
             return cachedResponse; // Return cached result if available
         }
 
-        // Continue with fetching from the database if cache is empty
-        Sort sort = Sort.by(Sort.Direction.ASC, "productId");
+        if (sortBy == null || sortBy.isEmpty()) {
+            sortBy = "productId";
+        }
+        Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("desc")) ? Sort.Direction.DESC : Sort.Direction.ASC;
+
+        Sort sort = Sort.by(direction, sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sort);
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
 
@@ -101,7 +104,6 @@ public class ProductService {
         if (createdFrom != null && createdTo != null) {
             specification = specification.and(ProductSpecification.createdDateBetween(createdFrom, createdTo));
         }
-
         Page<Product> pageData = productRepository.findAll(specification, pageable);
         PageResponse<ProductResponse> response = PageResponse.<ProductResponse>builder()
                 .currentPage(page)
@@ -112,6 +114,8 @@ public class ProductService {
                         .map(product -> {
                             ProductResponse productResponse = productMapper.toProductResponse(product);
                             productResponse.setPrice(getProductPrice(product.getProductId()));
+                            Double averageRate = productCommentRepository.findAverageRateByProductId(product.getProductId());
+                            productResponse.setAverageRate(averageRate);
                             return productResponse;
                         })
                         .toList())
@@ -125,8 +129,8 @@ public class ProductService {
 
     private String buildCacheKey(int page, int size, String productName, String category,
                                  Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
-                                 String productSize, String color) {
-        return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s",
+                                 String productSize, String color, String sortBy, String sortDirection) {
+        return String.format("products:page=%d:size=%d:name=%s:category=%s:minPrice=%s:maxPrice=%s:createdFrom=%s:createdTo=%s:size=%s:color=%s:sortBy=%s:sortDirection=%s",
                 page, size,
                 Optional.ofNullable(productName).orElse(""),
                 Optional.ofNullable(category).orElse(""),
@@ -135,7 +139,9 @@ public class ProductService {
                 Optional.ofNullable(createdFrom).map(String::valueOf).orElse(""),
                 Optional.ofNullable(createdTo).map(String::valueOf).orElse(""),
                 Optional.ofNullable(productSize).orElse(""),
-                Optional.ofNullable(color).orElse(""));
+                Optional.ofNullable(color).orElse(""),
+                Optional.ofNullable(sortBy).orElse(""),
+                Optional.ofNullable(sortDirection).orElse(""));
     }
 
     public List<ProductSlugCategoryResponse> getProductsByCategorySlug(String slug){
