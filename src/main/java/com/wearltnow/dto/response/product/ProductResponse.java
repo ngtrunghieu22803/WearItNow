@@ -23,4 +23,5 @@ public class ProductResponse {
 
     List<ProductImageResponse> images;
     List<ProductInventoryResponse> inventories;
+    Double averageRate;
 }
