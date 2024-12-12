@@ -14,6 +14,7 @@ import com.wearltnow.repository.ProductRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class ProductPriceService{
     private final ProductRepository productRepository;
     private final PriceRepository priceRepository;
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<ProductPriceResponse> findAll() {
         List<ProductPrice> productPrices = productPriceRepository.findAll();
         return productPrices.stream()
@@ -36,6 +38,7 @@ public class ProductPriceService{
                 .collect(Collectors.toList());
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<ProductPriceResponse> getAllByPriceId(Long priceId) {
         List<ProductPrice> productPrices = productPriceRepository.findByPriceId(priceId);
         if (productPrices.isEmpty()) {
@@ -46,13 +49,14 @@ public class ProductPriceService{
                 .collect(Collectors.toList());
     }
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductPriceResponse getById(Long id) {
         ProductPrice productPrice = productPriceRepository.findById(id)
                 .orElseThrow(() ->new AppException(ErrorCode.PRODUCT_PRICE_NOT_FOUND));
         return productPriceMapper.toResponse(productPrice);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductPriceResponse create(ProductPriceRequest productPriceDto) {
         // Lấy Product và Price từ cơ sở dữ liệu dựa trên productId và priceId
         Product product = productRepository.findById(productPriceDto.getProductId())
@@ -75,7 +79,7 @@ public class ProductPriceService{
         return productPriceMapper.toResponse(savedPrice);
     }
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductPriceResponse update(Long id, ProductPriceRequest productPriceDto) {
         productRepository.findById(productPriceDto.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
@@ -100,7 +104,7 @@ public class ProductPriceService{
         return productPriceMapper.toResponse(updatedPrice);
     }
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void delete(Long id) {
         productService.deleteAllProductCache();
         if (!productPriceRepository.existsById(id)) {

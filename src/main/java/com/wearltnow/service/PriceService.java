@@ -8,6 +8,7 @@ import com.wearltnow.mapper.PriceMapper;
 import com.wearltnow.model.Price;
 import com.wearltnow.repository.PriceRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,13 +23,14 @@ public class PriceService {
     private final PriceMapper priceMapper;
     private final ProductService productService;
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<PriceResponse> findAll() {
         return priceRepository.findAll().stream()
                 .map(priceMapper::toResponse)
                 .collect(Collectors.toList());
     }
     // Lấy chi tiết Price theo ID
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public PriceResponse getById(Long id) {
         Price price = priceRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PRICE_NOT_FOUND));
@@ -37,6 +39,7 @@ public class PriceService {
 
     // Tạo mới Price
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public PriceResponse create(PriceRequest priceRequestDto) {
         productService.deleteAllProductCache();
         Price price = priceMapper.toEntity(priceRequestDto);
@@ -45,6 +48,7 @@ public class PriceService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public PriceResponse update(Long id, PriceRequest priceRequestDto) {
         productService.deleteAllProductCache();
         Price existingPrice = priceRepository.findById(id)
@@ -59,6 +63,7 @@ public class PriceService {
     }
 
     // Xóa Price theo ID
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void delete(Long id) {
         productService.deleteAllProductCache();
         if (!priceRepository.existsById(id)) {

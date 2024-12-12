@@ -73,6 +73,14 @@ public class OrderController {
                 .build();
     }
 
+    @GetMapping("/detail/{orderId}")
+    public ApiResponse<OrderResponse> findOrderById(@PathVariable Long orderId) {
+        OrderResponse orderResponse = orderService.findOrderById(orderId);
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderResponse)
+                .build();
+    }
+
     @PutMapping("/{orderId}/status")
     public ApiResponse<OrderResponse> updateOrderStatus(
             @PathVariable Long orderId,

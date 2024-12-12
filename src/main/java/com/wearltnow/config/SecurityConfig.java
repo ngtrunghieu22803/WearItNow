@@ -24,12 +24,8 @@ import org.springframework.web.filter.CorsFilter;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/api/users", "/api/auth/login", "/api/auth/introspect",
-            "/api/auth/logout", "/api/auth/refresh", "/api/auth/register",
-            "/api/**", "/**", "/api/sanpham/**", "/api/sanpham/del/**", "/api/payments/**" // cho phép DELETE
+            "/api/**"
     };
-
-
 
     private final JwtDecoder jwtDecoder;
 
@@ -41,6 +37,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/api/orders/{orderId}/*", "/api/orders/detail/{orderId}").authenticated()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -49,13 +46,6 @@ public class SecurityConfig {
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter()))
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint())
                 )
-
-                .oauth2Login(oauth2Login -> oauth2Login
-                        .userInfoEndpoint(userInfo -> userInfo
-                                .userService(customerOAuth2UserService)
-                        )
-                )
-
 
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults());

@@ -1,5 +1,6 @@
 package com.wearltnow.dto.request.product;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -15,6 +16,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductCreationRequest {
     @NotNull(message = "product-name.notnull")
+            @NotBlank(message = "product-name.notnull")
     String name;
 
     @NotNull(message = "product-price.notnull")

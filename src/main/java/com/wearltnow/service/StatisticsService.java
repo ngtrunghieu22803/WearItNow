@@ -12,6 +12,7 @@ import com.wearltnow.repository.StatisticsRepository;
 import com.wearltnow.specification.OrderSpecification;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -35,6 +36,7 @@ public class StatisticsService {
     }
 
     // Thống kê tổng số đơn hàng có thể lọc theo ngày, khách hàng và sản phẩm
+    @PreAuthorize("hasRole('DIRECTOR')")
     public StatisticsResponse countTotalOrders(LocalDate fromDate, LocalDate toDate, Long customerId, Long productId) {
         Specification<Order> spec = Specification.where(null);
 
@@ -53,6 +55,7 @@ public class StatisticsService {
     }
 
     // Thống kê tổng doanh thu có thể lọc theo ngày, khách hàng và sản phẩm
+    @PreAuthorize("hasRole('DIRECTOR')")
     public StatisticsResponse calculateTotalRevenue(LocalDate fromDate, LocalDate toDate, Long customerId, Long productId) {
         Specification<Order> spec = Specification.where(null);
 
@@ -88,17 +91,20 @@ public class StatisticsService {
     }
 
     // Thống kê tổng số khách hàng
+    @PreAuthorize("hasRole('DIRECTOR')")
     public StatisticsResponse getCustomerStatistics(LocalDate fromDate, LocalDate toDate) {
         Long totalCustomers = statisticsRepository.countDistinctUserId(fromDate, toDate);
         return new StatisticsResponse("Tổng khách hàng", totalCustomers);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     public StatisticsResponse countNewCustomers(LocalDate fromDate, LocalDate toDate) {
         Long newCustomers = statisticsRepository.countNewCustomers(fromDate, toDate);
         return new StatisticsResponse("Khách hàng mới", newCustomers);
     }
 
     // StatisticsService.java
+    @PreAuthorize("hasRole('DIRECTOR')")
     public StatisticsResponse countTotalQuantityByProductId(Long productId, LocalDate fromDate, LocalDate toDate) {
         Specification<Order> spec = Specification.where(null);
 
@@ -130,6 +136,7 @@ public class StatisticsService {
         return new StatisticsResponse("Tổng số lượng sản phẩm", totalQuantity);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<ProductStatsResponse> getAllTopProducts(LocalDate startDate, LocalDate endDate) {
         LocalDateTime start = (startDate != null) ? startDate.atStartOfDay() : null;
         LocalDateTime end = (endDate != null) ? endDate.atTime(LocalTime.MAX) : null;
@@ -139,6 +146,7 @@ public class StatisticsService {
         return orderDetailRepository.findProductSalesStatsByDateRange(start, end);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<StatisticsResponse> countTotalQuantityByCategories(LocalDate fromDate, LocalDate toDate) {
         Specification<Order> spec = Specification.where(null);
 
@@ -181,6 +189,7 @@ public class StatisticsService {
     }
 
     // find những sản phẩm chua ban dc hoac ban e
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<ProductLeastSellResponse> getLeastSellingProductsInStock() {
         LocalDateTime thirtyDaysAgo = LocalDateTime.now().minusDays(30);
         return orderDetailRepository.findLeastSellingProductsInStock(thirtyDaysAgo);

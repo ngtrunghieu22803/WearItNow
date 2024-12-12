@@ -14,6 +14,7 @@ import com.wearltnow.exception.ErrorCode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +34,7 @@ public class ProductInventoryService {
 
     // Thêm tồn kho mới cho sản phẩm
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductInventoryResponse addInventory(ProductInventoryCreationRequest request) {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
@@ -60,6 +62,7 @@ public class ProductInventoryService {
 
     // Cập nhật thông tin tồn kho
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductInventoryResponse updateInventory(Long inventoryId, ProductInventoryUpdationRequest request) {
         ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
@@ -71,6 +74,7 @@ public class ProductInventoryService {
 
     // Xóa tồn kho
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void deleteInventory(Long inventoryId) {
         ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
@@ -79,6 +83,7 @@ public class ProductInventoryService {
     }
 
     // Lấy danh sách tồn kho theo sản phẩm
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<ProductInventoryResponse> getInventoriesByProduct(Long productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
@@ -90,12 +95,14 @@ public class ProductInventoryService {
     }
 
     // Lấy tồn kho theo ID
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductInventoryResponse getInventoryById(Long inventoryId) {
         ProductInventory productInventory = productInventoryRepository.findById(inventoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOTFOUND));
         return productInventoryMapper.toProductInventoryResponse(productInventory);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<ProductInventoryResponse> getAllInventories() {
         List<ProductInventory> productInventoryList = productInventoryRepository.findAll();
         return productInventoryList.stream()

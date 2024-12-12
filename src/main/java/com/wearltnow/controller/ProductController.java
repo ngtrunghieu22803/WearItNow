@@ -8,6 +8,7 @@ import com.wearltnow.dto.response.product.ProductResponse;
 import com.wearltnow.dto.response.product.ProductSlugCategoryResponse;
 import com.wearltnow.service.ProductService;
 import com.wearltnow.util.MessageUtils;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -62,7 +63,7 @@ public class ProductController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResponse<ProductResponse> createProduct(@ModelAttribute ProductCreationRequest request) {
+    public ApiResponse<ProductResponse> createProduct(@Valid @ModelAttribute ProductCreationRequest request) {
         return ApiResponse.<ProductResponse>builder()
                 .result(productService.createProduct(request))
                 .message(messageUtils.getAttributeMessage("create.success"))
@@ -70,7 +71,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-   public ApiResponse<ProductResponse> updateProduct(@PathVariable("id") Long id, @ModelAttribute ProductUpdateRequest request) {
+   public ApiResponse<ProductResponse> updateProduct(@PathVariable("id") Long id, @Valid @ModelAttribute ProductUpdateRequest request) {
         ProductResponse updateProduct = productService.updateProduct(id, request);
     return ApiResponse.<ProductResponse>builder()
             .result(updateProduct)

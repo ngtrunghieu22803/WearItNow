@@ -16,7 +16,7 @@ public enum ErrorCode {
     UNCATEGORIZED_EXCEPTION(999, "Uncategorized Error", HttpStatus.INTERNAL_SERVER_ERROR),
     KEY_INVALID(1001, "Uncategorized Error", HttpStatus.BAD_REQUEST),
     USER_EXISTED(1002, "User already existed", HttpStatus.NOT_FOUND),
-    USER_NOTFOUND(1003, "User Not Found", HttpStatus.BAD_REQUEST),
+    USER_NOTFOUND(1003, "User Not Found", HttpStatus.NOT_FOUND),
     USER_NOT_EXISTED(1004, "User Not Existed", HttpStatus.NOT_FOUND),
     UNAUTHENTICATED(1005, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1006, "You do not have permission", HttpStatus.FORBIDDEN),

@@ -2,6 +2,7 @@ package com.wearltnow.dto.request.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -15,6 +16,7 @@ public class RegisterRequest {
     String username;
 
     @NotBlank(message = "password.notnull")
+    @Size(min = 8, message = "password.invalid")
     String password;
     @Email(message = "email.invalid")
             @NotBlank(message = "email.notnull")

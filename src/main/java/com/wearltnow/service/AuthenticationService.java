@@ -65,9 +65,8 @@ public class AuthenticationService {
     protected Long refreshDuration;
 
     public AuthenticationResponse authenticated(AuthenticationRequest authenticationRequest) {
-        log.info("signer Key: "+signerKey);
         var user = userRepository.findByUsername(authenticationRequest.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.USERNAME_PASSWORD_INCORRECT));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
         UserResponse userResponse = userMapper.toUserResponse(user);
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         boolean authenticated = passwordEncoder.matches(authenticationRequest.getPassword(), user.getPassword());
@@ -217,7 +216,7 @@ public class AuthenticationService {
                     .build();
             invalidatedRepository.save(invalidatedToken);
         } catch (AppException e) {
-            log.info("Token already expired");
+            throw new AppException(ErrorCode.INVALID_TOKEN);
         }
     }
 

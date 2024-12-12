@@ -1,4 +1,4 @@
-package com.wearltnow.service;
+package com.wearltnow.job;
 
 import com.wearltnow.repository.InvalidatedRepository;
 import jakarta.transaction.Transactional;
