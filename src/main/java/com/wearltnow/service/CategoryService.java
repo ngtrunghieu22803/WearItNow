@@ -20,6 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -57,7 +58,7 @@ public class CategoryService {
         return categoryPage.map(categoryMapper::toCategoryResponse);
     }
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public CategoryResponse createCategory(CategoryCreationRequest request) {
         Category category = categoryMapper.toCategory(request);
         if (request.getParentId() != null) {
@@ -76,6 +77,7 @@ public class CategoryService {
         return categoryMapper.toCategoryResponse(category);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public CategoryResponse updateCategory(Long categoryId, CategoryCreationRequest request) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new AppException(ErrorCode.CATEGORY_NOTFOUND));
@@ -99,6 +101,7 @@ public class CategoryService {
         return categoryMapper.toCategoryResponse(category);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void delete(Long categoryId){
         categoryRepository.deleteById(categoryId);
     }

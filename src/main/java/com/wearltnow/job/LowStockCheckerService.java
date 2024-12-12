@@ -1,10 +1,12 @@
-package com.wearltnow.service;
+package com.wearltnow.job;
 import com.wearltnow.model.Notification;
 import com.wearltnow.model.Product;
 import com.wearltnow.model.ProductInventory;
 import com.wearltnow.model.User;
 import com.wearltnow.repository.NotificationRepository;
 import com.wearltnow.repository.ProductInventoryRepository;
+import com.wearltnow.service.NotificationService;
+import com.wearltnow.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;

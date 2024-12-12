@@ -19,6 +19,7 @@ public class Role extends AbstractModel{
 
     String description;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     Set<Permission> permissions;
+
 }

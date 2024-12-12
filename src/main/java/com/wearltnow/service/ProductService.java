@@ -29,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import redis.clients.jedis.Jedis;
@@ -152,6 +153,7 @@ public class ProductService {
         return response;
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
      public ProductResponse createProduct(ProductCreationRequest request) {
         // Chuyển đổi yêu cầu thành đối tượng Product
         Product product = productMapper.toProduct(request);
@@ -205,9 +207,9 @@ public class ProductService {
         return productMapper.toProductResponse(product);
     }
 
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductResponse updateProduct(Long id, ProductUpdateRequest request) {
-        Product product = productRepository.findById(id)
+        Product product = productRepository.findByProductIdAndDeletedFalse(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
         // Cập nhật các thông tin khác của sản phẩm từ request
@@ -269,6 +271,7 @@ public class ProductService {
     }
 
 
+    @PreAuthorize("hasRole('DIRECTOR')")
     public List<ProductResponse> getTopSellingProducts(int limit) {
         // Lấy tất cả chi tiết đơn hàng
         List<OrderDetail> orderDetails = orderDetailRepository.findAll();

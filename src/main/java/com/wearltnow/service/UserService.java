@@ -22,6 +22,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,7 +44,7 @@ public class UserService {
     // Check role + permission trực tiếp trong database
     // PreAuthorize sẽ check trước khi call method, PostAuthorize sẽ call method trước khi check quyền user
 
-    //@PreAuthorize("hasRole('DIRECTOR')")
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     // @PreAuthorize("hasAuthority('UPDATE_DATA')")
     public PageResponse<UserResponse> getAllUsers(int page, int size){
         Sort sort = Sort.by(Sort.Direction.ASC, "userId");
@@ -60,6 +61,7 @@ public class UserService {
     }
     // Nếu username của UserResponse trả về == với username đang đăng nhập thì cho phép truy cập
     // @PostAuthorize("returnObject.username == authentication.name")
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserResponse getUserById(Long id){return userMapper.toUserResponse(userRepository.findByUserIdAndDeletedFalse(id)
             .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
     }
@@ -72,12 +74,12 @@ public class UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         return userMapper.toUserResponse(user);
     }
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserResponse createUser(UserCreationRequest request) {
-
+        if(userRepository.existsByUsername(request.getUsername()))
+            throw new AppException(ErrorCode.USER_EXISTED);
         User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-
         UserGroup userGroup = userGroupRepository.findByName(com.wearltnow.constant.UserGroup.STAFF).get();
         // Tìm role 'CUSTOMER' từ bảng roles
         Role customerRole = roleRepository.findByName(PredefinedRole.STAFF_ROLE)
@@ -98,7 +100,7 @@ public class UserService {
 
         return userMapper.toUserResponse(user);
     }
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserResponse updateUser(Long id, UserUpdateRequest request){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
@@ -113,10 +115,13 @@ public class UserService {
         user.setRoles(new HashSet<>(roles));
         return userMapper.toUserResponse(userRepository.save(user));
     }
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void deleteUser(Long id){
+        userRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
         userRepository.deleteById(id);
     }
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserResponse updateUserPassword(Long id, UserUpdatePasswordRequest request){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));

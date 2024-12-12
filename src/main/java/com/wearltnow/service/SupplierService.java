@@ -15,6 +15,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -24,6 +25,7 @@ public class SupplierService {
     SupplierRepository supplierRepository;
     SupplierMapper supplierMapper;
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public PageResponse<SupplierResponse> getAllSuppliers(int page, int size){
         Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
@@ -38,18 +40,21 @@ public class SupplierService {
                 .build();
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public SupplierResponse getSupplierById(long id){
         Supplier supplier = supplierRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
         return supplierMapper.toSupplierResponse(supplier);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public SupplierResponse create(SupplierCreationRequest request){
         Supplier supplier = supplierMapper.toSupplier(request);
         supplier = supplierRepository.save(supplier);
         return supplierMapper.toSupplierResponse(supplier);
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public SupplierResponse updateSupplier(Long id, SupplierUpdateRequest request){
         Supplier supplier = supplierRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
@@ -58,6 +63,7 @@ public class SupplierService {
         return supplierMapper.toSupplierResponse(supplierRepository.save(supplier));
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void deleteSupplier(Long id){
         supplierRepository.findBySupplierIdAndDeletedFalse(id).orElseThrow(() -> new AppException(ErrorCode.SUPPLIER_NOT_FOUND));
         supplierRepository.deleteById(id);

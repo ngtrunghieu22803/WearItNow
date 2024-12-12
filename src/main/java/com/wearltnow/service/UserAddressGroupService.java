@@ -39,7 +39,6 @@ public class UserAddressGroupService {
                 .collect(Collectors.toList());
     }
 
-
     public UserAddressGroupResponse create(UserAddressGroupCreationRequest request) {
         if (request.getUserId() == null) {
             throw new AppException(ErrorCode.USER_NOTFOUND);

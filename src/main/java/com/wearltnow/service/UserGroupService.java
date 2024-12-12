@@ -5,6 +5,7 @@ import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.model.UserGroup;
 import com.wearltnow.repository.UserGroupRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,19 +18,18 @@ public class UserGroupService {
 
     private final UserGroupRepository userGroupRepository;
 
-    // Tạo nhóm người dùng mới
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserGroup createUserGroup(String name) {
         if (userGroupRepository.findByName(name).isPresent()) {
             throw new AppException(ErrorCode.USER_GROUP_EXISTS);  // Nếu đã có thì ném lỗi
         }
 
-        // Nếu nhóm chưa có, tạo nhóm người dùng mới
         UserGroup userGroup = new UserGroup();
         userGroup.setName(name);
         return userGroupRepository.save(userGroup);
     }
 
-    // Cập nhật nhóm người dùng
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public UserGroup updateUserGroup(Long id, String name) {
         UserGroup userGroup = userGroupRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("UserGroup not found"));
@@ -38,7 +38,7 @@ public class UserGroupService {
         userGroup.setUpdatedAt(LocalDateTime.now());
         return userGroupRepository.save(userGroup);
     }
-
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void deleteUserGroup(Long id) {
         UserGroup userGroup = userGroupRepository.findByIdAndDeletedFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("UserGroup not found"));
@@ -46,12 +46,12 @@ public class UserGroupService {
         userGroupRepository.delete(userGroup);
     }
 
-    // Lấy tất cả nhóm người dùng chưa bị xóa
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public List<UserGroup> getAllActiveUserGroups() {
         return userGroupRepository.findByDeletedFalse();
     }
 
-    // Lấy nhóm người dùng theo tên
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public Optional<UserGroup> getUserGroupByName(String name) {
         return userGroupRepository.findByName(name);
     }

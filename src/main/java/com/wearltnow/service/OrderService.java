@@ -142,25 +142,25 @@ public class OrderService {
         return orderMapper.toOrderResponseDTO(updatedOrder);
     }
 
-    public void cancelOrder(Long orderId) {
-        Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
-
-        if (order.getStatus() == OrderStatus.CONFIRMED) {
-            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
-        }
-        order.getOrderDetails().forEach(this::restoreInventory);
-
-        order.setStatus(OrderStatus.CANCELED);
-        orderRepository.save(order);
-    }
-
-    public List<OrderResponse> findAllOrders() {
-        List<Order> orders = orderRepository.findAll();
-        return orders.stream()
-                .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
-                .collect(Collectors.toList());
-    }
+//    public void cancelOrder(Long orderId) {
+//        Order order = orderRepository.findById(orderId)
+//                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOTFOUND));
+//
+//        if (order.getStatus() == OrderStatus.CONFIRMED) {
+//            throw new AppException(ErrorCode.ORDER_CANNOT_BE_CANCELED);
+//        }
+//        order.getOrderDetails().forEach(this::restoreInventory);
+//
+//        order.setStatus(OrderStatus.CANCELED);
+//        orderRepository.save(order);
+//    }
+//
+//    public List<OrderResponse> findAllOrders() {
+//        List<Order> orders = orderRepository.findAll();
+//        return orders.stream()
+//                .map(orderMapper::toOrderResponseDTO) // Chuyển đổi Order sang OrderResponse
+//                .collect(Collectors.toList());
+//    }
 
     public OrderResponse updateOrderStatus(Long orderId, String newStatus) {
         // Lấy đơn hàng từ cơ sở dữ liệu
@@ -211,10 +211,11 @@ public class OrderService {
 
     public boolean isValidOrderStatus(String currentStatus, String newStatus) {
         Map<String, Integer> statusOrder = new HashMap<>();
-        statusOrder.put(OrderStatus.CONFIRMED, 1);
-        statusOrder.put(OrderStatus.SHIPPED, 2);
-        statusOrder.put(OrderStatus.DELIVERED, 3);
-        statusOrder.put(OrderStatus.CANCELED, 4);
+        statusOrder.put(OrderStatus.PENDING, 1);
+        statusOrder.put(OrderStatus.CONFIRMED, 2);
+        statusOrder.put(OrderStatus.SHIPPED, 3);
+        statusOrder.put(OrderStatus.DELIVERED, 4);
+        statusOrder.put(OrderStatus.CANCELED, 5);
         Integer currentStatusOrder = statusOrder.get(currentStatus.toUpperCase());
         Integer newStatusOrder = statusOrder.get(newStatus.toUpperCase());
         if (currentStatusOrder == null || newStatusOrder == null) {
@@ -443,6 +444,22 @@ public class OrderService {
             throw new AppException(ErrorCode.ORDER_NOTFOUND);
         }
     }
+
+    public OrderResponse findOrderById(Long orderId) {
+        Optional<Order> orderOptional = orderRepository.findById(orderId);
+
+        // Check if the order is present
+        if (orderOptional.isPresent()) {
+            Order order = orderOptional.get();
+
+            // Map the Order entity to OrderResponse DTO
+            return orderMapper.toOrderResponseDTO(order);
+        } else {
+            // Throw exception if order not found
+            throw new AppException(ErrorCode.ORDER_NOTFOUND);
+        }
+    }
+
 
     // Phương thức lấy thông tin người dùng từ DB
     public User getUserById(Long userId) {
