@@ -277,7 +277,6 @@ public class ProductService {
     }
 
 
-    @PreAuthorize("hasRole('DIRECTOR')")
     public List<ProductResponse> getTopSellingProducts(int limit) {
         // Lấy tất cả chi tiết đơn hàng
         List<OrderDetail> orderDetails = orderDetailRepository.findAll();
