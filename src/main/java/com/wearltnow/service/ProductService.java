@@ -54,56 +54,42 @@ public class ProductService {
     EntityManager entityManager;
     private final OrderDetailRepository orderDetailRepository;
     private final ProductCommentRepository productCommentRepository;
+    private final ProductFavoriteRepository productFavoriteRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
             Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
-            String productSize, String color,String sortBy,String sortDirection) {
+            String productSize, String color, String sortBy, String sortDirection) {
 
-        // Construct a unique cache key based on the parameters
         String cacheKey = buildCacheKey(page, size, productName, category, minPrice, maxPrice, createdFrom, createdTo,
                 productSize, color, sortBy, sortDirection);
 
-        // Try to retrieve from cache
         PageResponse<ProductResponse> cachedResponse = redisService.get(cacheKey);
         if (cachedResponse != null) {
-            return cachedResponse; // Return cached result if available
+            return cachedResponse;
         }
 
         if (sortBy == null || sortBy.isEmpty()) {
             sortBy = "productId";
         }
-        Sort.Direction direction = (sortDirection != null && sortDirection.equalsIgnoreCase("desc")) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page - 1, size);
 
-        Sort sort = Sort.by(direction, sortBy);
-        Pageable pageable = PageRequest.of(page - 1, size, sort);
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
-
-        if (productName != null) {
-            specification = specification.and(ProductSpecification.hasName(productName));
-        }
+        if (productName != null) specification = specification.and(ProductSpecification.hasName(productName));
         if (category != null) {
             try {
                 Long categoryId = Long.parseLong(category);
                 specification = specification.and(ProductSpecification.inCategory(categoryId));
-            } catch (NumberFormatException e) {
-            }
+            } catch (NumberFormatException ignored) {}
         }
-        if (color != null) {
-            specification = specification.and(ProductSpecification.hasColor(color));
-        }
-        if (productSize != null) {
-            specification = specification.and(ProductSpecification.hasSize(productSize));
-        }
-        if (minPrice != null) {
-            specification = specification.and(ProductSpecification.priceGreaterThanOrEqualTo(minPrice));
-        }
-        if (maxPrice != null) {
-            specification = specification.and(ProductSpecification.priceLessThanOrEqualTo(maxPrice));
-        }
-        if (createdFrom != null && createdTo != null) {
+        if (color != null) specification = specification.and(ProductSpecification.hasColor(color));
+        if (productSize != null) specification = specification.and(ProductSpecification.hasSize(productSize));
+        if (minPrice != null) specification = specification.and(ProductSpecification.priceGreaterThanOrEqualTo(minPrice));
+        if (maxPrice != null) specification = specification.and(ProductSpecification.priceLessThanOrEqualTo(maxPrice));
+        if (createdFrom != null && createdTo != null)
             specification = specification.and(ProductSpecification.createdDateBetween(createdFrom, createdTo));
-        }
+
         Page<Product> pageData = productRepository.findAll(specification, pageable);
         PageResponse<ProductResponse> response = PageResponse.<ProductResponse>builder()
                 .currentPage(page)
@@ -114,18 +100,31 @@ public class ProductService {
                         .map(product -> {
                             ProductResponse productResponse = productMapper.toProductResponse(product);
                             productResponse.setPrice(getProductPrice(product.getProductId()));
-                            Double averageRate = productCommentRepository.findAverageRateByProductId(product.getProductId());
-                            productResponse.setAverageRate(averageRate);
+                            productResponse.setAverageRate(productCommentRepository.findAverageRateByProductId(product.getProductId()));
+                            productResponse.setFavoriteCount(productFavoriteRepository.countFavoritesByProductId(product.getProductId()));
                             return productResponse;
                         })
                         .toList())
                 .build();
 
-        // Store the result in cache
+        if ("favoriteCount".equalsIgnoreCase(sortBy)) {
+            List<ProductResponse> sortedData = response.getData().stream()
+                    .sorted((p1, p2) -> {
+                        if ("desc".equalsIgnoreCase(sortDirection)) {
+                            return p2.getFavoriteCount().compareTo(p1.getFavoriteCount());
+                        } else {
+                            return p1.getFavoriteCount().compareTo(p2.getFavoriteCount());
+                        }
+                    })
+                    .toList();
+            response.setData(sortedData);
+        }
+
         redisService.set(cacheKey, response);
         redisConfig.setWithDefaultTTL(redisTemplate, cacheKey, response);
         return response;
     }
+
 
     private String buildCacheKey(int page, int size, String productName, String category,
                                  Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
@@ -306,39 +305,33 @@ public class ProductService {
                     return productResponse;
                 })
                 .collect(Collectors.toList());
-
     }
 
 
-    public void deleteAllProductCache() {
-        Jedis jedis = null;
-        try {
-            jedis = new Jedis("REMOVED_HOST", 6379);  // Kết nối Redis
 
+
+    public void deleteAllProductCache() {
+        try (Jedis jedis = new Jedis("REMOVED_HOST", 6379)) {
+            // Kết nối Redis
             String cursor = "0";  // Bắt đầu từ con trỏ ban đầu
             do {
                 // Quét các key với pattern "products*"
                 ScanResult<String> scanResult = jedis.scan(cursor, new ScanParams().match("\"products:*\"").count(1000));
 
                 // In ra kết quả của key
-                System.out.println("Scanned keys: " + scanResult.getResult());
 
                 // Xóa từng key
                 for (String key : scanResult.getResult()) {
                     jedis.del(key);
-                    System.out.println("Deleted cache key: " + key);
                 }
 
                 cursor = scanResult.getCursor();  // Tiến hành quét tiếp với con trỏ mới
             } while (!cursor.equals("0"));  // Dừng khi con trỏ quay lại "0"
 
         } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (jedis != null) {
-                jedis.close();  // Đảm bảo đóng kết nối
-            }
+            log.error(e.getMessage());
         }
+        // Đảm bảo đóng kết nối
     }
     public Double getProductPrice(Long productId) {
         // Tìm sản phẩm từ bảng products

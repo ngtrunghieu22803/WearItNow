@@ -14,5 +14,6 @@ public class SubCategoryResponse {
     private Long categoryId;
     private String name;
     private Long parentId;
+    private String slug;
     private List<SubCategoryResponse> subCategories;
 }
