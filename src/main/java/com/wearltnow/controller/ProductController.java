@@ -104,9 +104,14 @@ public class ProductController {
     }
 
     @GetMapping("/top-selling-products")
-    public ApiResponse<List<ProductResponse>> getTopSellingProducts(@RequestParam(defaultValue = "4") int limit) {
-        return ApiResponse.<List<ProductResponse>>builder()
-                .result(productService.getTopSellingProducts(limit))
+    public ApiResponse<PageResponse<ProductResponse>> getTopSellingProducts(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "4") int size,
+            @RequestParam(defaultValue = "10") int limit) {
+        PageResponse<ProductResponse> response = productService.getTopSellingProducts(page, size, limit);
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(response)
                 .build();
     }
+
 }

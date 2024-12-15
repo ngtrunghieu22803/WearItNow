@@ -363,7 +363,7 @@ public class ProductService {
     }
 
 
-    public List<ProductResponse> getTopSellingProducts(int limit) {
+    public PageResponse<ProductResponse> getTopSellingProducts(int page, int size, int limit) {
         // Lấy tất cả chi tiết đơn hàng
         List<OrderDetail> orderDetails = orderDetailRepository.findAll();
 
@@ -385,16 +385,23 @@ public class ProductService {
         List<Product> products = productRepository.findAllById(topSellingProductIds);
 
         // Chuyển đổi từ Product sang ProductResponse sử dụng ProductMapper
-        return products.stream()
+        List<ProductResponse> productResponses = products.stream()
                 .map(product -> {
                     ProductResponse productResponse = productMapper.toProductResponse(product);
                     productResponse.setPrice(getProductPrice(product.getProductId()));
                     return productResponse;
                 })
                 .collect(Collectors.toList());
+
+        // Tạo đối tượng PageResponse để trả về
+        return PageResponse.<ProductResponse>builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(1)  // Vì ở đây chỉ lấy top-selling products, không phân trang
+                .totalElements(productResponses.size())  // Tổng số sản phẩm
+                .data(productResponses)
+                .build();
     }
-
-
 
 
     public void deleteAllProductCache() {
