@@ -21,11 +21,8 @@ deploy:
     - echo "1" | sudo -S chown -R wearltnow. /home/quan/datas/wearltnow
     - echo "1" | sudo -S sh -c "kill -9 \$(ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war' | grep -v grep | awk '{print \$2}')"
     - sudo su wearltnow -c "cd /home/quan/datas/wearltnow; nohup java -jar wearItnow-0.0.1-SNAPSHOT.war 2>&1 &"
-    - sleep 10  # Đợi một chút để ứng dụng khởi động
-    - echo "Checking if the application is running"
-    - ps -ef | grep 'wearItnow-0.0.1-SNAPSHOT.war'  # Kiểm tra ứng dụng có đang chạy không
-    - curl -s http://localhost:8080  # Kiểm tra trạng thái ứng dụng qua health endpoint (nếu có)
-    - echo "Deployment successful"  # In ra thông báo thành công
+    - sleep 20  # Đợi một chút để ứng dụng khởi động
+    - exit 1
   tags:
     - ci/cd
   only:
