@@ -64,6 +64,21 @@ public class ProductController {
                 .build();
     }
 
+    @GetMapping("/discounted")
+    public ApiResponse<PageResponse<ProductResponse>> getDiscountedProducts(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "8") int size,
+            @RequestParam(value = "sortBy", required = false) String sortBy,
+            @RequestParam(value = "sortDirection", required = false) String sortDirection) {
+
+        // Gọi service để lấy các sản phẩm có giảm giá
+        PageResponse<ProductResponse> discountedProducts = productService.findDiscountedProducts(page, size, sortBy, sortDirection);
+        // Trả về kết quả dưới dạng ApiResponse
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(discountedProducts)
+                .build();
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<ProductResponse> createProduct(@Valid @ModelAttribute ProductCreationRequest request) {
         return ApiResponse.<ProductResponse>builder()

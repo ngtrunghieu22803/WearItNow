@@ -63,7 +63,7 @@ public class ProductPriceService{
 
         for (ProductPriceRequest productPriceDto : productPriceRequests) {
             // Lấy Product và Price từ cơ sở dữ liệu
-            Product product = productRepository.findById(productPriceDto.getProductId())
+            Product product = productRepository.findByProductIdAndDeletedFalse(productPriceDto.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
             Price price = priceRepository.findById(productPriceDto.getProductPriceId())

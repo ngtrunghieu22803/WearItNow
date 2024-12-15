@@ -1,6 +1,10 @@
 package com.wearltnow.specification;
 
+import com.wearltnow.model.DiscountPrice;
 import com.wearltnow.model.Product;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
@@ -48,6 +52,25 @@ public class ProductSpecification {
             return criteriaBuilder.equal(root.join("productInventories").get("size"), productSize);
         };
     }
+    public static Specification<Product> hasDiscount() {
+        return (root, query, criteriaBuilder) -> {
+            // Lấy thông tin giảm giá từ bảng DiscountPrice
+            Join<Product, DiscountPrice> discountJoin = root.join("discountPrices", JoinType.LEFT);
+
+            // Điều kiện giảm giá phải có discountRate và phải trong khoảng thời gian hợp lệ
+            LocalDateTime now = LocalDateTime.now();
+            Predicate discountCondition = criteriaBuilder.and(
+                    criteriaBuilder.isNotNull(discountJoin.get("discountRate")),
+                    criteriaBuilder.lessThanOrEqualTo(discountJoin.get("startDate"), now.toLocalDate()),
+                    criteriaBuilder.greaterThanOrEqualTo(discountJoin.get("endDate"), now.toLocalDate())
+            );
+            return discountCondition;
+        };
+    }
+
+
+
+
 
 
     public static Specification<Product> createdDateBetween(LocalDate from, LocalDate to) {

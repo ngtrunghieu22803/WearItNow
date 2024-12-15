@@ -17,6 +17,8 @@ public class ProductResponse {
     Long productId;
     String name;
     Double price;
+    Double originalPrice; // Giá gốc (trước giảm)
+    Double discountRate; // Phần trăm giảm
     String image;
     String description;
     CategoryResponse category;

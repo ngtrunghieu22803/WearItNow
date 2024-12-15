@@ -55,6 +55,7 @@ public class ProductService {
     private final OrderDetailRepository orderDetailRepository;
     private final ProductCommentRepository productCommentRepository;
     private final ProductFavoriteRepository productFavoriteRepository;
+    private final DiscountPriceRepository discountPriceRepository;
 
     public PageResponse<ProductResponse> findAllByDeletedFalse(
             int page, int size, String productName, String category,
@@ -99,7 +100,27 @@ public class ProductService {
                 .data(pageData.getContent().stream()
                         .map(product -> {
                             ProductResponse productResponse = productMapper.toProductResponse(product);
-                            productResponse.setPrice(getProductPrice(product.getProductId()));
+
+                            // Lấy giá sản phẩm gốc
+                            Double productPrice = product.getPrice();
+
+                            // Lấy discountRate từ bảng DiscountPrice
+                            Double discountRate = getDiscountRate(product.getProductId());
+
+                            // Tính toán giá sau giảm nếu có discountRate
+                            if (discountRate != null && discountRate > 0) {
+                                // Tính giá sau giảm
+                                Double discountedPrice = productPrice - (productPrice * discountRate / 100);
+                                productResponse.setPrice(discountedPrice); // Cập nhật giá sau giảm
+                                productResponse.setOriginalPrice(productPrice); // Cập nhật giá gốc
+                                productResponse.setDiscountRate(discountRate); // Cập nhật tỷ lệ giảm giá
+                            } else {
+                                productResponse.setPrice(productPrice); // Nếu không có giảm giá, giữ nguyên giá gốc
+                                productResponse.setOriginalPrice(productPrice); // Giá gốc
+                                productResponse.setDiscountRate(0.0); // Không có giảm giá
+                            }
+
+                            // Thêm thông tin về đánh giá trung bình và số lượng yêu thích
                             productResponse.setAverageRate(productCommentRepository.findAverageRateByProductId(product.getProductId()));
                             productResponse.setFavoriteCount(productFavoriteRepository.countFavoritesByProductId(product.getProductId()));
                             return productResponse;
@@ -125,6 +146,64 @@ public class ProductService {
         return response;
     }
 
+    public PageResponse<ProductResponse> findDiscountedProducts(int page, int size, String sortBy, String sortDirection) {
+        String cacheKey = "discountedProducts:page=" + page + ":size=" + size + ":sortBy=" + sortBy + ":sortDirection=" + sortDirection;
+
+        PageResponse<ProductResponse> cachedResponse = redisService.get(cacheKey);
+        if (cachedResponse != null) {
+            return cachedResponse;
+        }
+
+        if (sortBy == null || sortBy.isEmpty()) {
+            sortBy = "productId";
+        }
+        Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by(direction, sortBy));
+
+        // Lọc các sản phẩm có giảm giá
+        Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted())
+                .and(ProductSpecification.hasDiscount());
+
+        Page<Product> pageData = productRepository.findAll(specification, pageable);
+        PageResponse<ProductResponse> response = PageResponse.<ProductResponse>builder()
+                .currentPage(page)
+                .pageSize(pageData.getSize())
+                .totalPages(pageData.getTotalPages())
+                .totalElements(pageData.getTotalElements())
+                .data(pageData.getContent().stream()
+                        .map(product -> {
+                            ProductResponse productResponse = productMapper.toProductResponse(product);
+
+                            // Lấy giá sản phẩm gốc
+                            Double productPrice = product.getPrice();
+
+                            // Lấy discountRate từ bảng DiscountPrice
+                            Double discountRate = getDiscountRate(product.getProductId());
+
+                            // Tính toán giá sau giảm nếu có discountRate
+                            if (discountRate != null && discountRate > 0) {
+                                Double discountedPrice = productPrice - (productPrice * discountRate / 100);
+                                productResponse.setPrice(discountedPrice);
+                                productResponse.setOriginalPrice(productPrice);
+                                productResponse.setDiscountRate(discountRate);
+                            } else {
+                                productResponse.setPrice(productPrice);
+                                productResponse.setOriginalPrice(productPrice);
+                                productResponse.setDiscountRate(0.0);
+                            }
+
+                            // Thêm thông tin về đánh giá trung bình và số lượng yêu thích
+                            productResponse.setAverageRate(productCommentRepository.findAverageRateByProductId(product.getProductId()));
+                            productResponse.setFavoriteCount(productFavoriteRepository.countFavoritesByProductId(product.getProductId()));
+                            return productResponse;
+                        })
+                        .toList())
+                .build();
+
+        redisService.set(cacheKey, response);
+        redisConfig.setWithDefaultTTL(redisTemplate, cacheKey, response);
+        return response;
+    }
 
     private String buildCacheKey(int page, int size, String productName, String category,
                                  Double minPrice, Double maxPrice, LocalDate createdFrom, LocalDate createdTo,
@@ -339,8 +418,31 @@ public class ProductService {
         if (product == null) {
             throw new IllegalArgumentException("Product not found");
         }
+        // Kiểm tra xem sản phẩm có giảm giá không
+        String discountQuery = "SELECT dp FROM DiscountPrice dp " +
+                "WHERE dp.product.id = :productId " +
+                "AND dp.startDate <= :now " +
+                "AND dp.endDate >= :now";
+        List<DiscountPrice> discountPrices = entityManager.createQuery(discountQuery, DiscountPrice.class)
+                .setParameter("productId", productId)
+                .setParameter("now", LocalDate.now())
+                .getResultList();
 
-        // Tìm bảng giá áp dụng cho sản phẩm tại cửa hàng
+        if (!discountPrices.isEmpty()) {
+            DiscountPrice discount = discountPrices.get(0);
+
+            // Lấy giá từ bảng giá hoặc giá sản phẩm
+            Double basePrice = getBasePrice(productId, product);
+
+            return basePrice * (1 - discount.getDiscountRate());
+        }
+
+        // Nếu không có giảm giá, trả về giá từ bảng giá hoặc giá sản phẩm
+        return getBasePrice(productId, product);
+    }
+
+    private Double getBasePrice(Long productId, Product product) {
+        // Kiểm tra bảng ProductPrice
         String query = "SELECT pp FROM ProductPrice pp " +
                 "JOIN pp.price p " +
                 "WHERE pp.product.id = :productId " +
@@ -350,12 +452,28 @@ public class ProductService {
                 .setParameter("productId", productId)
                 .setParameter("now", LocalDate.now())
                 .getResultList();
+
         if (!productPrices.isEmpty()) {
-            ProductPrice productPrice = productPrices.get(0);
-            return productPrice.getPrice() != null ? productPrice.getPriceValue() : product.getPrice();
-        } else {
-            return product.getPrice() != null ? product.getPrice() : 0.0;  // Trả về giá mặc định nếu không có giá
+            return productPrices.get(0).getPriceValue();
         }
+
+        // Trả về giá mặc định nếu không có giá trong bảng giá
+        return product.getPrice() != null ? product.getPrice() : 0.0;
     }
+    private Double getDiscountRate(Long productId) {
+        // Tìm sản phẩm theo productId
+        Product product = productRepository.findById(productId).orElse(null);
+
+        // Nếu không tìm thấy sản phẩm, trả về null
+        if (product == null) {
+            return null;
+        }
+        // Tìm DiscountPrice theo sản phẩm và kiểm tra xem có bị xóa hay không
+        Optional<DiscountPrice> discountPrice = discountPriceRepository.findByProductAndDeletedFalse(product);
+
+        // Nếu không có discountPrice, trả về null
+        return discountPrice.map(DiscountPrice::getDiscountRate).orElse(null);
+    }
+
 }
 
