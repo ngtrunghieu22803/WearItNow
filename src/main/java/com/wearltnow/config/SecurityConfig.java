@@ -25,7 +25,7 @@ import org.springframework.web.filter.CorsFilter;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
-            "/api/**"
+            "/api/**","/v0","/v0/**"
     };
 
     private final JwtDecoder jwtDecoder;
@@ -38,7 +38,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/api/orders/{orderId}/*", "/api/orders/detail/{orderId}").authenticated()
+                        .requestMatchers("/api/orders/{orderId}/**", "/api/orders/detail/{orderId}").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/comments").authenticated()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .anyRequest().authenticated())
@@ -91,6 +91,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    @Autowired
-    private CustomerOAuth2UserService customerOAuth2UserService;
 }

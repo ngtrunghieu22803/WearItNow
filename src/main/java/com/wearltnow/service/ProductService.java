@@ -73,7 +73,7 @@ public class ProductService {
             sortBy = "productId";
         }
         Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page - 1, size);
+        Pageable pageable = PageRequest.of(page - 1, size,Sort.by(direction, sortBy));
 
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
         if (productName != null) specification = specification.and(ProductSpecification.hasName(productName));
@@ -352,8 +352,6 @@ public class ProductService {
                 .getResultList();
         if (!productPrices.isEmpty()) {
             ProductPrice productPrice = productPrices.get(0);
-
-            // Kiểm tra xem giá của bảng giá có null không, nếu có thì trả về giá mặc định của sản phẩm
             return productPrice.getPrice() != null ? productPrice.getPriceValue() : product.getPrice();
         } else {
             return product.getPrice() != null ? product.getPrice() : 0.0;  // Trả về giá mặc định nếu không có giá
