@@ -26,4 +26,4 @@ deploy:
   tags:
     - ci/cd
   only:
-    - tags
+    - merge_requests
