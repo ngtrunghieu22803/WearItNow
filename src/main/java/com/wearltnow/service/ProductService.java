@@ -74,7 +74,15 @@ public class ProductService {
             sortBy = "productId";
         }
         Sort.Direction direction = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page - 1, size,Sort.by(direction, sortBy));
+        Pageable pageable;
+
+        // Nếu sortBy là "favoriteCount", không sử dụng Pageable để phân trang
+        if ("favoriteCount".equalsIgnoreCase(sortBy)) {
+            // Chỉ phân trang mà không cần sắp xếp ở đây
+            pageable = PageRequest.of(page - 1, size, Sort.by("productId"));  // Sử dụng "productId" mặc định
+        } else {
+            pageable = PageRequest.of(page - 1, size, Sort.by(direction, sortBy));
+        }
 
         Specification<Product> specification = Specification.where(ProductSpecification.isNotDeleted());
         if (productName != null) specification = specification.and(ProductSpecification.hasName(productName));
@@ -102,8 +110,7 @@ public class ProductService {
                             ProductResponse productResponse = productMapper.toProductResponse(product);
 
                             // Lấy giá sản phẩm gốc
-                            Double productPrice = product.getPrice();
-
+                            Double productPrice = getBasePrice(product.getProductId(),product);
                             // Lấy discountRate từ bảng DiscountPrice
                             Double discountRate = getDiscountRate(product.getProductId());
 
@@ -114,6 +121,7 @@ public class ProductService {
                                 productResponse.setPrice(discountedPrice); // Cập nhật giá sau giảm
                                 productResponse.setOriginalPrice(productPrice); // Cập nhật giá gốc
                                 productResponse.setDiscountRate(discountRate); // Cập nhật tỷ lệ giảm giá
+
                             } else {
                                 productResponse.setPrice(productPrice); // Nếu không có giảm giá, giữ nguyên giá gốc
                                 productResponse.setOriginalPrice(productPrice); // Giá gốc
@@ -175,7 +183,7 @@ public class ProductService {
                             ProductResponse productResponse = productMapper.toProductResponse(product);
 
                             // Lấy giá sản phẩm gốc
-                            Double productPrice = product.getPrice();
+                            Double productPrice = getBasePrice(product.getProductId(),product);
 
                             // Lấy discountRate từ bảng DiscountPrice
                             Double discountRate = getDiscountRate(product.getProductId());
@@ -433,13 +441,12 @@ public class ProductService {
 
             // Lấy giá từ bảng giá hoặc giá sản phẩm
             Double basePrice = getBasePrice(productId, product);
-
-            return basePrice * (1 - discount.getDiscountRate());
+            return basePrice * (1 - discount.getDiscountRate() / 100);
         }
-
         // Nếu không có giảm giá, trả về giá từ bảng giá hoặc giá sản phẩm
         return getBasePrice(productId, product);
     }
+
 
     private Double getBasePrice(Long productId, Product product) {
         // Kiểm tra bảng ProductPrice
@@ -474,6 +481,5 @@ public class ProductService {
         // Nếu không có discountPrice, trả về null
         return discountPrice.map(DiscountPrice::getDiscountRate).orElse(null);
     }
-
 }
 

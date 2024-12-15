@@ -3,7 +3,6 @@ package com.wearltnow.service;
 import com.wearltnow.dto.PageResponse;
 import com.wearltnow.dto.request.discount_price.DiscountPriceRequest;
 import com.wearltnow.dto.response.discount_price.DiscountPriceResponse;
-import com.wearltnow.dto.response.user.UserResponse;
 import com.wearltnow.exception.AppException;
 import com.wearltnow.exception.ErrorCode;
 import com.wearltnow.mapper.DiscountPriceMapper;
@@ -12,16 +11,12 @@ import com.wearltnow.model.Product;
 import com.wearltnow.repository.DiscountPriceRepository;
 import com.wearltnow.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -55,6 +50,7 @@ public class DiscountPriceService {
             .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND)));
     }
 
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public DiscountPriceResponse create(DiscountPriceRequest request) throws Exception {
             productRepository.findByProductIdAndDeletedFalse(request.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
@@ -66,6 +62,7 @@ public class DiscountPriceService {
 
     // Cập nhật DiscountPrice
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public DiscountPriceResponse update(Long id, DiscountPriceRequest request) throws Exception {
             DiscountPrice existingDiscountPrice = discountPriceRepository.findByIdAndDeletedFalse(id)
                     .orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_PRICE_NOT_FOUND));
@@ -83,6 +80,7 @@ public class DiscountPriceService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public void delete(Long id) {
         DiscountPrice discountPrice = discountPriceRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.DISCOUNT_PRICE_NOT_FOUND));
