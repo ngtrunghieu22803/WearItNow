@@ -39,5 +39,8 @@ public class Product extends AbstractModel{
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     List<ProductInventory> productInventories;
+
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    List<DiscountPrice> discountPrices;
 }
 
