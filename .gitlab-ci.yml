@@ -12,6 +12,7 @@ build:
     - ci/cd
   only:
     - merge_requests
+    - main
 deploy:
   stage: deploy
   variables:
@@ -27,3 +28,4 @@ deploy:
     - ci/cd
   only:
     - merge_requests
+    - main
