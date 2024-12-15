@@ -40,13 +40,14 @@ public class ProductPriceController {
                 .build();
     }
 
-    @PostMapping
-    public ApiResponse<ProductPriceResponse> createProductPrice(@RequestBody ProductPriceRequest productPriceRequest) {
-        ProductPriceResponse response = productPriceService.create(productPriceRequest);
-        return ApiResponse.<ProductPriceResponse>builder()
-                .result(response)
+    @PostMapping()
+    public ApiResponse<List<ProductPriceResponse>> createProductPrices(@RequestBody List<ProductPriceRequest> productPriceRequests) {
+        List<ProductPriceResponse> responses = productPriceService.create(productPriceRequests);
+        return ApiResponse.<List<ProductPriceResponse>>builder()
+                .result(responses)
                 .build();
     }
+
 
     @PutMapping("/{id}")
     public ApiResponse<ProductPriceResponse> updateProductPrice(

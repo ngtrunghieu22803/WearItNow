@@ -20,7 +20,6 @@ import java.util.Date;
 @Setter
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public abstract class AbstractModel implements Serializable {
-
     @CreatedBy
     @Column(name = "created_by", updatable = false)
     String createdBy;

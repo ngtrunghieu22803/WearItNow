@@ -60,6 +60,7 @@ public enum ErrorCode {
     NOTIFICATION_NOT_FOUND(1041, "Notifie not found", HttpStatus.NOT_FOUND),
     DISCOUNT_CODE_NOT_FOUND(1042, "Discount code not found", HttpStatus.NOT_FOUND),
     ORDER_STATUS_NOT_VALID(1043, "Order status not valid", HttpStatus.BAD_REQUEST),
+    GHN_ERROR(1044, "GHN not support for shipping to this district, pls try later", HttpStatus.BAD_REQUEST),
 
     VALIDATION_ERROR(422, "validation.error", HttpStatus.BAD_REQUEST), // Mã lỗi chung cho validation
     ;

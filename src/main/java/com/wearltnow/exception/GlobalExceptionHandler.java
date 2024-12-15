@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import com.wearltnow.dto.ApiResponse;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.client.HttpClientErrorException;
 
 @Slf4j
 @ControllerAdvice
@@ -30,16 +31,16 @@ public class GlobalExceptionHandler {
     static String minAtributte = "min";
 
     // Throw all Exception we're not define
-//    @ExceptionHandler(value = Exception.class)
-//    public ResponseEntity<ApiResponse> handlingRuntimeException(Exception exception) {
-//        log.error("Exception: ", exception);
-//        ApiResponse apiResponse = new ApiResponse();
-//
-//        apiResponse.setCode(ErrorCode.UNCATEGORIZED_EXCEPTION.getCode());
-//        apiResponse.setMessage(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage());
-//
-//        return ResponseEntity.badRequest().body(apiResponse);
-//    }
+    @ExceptionHandler(value = Exception.class)
+    public ResponseEntity<ApiResponse> handlingRuntimeException(Exception exception) {
+        log.error("Exception: ", exception);
+        ApiResponse apiResponse = new ApiResponse();
+
+        apiResponse.setCode(ErrorCode.UNCATEGORIZED_EXCEPTION.getCode());
+        apiResponse.setMessage(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage());
+
+        return ResponseEntity.badRequest().body(apiResponse);
+    }
 
     @ExceptionHandler(value = AppException.class)
     ResponseEntity<ApiResponse> handlingAppException(AppException e) {
@@ -63,7 +64,6 @@ public class GlobalExceptionHandler {
                         .message(errorCode.getMessage())
                         .build());
     }
-
 
     // Validation
 //    @ExceptionHandler(value = MethodArgumentNotValidException.class)
@@ -117,5 +117,15 @@ public class GlobalExceptionHandler {
         apiResponse.setErrors(errorDetails); // Đặt lỗi dưới dạng Map {field: message}
 
         return ResponseEntity.badRequest().body(apiResponse); // Trả về phản hồi với mã lỗi 400
+    }
+
+    @ExceptionHandler(value = HttpClientErrorException.class)
+    ResponseEntity<ApiResponse> handlingHttpClientErrorException(HttpClientErrorException e) {
+        ErrorCode errorCode = ErrorCode.GHN_ERROR;
+        return ResponseEntity.status(errorCode.getStatusCode()).body(
+                ApiResponse.builder()
+                        .code(errorCode.getCode())
+                        .message(errorCode.getMessage())
+                        .build());
     }
 }

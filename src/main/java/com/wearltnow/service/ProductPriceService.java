@@ -17,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -57,27 +58,34 @@ public class ProductPriceService{
     }
 
     @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
-    public ProductPriceResponse create(ProductPriceRequest productPriceDto) {
-        // Lấy Product và Price từ cơ sở dữ liệu dựa trên productId và priceId
-        Product product = productRepository.findById(productPriceDto.getProductId())
-                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
+    public List<ProductPriceResponse> create(List<ProductPriceRequest> productPriceRequests) {
+        List<ProductPriceResponse> responses = new ArrayList<>();
 
-        Price price = priceRepository.findById(productPriceDto.getProductPriceId())
-                .orElseThrow(() -> new AppException(ErrorCode.PRICE_NOT_FOUND));
+        for (ProductPriceRequest productPriceDto : productPriceRequests) {
+            // Lấy Product và Price từ cơ sở dữ liệu
+            Product product = productRepository.findById(productPriceDto.getProductId())
+                    .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOTFOUND));
 
-        // Xóa bộ nhớ cache nếu có
+            Price price = priceRepository.findById(productPriceDto.getProductPriceId())
+                    .orElseThrow(() -> new AppException(ErrorCode.PRICE_NOT_FOUND));
+
+            // Tạo đối tượng ProductPrice và lưu vào cơ sở dữ liệu
+            ProductPrice productPrice = productPriceMapper.toEntity(productPriceDto);
+            productPrice.setProduct(product);
+            productPrice.setPrice(price);
+
+            ProductPrice savedPrice = productPriceRepository.save(productPrice);
+
+            // Thêm ProductPriceResponse vào danh sách trả về
+            responses.add(productPriceMapper.toResponse(savedPrice));
+        }
+
+        // Xóa bộ nhớ cache nếu cần thiết
         productService.deleteAllProductCache();
 
-        // Tạo đối tượng ProductPrice và lưu vào cơ sở dữ liệu
-        ProductPrice productPrice = productPriceMapper.toEntity(productPriceDto);
-        productPrice.setProduct(product);
-        productPrice.setPrice(price);
-
-        ProductPrice savedPrice = productPriceRepository.save(productPrice);
-
-        // Trả về đối tượng ProductPriceResponse sau khi lưu
-        return productPriceMapper.toResponse(savedPrice);
+        return responses;
     }
+
 
     @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
     public ProductPriceResponse update(Long id, ProductPriceRequest productPriceDto) {

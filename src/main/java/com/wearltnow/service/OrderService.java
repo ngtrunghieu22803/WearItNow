@@ -54,7 +54,6 @@ public class OrderService {
     @Transactional
     public OrderResponse createOrder(CheckoutRequest checkoutRequest, AddressRequest addressRequest) {
         try{
-
             List<CartItem> cartItems;
             if (checkoutRequest.getUserId() != null) {
                 cartItems = cartService.getCartItems(checkoutRequest.getUserId());
