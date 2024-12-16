@@ -18,10 +18,12 @@ import com.wearltnow.repository.UserRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,6 +34,7 @@ import java.util.HashSet;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
 public class UserService {
     UserRepository userRepository;
     UserMapper userMapper;
@@ -100,7 +103,8 @@ public class UserService {
 
         return userMapper.toUserResponse(user);
     }
-    @PreAuthorize("hasRole('DIRECTOR') or hasRole('STAFF')")
+
+    @PostAuthorize("hasRole('DIRECTOR') or hasRole('STAFF') or returnObject.username == authentication.name")
     public UserResponse updateUser(Long id, UserUpdateRequest request){
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
