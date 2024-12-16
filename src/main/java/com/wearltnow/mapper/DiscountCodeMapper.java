@@ -15,6 +15,6 @@ public interface DiscountCodeMapper {
     @Mapping(target = "status", constant = "ACTIVE")  // Mặc định trạng thái là ACTIVE
     @Mapping(target = "userGroup", ignore = true)    // Nếu không cần ánh xạ group người dùng trực tiếp, có thể để nó null và xử lý sau
     DiscountCode toEntity(DiscountCodeRequest discountCodeRequest);
-    @Mapping(target = "userGroupId", source = "userGroup.id")
+    @Mapping(target = "userGroupResponse",  source = "userGroup")
     DiscountCodeResponse toDTO(DiscountCode discountCode);
 }

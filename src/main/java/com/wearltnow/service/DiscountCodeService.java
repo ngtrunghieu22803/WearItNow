@@ -43,7 +43,6 @@ public class DiscountCodeService {
     public PageResponse<DiscountCodeResponse> getAllDiscount(int page, int size){
         Sort sort = Sort.by(Sort.Direction.ASC, "createdAt");
         Pageable pageable = PageRequest.of(page - 1, size, sort);
-
         var pageData = discountCodeRepository.findAllByDeletedFalse(pageable);
         return PageResponse.<DiscountCodeResponse>builder()
                 .currentPage(page)
@@ -99,7 +98,7 @@ public class DiscountCodeService {
     public List<DiscountCodeResponse> findDiscountCodesForUser(User user) {
         return discountCodeRepository.findAll().stream()
                 .filter(discountCode -> isDiscountValidForUser(discountCode, user))
-                .map(discountCode -> DiscountCodeMapper.INSTANCE.toDTO(discountCode))
+                .map(DiscountCodeMapper.INSTANCE::toDTO)
                 .collect(Collectors.toList());
     }
 

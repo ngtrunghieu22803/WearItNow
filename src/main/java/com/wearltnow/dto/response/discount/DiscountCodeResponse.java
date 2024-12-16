@@ -1,5 +1,6 @@
 package com.wearltnow.dto.response.discount;
 
+import com.wearltnow.dto.response.user.UserGroupResponse;
 import com.wearltnow.model.enums.DiscountStatus;
 import com.wearltnow.model.enums.DiscountType;
 import lombok.*;
@@ -21,7 +22,7 @@ public class DiscountCodeResponse {
     Long usageLimit;
     LocalDateTime startDate;
     LocalDateTime endDate;
-    Long userGroupId;
+    UserGroupResponse userGroupResponse;
     DiscountStatus status;
     BigDecimal minOrderValue;
 }
