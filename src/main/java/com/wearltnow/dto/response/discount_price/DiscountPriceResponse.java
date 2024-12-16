@@ -11,6 +11,8 @@ import java.time.LocalDate;
 public class DiscountPriceResponse {
     private Long id;
 
+    private Long productId;
+
     private ProductResponse product;
 
     private Double discountRate;
