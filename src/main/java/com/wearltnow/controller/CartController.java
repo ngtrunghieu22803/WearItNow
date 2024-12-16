@@ -43,4 +43,13 @@ public class CartController {
                 .message(messageUtils.getAttributeMessage("remove-cart-item.success"))
                 .build();
     }
+
+    @DeleteMapping("/clear")
+    public ApiResponse<Void> clearAllCart(@RequestParam Long userId) {
+        cartService.clearAllCart(userId);
+        return ApiResponse.<Void>builder()
+                .message(messageUtils.getAttributeMessage("clear-cart.success"))
+                .build();
+    }
+
 }

@@ -155,4 +155,20 @@ public class CartService {
                 .collect(Collectors.toList());
     }
 
+    public void clearAllCart(Long userId) {
+        // Tìm người dùng theo userId
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
+
+        // Tìm giỏ hàng của người dùng
+        Cart cart = cartRepository.findByUser(user)
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOTFOUND));
+
+        // Xóa tất cả các item trong giỏ hàng
+        cart.getItems().clear();
+
+        // Lưu giỏ hàng sau khi xóa các item
+        cartRepository.save(cart);
+    }
+
 }
