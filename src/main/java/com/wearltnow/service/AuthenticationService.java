@@ -65,7 +65,7 @@ public class AuthenticationService {
     protected Long refreshDuration;
 
     public AuthenticationResponse authenticated(AuthenticationRequest authenticationRequest) {
-        var user = userRepository.findByUsername(authenticationRequest.getUsername())
+        var user = userRepository.findByUsernameAndDeletedFalse(authenticationRequest.getUsername())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOTFOUND));
         UserResponse userResponse = userMapper.toUserResponse(user);
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
