@@ -25,7 +25,7 @@ public class LowStockCheckerService {
     NotificationRepository notificationRepository;
 
 
-    @Scheduled(cron = "0 */5 * * * *")
+    @Scheduled(cron = "0 */1 * * * *")
     public void checkLowStock() {
         List<ProductInventory> lowStockInventories = inventoryRepository.findByQuantityLessThan(10);
         User admin = userService.findAdmin();
